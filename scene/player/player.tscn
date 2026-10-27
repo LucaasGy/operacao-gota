@@ -130,22 +130,23 @@ height = 32.0
 [node name="Player" type="CharacterBody2D" unique_id=1138086151]
 script = ExtResource("1_cm2cf")
 
-[node name="Animacao" type="AnimatedSprite2D" parent="." unique_id=757646789]
+[node name="Animation" type="AnimatedSprite2D" parent="." unique_id=757646789]
 sprite_frames = SubResource("SpriteFrames_44saq")
 autoplay = "default"
 frame_progress = 0.7111903
 
-[node name="EscudoEPI" type="Sprite2D" parent="Animacao" unique_id=244759840]
+[node name="ShieldEPI" type="Sprite2D" parent="Animation" unique_id=244759840]
 
-[node name="Colisoes" type="CollisionShape2D" parent="." unique_id=1934888640]
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1934888640]
 position = Vector2(1, 0)
 shape = SubResource("CapsuleShape2D_bghhj")
 
 [node name="TimerEPI" type="Timer" parent="." unique_id=627340792]
+wait_time = 3.0
 one_shot = true
 
 [node name="TimerDebuff" type="Timer" parent="." unique_id=775065048]
 one_shot = true
 
-[node name="TimerGraca" type="Timer" parent="." unique_id=894549265]
+[node name="TimerGrace" type="Timer" parent="." unique_id=894549265]
 one_shot = true
