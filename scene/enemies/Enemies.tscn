@@ -132,9 +132,9 @@ script = ExtResource("1_pl6xy")
 [node name="Animation" type="AnimatedSprite2D" parent="." unique_id=337885188]
 sprite_frames = SubResource("SpriteFrames_pnq4h")
 autoplay = "default"
-frame_progress = 0.62506765
+frame_progress = 0.14974791
 
-[node name="AccessibilitySymbol" type="Sprite2D" parent="Animation" unique_id=96083466]
+[node name="AccessibilitySymbol" type="Line2D" parent="Animation" unique_id=2094923927]
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=737630116]
 position = Vector2(1.5, -0.5)
