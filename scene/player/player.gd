@@ -240,7 +240,7 @@ func can_be_detected_by_cloud():
 	return not is_debuffed and not is_in_grace_period
 
 # Função que identifica coleta do componente
-func collect_component(component_type: String, medical_room_checkpoint: Vector2):
+func collect_component(component_type: String, medical_room_checkpoint: Vector2 = Vector2.INF):
 	# Impede a coleta se o jogador estiver morto
 	if current_lives <= 0:
 		return false
@@ -257,9 +257,10 @@ func collect_component(component_type: String, medical_room_checkpoint: Vector2)
 	# Guarda o componente no inventário
 	carried_component = component_type
 	
-	# Determina novo checkpoint
-	set_checkpoint(medical_room_checkpoint)
-	print("Checkpoint atualizado para a Sala Médica: ", checkpoint_position)
+	# Só atualiza o checkpoint se vier de uma Sala Médica (e não do chão do corredor)
+	if medical_room_checkpoint != Vector2.INF:
+		set_checkpoint(medical_room_checkpoint)
+		print("Checkpoint atualizado para a Sala Médica: ", checkpoint_position)
 
 	inventory_changed.emit(carried_component)
 
