@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bva6r08bxevfq"]
+
+[ext_resource type="PackedScene" uid="uid://p8d7ngue5m2p" path="res://scene/shelter/shelter_base.tscn" id="1_3j42l"]
+
+[node name="ResearchCore" unique_id=588944141 instance=ExtResource("1_3j42l")]
+shelter_type = 2
