@@ -195,25 +195,30 @@ func _process_move_to_zone_center(delta: float, is_returning_from_chase: bool) -
 
 # Função pra verificar detecção de zona do player com a nuvem
 func _check_player_detection() -> void:
-	if player == null:
-		return
-		
 	if Engine.get_physics_frames() <= 1 or player == null:
 		return
 
 	# Verifica se o jogador acabou de colocar o pé para fora de um abrigo neste frame
 	var just_exited_safe_area: bool = was_player_in_safe_area and not player.is_in_safe_area
+	
 	was_player_in_safe_area = player.is_in_safe_area
 
-	# Se já estiver perseguindo, verifica se o jogador entrou em um abrigo ou ficou imune
-	if current_state == CloudState.CHASING:
-		if not _is_player_vulnerable():
-			print("Nuvem: Jogador entrou em área segura ou ficou imune! Retornando à zona de origem.")
+	# Se o jogador estiver protegido, não pode receber a Bolha.
+	# Se a Nuvem estiver perseguindo, encerra a perseguição.
+	if not _is_player_vulnerable():
+		if current_state == CloudState.CHASING:
+			print("Nuvem: Jogador está protegido! Encerrando perseguição.")
 			_end_chase_and_return_to_origin()
+
 		return
 
-	# Se o jogador não puder ser detectado (tem Bolha, Graça ou está em Abrigo), ignora
-	if not _is_player_vulnerable():
+	# Verifica contato físico em qualquer estado da Nuvem
+	if overlaps_body(player):
+		_apply_debuff_on_contact()
+		return
+
+	# Se já estiver perseguindo, continua a perseguição
+	if current_state == CloudState.CHASING:
 		return
 
 	var player_zone: int = _get_player_zone_index()
@@ -243,31 +248,25 @@ func _check_player_detection() -> void:
 func _process_chase(delta: float) -> void:
 	if player == null:
 		return
-	global_position = global_position.move_toward(player.global_position, chase_speed * delta)
 
-	# Verificação de segurança: se a Nuvem já estiver encostada no jogador vulnerável durante a perseguição, aplica o debuff
-	if overlaps_body(player) and _is_player_vulnerable():
-		if player.has_method("activate_debuff"):
-			player.activate_debuff()
-			print("Nuvem: Aplicou Bolha de Desinformação em cima do jogador! Retornando para a Zona ", chase_origin_zone_index + 1)
-			_end_chase_and_return_to_origin()
+	global_position = global_position.move_toward(
+		player.global_position,
+		chase_speed * delta
+	)
 
 # Função pra parar a Nuvem de Desinformação
 func stop_cloud() -> void:
 	stay_timer.stop()
 	set_physics_process(false)
+	set_deferred("monitoring", false)
 
 
 # Quando a Nuvem encosta fisicamente no Jogador
 func _on_body_entered(body: Node2D) -> void:
-	if body == player and _is_player_vulnerable():
-		if body.has_method("activate_debuff"):
-			if current_state != CloudState.CHASING:
-				chase_origin_zone_index = current_zone_index
-				stay_timer.paused = true
-			body.activate_debuff()
-			print("Nuvem: Aplicou Bolha de Desinformação! Retornando para a Zona ", chase_origin_zone_index + 1)
-			_end_chase_and_return_to_origin()
+	if body != player or not _is_player_vulnerable():
+		return
+
+	_apply_debuff_on_contact()
 
 
 # Encerra a perseguição e manda voltar para a zona onde a perseguição começou
@@ -288,7 +287,7 @@ func _on_player_lives_changed(lives_left: int) -> void:
 	if current_state != CloudState.CHASING:
 		return
 
-	stay_timer.paused = true
+	stay_timer.stop()
 
 	# Descobre em qual zona a Nuvem estava no exato momento da morte do jogador
 	var zone_at_death: int = _get_cloud_physical_zone_index()
@@ -357,3 +356,30 @@ func _get_cloud_physical_zone_index() -> int:
 				min_dist = dist
 				closest_index = i
 	return closest_index
+
+
+func _apply_debuff_on_contact() -> void:
+	# Confere novamente se o jogador pode receber a Bolha
+	if not _is_player_vulnerable():
+		return
+
+	if not player.has_method("activate_debuff"):
+		return
+
+	# Se não estava perseguindo, registra a zona física atual
+	if current_state != CloudState.CHASING:
+		var physical_zone := _get_cloud_physical_zone_index()
+
+		if physical_zone != -1:
+			chase_origin_zone_index = physical_zone
+
+		if current_state == CloudState.PATROLLING_ZONE:
+			stay_timer.paused = true
+
+	# Aplica a Bolha
+	player.activate_debuff()
+
+	print("Nuvem: Aplicou Bolha de Desinformação!")
+
+	# Encerra a perseguição e retorna à zona de origem
+	_end_chase_and_return_to_origin()

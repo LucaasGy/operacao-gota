@@ -50,6 +50,10 @@ func _ready():
 	_configure_accessibility_symbol()
 
 func _physics_process(delta: float):
+	for body in get_overlapping_bodies():
+		if body.has_method("take_damage") and not body.get("is_shielded"):
+			body.take_damage()
+	
 	if path_follow == null:
 		return
 
@@ -69,10 +73,6 @@ func _physics_process(delta: float):
 			direction = -1
 		elif path_follow.progress_ratio <= 0.0:
 			direction = 1
-	
-	for body in get_overlapping_bodies():
-		if body.has_method("take_damage") and not body.get("is_shielded"):
-			body.take_damage()
 
 # --- COLISÃO E DANO ---
 # --- REAÇÃO À BOLHA DE DESINFORMAÇÃO ---
