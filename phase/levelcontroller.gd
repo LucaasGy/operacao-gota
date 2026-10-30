@@ -68,7 +68,6 @@ func _process(delta: float) -> void:
 		
 		if time_left <= 0.0:
 			time_left = 0.0
-			timer_active = false
 			_on_phase_time_up()
 
 # --- CONEXÃO AUTOMÁTICA DOS VÍRUS ---
