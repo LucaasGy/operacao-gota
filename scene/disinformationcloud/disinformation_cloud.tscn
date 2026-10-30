@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://fy8p72bnrxlq"]
+
+[ext_resource type="Script" uid="uid://bj72fmv5ieuqp" path="res://scene/disinformationcloud/disinformation_cloud.gd" id="1_vc0l7"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1k68d"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_vc0l7"]
+
+[node name="DisinformationCloud" type="Area2D" unique_id=1854213356]
+script = ExtResource("1_vc0l7")
+
+[node name="Animation" type="AnimatedSprite2D" parent="." unique_id=1381022724]
+sprite_frames = SubResource("SpriteFrames_1k68d")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1443158843]
+shape = SubResource("CircleShape2D_vc0l7")
+
+[node name="TimerStay" type="Timer" parent="." unique_id=28118801]
