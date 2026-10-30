@@ -28,7 +28,6 @@ enum DebuffBehavior {
 # --- VARIÁVEIS DE ESTADO ---
 var current_speed: float
 var direction: int = 1 # 1 = frente, -1 = trás
-var base_direction: int = 1
 var current_debuff_behavior: DebuffBehavior = DebuffBehavior.NONE
 var erratic_time: float = 0.0 # acelerar ou frear no efeito ERRATIC_PATTERN
 
@@ -41,9 +40,6 @@ var path_follow: PathFollow2D = null
 
 func _ready():
 	current_speed = base_speed
-
-	# Conecta o sinal de colisão física com corpos (como o Player)
-	body_entered.connect(_on_body_entered)
 
 	# Verifica se o vírus foi colocado dentro de um PathFollow2D na fase
 	if get_parent() is PathFollow2D:
@@ -73,14 +69,12 @@ func _physics_process(delta: float):
 			direction = -1
 		elif path_follow.progress_ratio <= 0.0:
 			direction = 1
+	
+	for body in get_overlapping_bodies():
+		if body.has_method("take_damage") and not body.get("is_shielded"):
+			body.take_damage()
 
 # --- COLISÃO E DANO ---
-# Função pra verificar se colidiu com Player
-func _on_body_entered(body: Node2D):
-	# Verifica se quem encostou no vírus tem a função de tomar dano (o Player)
-	if body.has_method("take_damage"):
-		body.take_damage()
-
 # --- REAÇÃO À BOLHA DE DESINFORMAÇÃO ---
 # Esta função será conectada ao sinal "debuff_state_changed" do Player
 func on_player_debuff_changed(is_debuffed: bool):
@@ -101,8 +95,7 @@ func _apply_random_debuff_behavior():
 
 	match current_debuff_behavior:
 		DebuffBehavior.INVERT_ROUTE:
-			base_direction = direction
-			direction *= -1
+			direction *= -1 # Inverte imediatamente o sentido atual do movimento
 			current_speed = base_speed
 			print(name, ": Rota invertida pela Bolha!")
 
@@ -117,7 +110,7 @@ func _apply_random_debuff_behavior():
 # Função para retirar debuff dos patógenos
 func _restore_normal_behavior():
 	if current_debuff_behavior == DebuffBehavior.INVERT_ROUTE:
-		direction = base_direction
+		direction *= -1 # Desinverte o sentido atual de volta ao normal
 
 	current_debuff_behavior = DebuffBehavior.NONE
 	current_speed = base_speed

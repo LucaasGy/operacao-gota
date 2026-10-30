@@ -54,8 +54,8 @@ func _on_body_entered(body: Node2D):
 						component_sprite.visible = false
 					
 		ShelterType.RESEARCH_CORE:
-			# O Núcleo limpa a Bolha de Desinformação, mas só funciona uma vez
-			if not is_depleted and body.has_method("remove_debuff_at_research_center"):
+			# O Núcleo limpa a Bolha de Desinformação, mas só funciona uma vez e SE o jogador estiver com debuff
+			if not is_depleted and body.get("is_debuffed") and body.has_method("remove_debuff_at_research_center"):
 				body.remove_debuff_at_research_center()
 				is_depleted = true
 

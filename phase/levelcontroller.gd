@@ -13,13 +13,36 @@ extends Node2D
 # Arrastar a "pasta" onde estão os Path2D dos vírus para cá
 @export var pathogens_container: Node2D
 
+# Para controlar quando apagar a luz
+@export var darkness_modulate: CanvasModulate
+
+# Tempo total da fase em segundos (ex: 180 segundos = 3 minutos)
+@export var phase_time_limit: float = 180.0
+
+# Nuvem
+@export var disinformation_cloud: Area2D
+
 # --- VARIÁVEIS DE ESTADO DA FASE ---
 var delivered_count: int = 0
+var time_left: float = 0.0
+var timer_active: bool = true
 
 func _ready():
+	# Pausa sem congelar o nó
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for child in get_children():
+		if child.process_mode == Node.PROCESS_MODE_INHERIT:
+			child.process_mode = Node.PROCESS_MODE_PAUSABLE
+	
 	if player == null:
 		push_warning("LevelController: O nó do Player não foi atribuído no Inspector!")
 		return
+
+	if darkness_modulate != null:
+		darkness_modulate.color = Color(0.05, 0.05, 0.08) # Define a cor de breu (quase 100% preto)
+		darkness_modulate.visible = false
+
+	time_left = phase_time_limit
 
 	# 1. Conecta os sinais de inventário e vida do Player
 	player.component_dropped.connect(_on_player_component_dropped)
@@ -29,6 +52,24 @@ func _ready():
 
 	# 2. Conecta o sinal da Bolha de Desinformação a todos os vírus da fase
 	_connect_pathogens_to_debuff()
+	
+func _process(delta: float) -> void:
+	# Se o jogo estiver pausado, interrompe imediatamente o cronômetro da fase
+	if get_tree().paused:
+		return
+	
+	if not timer_active:
+		return
+
+	if time_left > 0.0:
+		time_left -= delta
+		# Exemplo no terminal (mandar isso depois pro HUD na tela)
+		# print("Tempo restante: ", snapped(time_left, 1.0))
+		
+		if time_left <= 0.0:
+			time_left = 0.0
+			timer_active = false
+			_on_phase_time_up()
 
 # --- CONEXÃO AUTOMÁTICA DOS VÍRUS ---
 func _connect_pathogens_to_debuff():
@@ -54,6 +95,8 @@ func _on_player_component_dropped(component_type: String, drop_position: Vector2
 	dropped_item.component_type = component_type
 	dropped_item.global_position = drop_position
 
+	dropped_item.process_mode = Node.PROCESS_MODE_PAUSABLE
+
 	# Usa call_deferred para adicionar o objeto na cena com segurança durante uma colisão física
 	call_deferred("add_child", dropped_item)
 	print("Fase: Componente '", component_type, "' criado no chão em ", drop_position)
@@ -67,19 +110,25 @@ func _on_player_component_delivered(component_type: String):
 		_on_level_won()
 
 # Roda quando a Bolha de Desinformação começa ou termina
-func _on_player_debuff_state_changed(is_active: bool):
-	# DEPOIS COLOCAR o liga/desliga efeito escuro na tela (HUD)
-	print("Fase: Estado da Bolha alterado para: ", is_active)
+func _on_player_debuff_state_changed(is_active: bool) -> void:
+	# Liga ou desliga a escuridão na fase inteira
+	if darkness_modulate != null:
+		darkness_modulate.visible = is_active
+	print("Fase: Redução de visão da Bolha alterada para: ", is_active)
 
 # Roda quando as vidas do jogador chegam a zero
 func _on_player_game_over():
+	verify_final("Fase: Fim de jogo! Exibir tela de derrota.")
 	# DEPOIS COLOCAR tela derrota
-	print("Fase: Fim de jogo! Exibir tela de derrota.")
 
 # Roda quando todos os componentes da fase foram entregues
 func _on_level_won():
+	verify_final("Fase: VITÓRIA! Todos os componentes foram entregues na Tenda!")
 	# DEPOIS COLOCAR tela vitoria
-	print("Fase: VITÓRIA! Todos os componentes foram entregues na Tenda!")
+	
+# Roda quando o cronômetro da fase chega a zero (Derrota por tempo)
+func _on_phase_time_up() -> void:
+	verify_final("Fase: O tempo esgotou! GAME OVER por cronômetro.")
 
 # --- SISTEMA DE PAUSE ---
 # A Godot chama essa função automaticamente sempre que apertar um botão
@@ -90,6 +139,8 @@ func _unhandled_input(event: InputEvent):
 
 # Função que liga e desliga o pause
 func toggle_pause():
+	if not timer_active: return
+	
 	# Inverte o estado atual (se estava rodando, pausa; se estava pausado, volta a rodar)
 	var is_now_paused = not get_tree().paused
 	get_tree().paused = is_now_paused
@@ -100,3 +151,24 @@ func toggle_pause():
 	else:
 		print("Fase: Jogo RETOMADO.")
 		# DEPOIS TIRAR tela pause
+
+# Centraliza o encerramento da partida (congela Player, Nuvem, Vírus e Cronômetro)
+func verify_final(msg: String) -> void:
+	if not timer_active:
+		return # Evita rodar duas vezes
+
+	timer_active = false
+	print(msg)
+
+	# 1. Para o jogador e limpa os efeitos temporários
+	if player != null and player.has_method("stop_player"):
+		player.stop_player()
+
+	# 2. Para a Nuvem de Desinformação
+	if disinformation_cloud != null and disinformation_cloud.has_method("stop_cloud"):
+		disinformation_cloud.stop_cloud()
+
+	# 3. Para todos os vírus da fase
+	if pathogens_container != null:
+		for child in pathogens_container.find_children("*", "Area2D", true, false):
+			child.set_physics_process(false)

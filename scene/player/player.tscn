@@ -127,6 +127,15 @@ animations = [{
 radius = 16.0
 height = 32.0
 
+[sub_resource type="Gradient" id="Gradient_cm2cf"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_44saq"]
+gradient = SubResource("Gradient_cm2cf")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [node name="Player" type="CharacterBody2D" unique_id=1138086151]
 script = ExtResource("1_cm2cf")
 
@@ -150,3 +159,7 @@ one_shot = true
 
 [node name="TimerGrace" type="Timer" parent="." unique_id=894549265]
 one_shot = true
+
+[node name="VisionLight" type="PointLight2D" parent="." unique_id=114381273]
+texture = SubResource("GradientTexture2D_44saq")
+texture_scale = 4.0

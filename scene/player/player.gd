@@ -20,6 +20,7 @@ extends CharacterBody2D
 var is_debuffed: bool = false
 var is_in_grace_period: bool = false
 var is_in_safe_area: bool = false
+var safe_area_count: int = 0
 
 # Escudo EPI
 var is_shielded: bool = false
@@ -30,6 +31,8 @@ var carried_component: String = ""
 
 # Vidas
 var current_lives: int
+
+var last_damage_frame: int = -1
 
 # Checkpoints
 var checkpoint_position: Vector2 #atual
@@ -61,6 +64,7 @@ signal component_dropped(component_type: String, drop_position: Vector2) #dropou
 # Bolha de desinformação
 @onready var debuff_timer: Timer = $TimerDebuff
 @onready var grace_timer: Timer = $TimerGrace
+@onready var vision_light: PointLight2D = $VisionLight
 
 func _ready():
 	# Define as cargas iniciais
@@ -89,6 +93,10 @@ func _ready():
 	# Configura checkpoint inicial do jogador - Tenda de contenção
 	checkpoint_position = global_position
 	tent_checkpoint_position = global_position
+	
+	# Começa com a luz desligada e só acende quando o sinal da Bolha for true
+	vision_light.enabled = false
+	debuff_state_changed.connect(func(is_active: bool): vision_light.enabled = is_active)
 
 func _physics_process(delta):
 	# Pega a direção que o jogador apertou (setinhas ou WASD)
@@ -135,14 +143,16 @@ func deactivate_epi():
 
 # Função que detecta tomada de dano
 func take_damage():
-	# Impede dano se o jogador já morreu
-	if current_lives <= 0:
+	# Impede dano se o jogador já morreu ou se já tomou dano neste frame físico (ou no imediatamente anterior, enquanto o teleporte atualiza)
+	if current_lives <= 0 or (Engine.get_physics_frames() - last_damage_frame) <= 1:
 		return
 
 	# O EPI protege contra vírus e bactérias
 	if is_shielded:
 		print("O EPI bloqueou o dano!")
 		return
+
+	last_damage_frame = Engine.get_physics_frames()
 
 	# Perde uma vida
 	current_lives -= 1
@@ -162,13 +172,9 @@ func take_damage():
 		print("Componente derrubado: ", dropped_type)
 		print("Posição da queda: ", dropped_position)
 
-	clear_temporary_effects()
-
 	# Verifica se todas as vidas acabaram
 	if current_lives <= 0:
-		velocity = Vector2.ZERO
-		set_physics_process(false)
-		set_process_unhandled_input(false)
+		stop_player()
 
 		print("GAME OVER!")
 
@@ -178,6 +184,7 @@ func take_damage():
 	# Retorna ao checkpoint se ainda tiver vidas
 	global_position = checkpoint_position
 	velocity = Vector2.ZERO
+	is_in_safe_area = true
 
 	print("Jogador retornou ao checkpoint: ", checkpoint_position)
 
@@ -196,6 +203,13 @@ func activate_debuff():
 	grace_state_changed.emit(false)
 
 	print("Bolha de Desinformação ativada!")
+
+# Função para paralizar player (fim de jogo)
+func stop_player() -> void:
+	clear_temporary_effects()
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	set_process_unhandled_input(false)
 
 # Função de desativação da Bolha de Desinformação
 func deactivate_debuff():
@@ -233,7 +247,16 @@ func deactivate_grace_period():
 
 # Função que registra se o jogador está em uma área segura
 func set_in_safe_area(is_inside: bool):
-	is_in_safe_area = is_inside
+	if is_inside:
+		safe_area_count += 1
+		# Se entrou em um abrigo, encerra eventual período de graça residual
+		if is_in_grace_period:
+			grace_timer.stop()
+			deactivate_grace_period()
+	else:
+		safe_area_count = max(0, safe_area_count - 1)
+	
+	is_in_safe_area = (safe_area_count > 0)
 
 # Função que consulta se a Nuvem pode detectar o jogador
 func can_be_detected_by_cloud():

@@ -7,6 +7,7 @@ func _ready():
 	# Conecta o sinal de sobreposição
 	body_entered.connect(_on_body_entered)
 
+# Função pra verificar se jogador coletou componente
 func _on_body_entered(body: Node2D):
 	# Verifica se quem pisou foi o jogador
 	if body.has_method("collect_component"):
