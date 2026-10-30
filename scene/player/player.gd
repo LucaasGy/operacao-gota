@@ -1,5 +1,15 @@
 extends CharacterBody2D
 
+# --- CONSTANTES DE ANIMAÇÃO ---
+@export_group("Animações e Dano")
+@export var damage_blink_duration: float = 2.0
+@export var anim_idle: StringName = &"idle"
+@export var anim_run_up: StringName = &"run_up"
+@export var anim_run_down: StringName = &"run_down"
+@export var anim_run_left: StringName = &"run_left"
+@export var anim_run_right: StringName = &"run_right"
+@export var anim_death: StringName = &"death"
+
 # --- CONFIGURAÇÕES.constantes ---
 # Jogador
 @export var speed: float = 200.0
@@ -38,6 +48,9 @@ var last_damage_frame: int = -1
 var checkpoint_position: Vector2 #atual
 var tent_checkpoint_position: Vector2 #inicial
 
+var is_taking_damage: bool = false
+var damage_tween: Tween = null
+
 # --- SINAIS (Avisam a Fase que algo aconteceu) ---
 # Bolha de desinformação
 signal debuff_state_changed(is_active: bool)
@@ -59,12 +72,14 @@ signal component_dropped(component_type: String, drop_position: Vector2) #dropou
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 # Escudo EPI
 @onready var epi_timer: Timer = $TimerEPI
-@onready var epi_sprite: Sprite2D = $Animation/ShieldEPI
 
 # Bolha de desinformação
 @onready var debuff_timer: Timer = $TimerDebuff
 @onready var grace_timer: Timer = $TimerGrace
 @onready var vision_light: PointLight2D = $VisionLight
+
+# Animação
+@onready var animation: AnimatedSprite2D = $Animation
 
 func _ready():
 	# Define as cargas iniciais
@@ -72,7 +87,7 @@ func _ready():
 	current_lives = max_lives
 
 	# Esconde o escudo ao iniciar
-	epi_sprite.visible = false
+	animation.material.set_shader_parameter("active", false)
 
 	# Configura o temporizador - EPI
 	epi_timer.one_shot = true
@@ -99,6 +114,11 @@ func _ready():
 	debuff_state_changed.connect(func(is_active: bool): vision_light.enabled = is_active)
 
 func _physics_process(delta):
+	# Trava a movimentação enquanto estiver piscando de dano ou morto
+	if is_taking_damage or current_lives <= 0:
+		velocity = Vector2.ZERO
+		return
+
 	# Pega a direção que o jogador apertou (setinhas ou WASD)
 	var direction = Input.get_vector("left", "right", "up", "down")
 	
@@ -110,41 +130,44 @@ func _physics_process(delta):
 	velocity = direction * speed
 	move_and_slide()
 	
+	# Atualiza os sprites de corrida (4 direções) ou parado (idle)
+	_update_movement_animation(direction)
+	
 	# Ativação do EPI
 	if Input.is_action_just_pressed("epi"):
 		activate_epi()
 
 # Função de ativação do EPI
 func activate_epi():
-	# Não permite ativar sem cargas, enquanto já estiver ativo ou se estiver morto
-	if is_shielded or epi_charges <= 0 or current_lives <= 0:
+	if is_shielded or is_taking_damage or epi_charges <= 0 or current_lives <= 0:
 		print("EPI indisponível!")
 		return
 
-	# Consome uma carga e ativa a proteção
 	epi_charges -= 1
 	is_shielded = true
-	epi_sprite.visible = true
+	
+	# LIGA A AURA DO SHADER:
+	animation.material.set_shader_parameter("active", true)
+	
 	epi_timer.start()
-
 	shield_state_changed.emit(true)
 	epi_charges_changed.emit(epi_charges)
-	
 	print("EPI ativado! Cargas restantes: ", epi_charges)
 
 # Função de desativação do EPI
 func deactivate_epi():
-	# Encerra a proteção após 2 segundos
 	is_shielded = false
-	epi_sprite.visible = false
-	shield_state_changed.emit(false)
 	
+	# DESLIGA A AURA DO SHADER:
+	animation.material.set_shader_parameter("active", false)
+	
+	shield_state_changed.emit(false)
 	print("EPI desativado.")
 
 # Função que detecta tomada de dano
 func take_damage():
-	# Impede dano se o jogador já morreu ou se já tomou dano neste frame físico (ou no imediatamente anterior, enquanto o teleporte atualiza)
-	if current_lives <= 0 or (Engine.get_physics_frames() - last_damage_frame) <= 1:
+	# Impede dano se já morreu, se está piscando (inalvejável) ou se já tomou dano neste frame físico
+	if current_lives <= 0 or is_taking_damage or (Engine.get_physics_frames() - last_damage_frame) <= 1:
 		return
 
 	# O EPI protege contra vírus e bactérias
@@ -159,6 +182,10 @@ func take_damage():
 	lives_changed.emit(current_lives)
 	print("Vida perdida! Vidas restantes: ", current_lives)
 
+	# Fica parado e inalvejável imediatamente (evita recoletar o componente que vai cair)
+	is_taking_damage = true
+	velocity = Vector2.ZERO
+
 	# Se estiver carregando um componente, ele cai no local da colisão
 	if not carried_component.is_empty():
 		var dropped_type = carried_component
@@ -172,25 +199,42 @@ func take_damage():
 		print("Componente derrubado: ", dropped_type)
 		print("Posição da queda: ", dropped_position)
 
-	# Verifica se todas as vidas acabaram
+	# Verifica se todas as vidas acabaram (GAME OVER)
 	if current_lives <= 0:
-		stop_player()
+		stop_player(true)
+		print("Tocando animação de death...")
+
+		# Aguarda a animação de death terminar antes de emitir o Game Over
+		if animation.sprite_frames != null and animation.sprite_frames.has_animation(anim_death):
+			if not animation.sprite_frames.get_animation_loop(anim_death):
+				await animation.animation_finished
+			else:
+				push_warning("Player: Desative o Loop da animação 'death' no SpriteFrames!")
+				await get_tree().create_timer(1.5, false).timeout
 
 		print("GAME OVER!")
-
 		game_over.emit()
 		return
 	
-	# Retorna ao checkpoint se ainda tiver vidas
-	global_position = checkpoint_position
-	velocity = Vector2.ZERO
-	is_in_safe_area = true
-
-	print("Jogador retornou ao checkpoint: ", checkpoint_position)
+	# Se ainda tiver vidas: congela o sprite atual, pisca por 2 segundos e depois vai ao checkpoint
+	animation.pause()
+	
+	if damage_tween != null and damage_tween.is_valid():
+		damage_tween.kill()
+		
+	damage_tween = create_tween()
+	var blink_cycles: int = 8
+	var half_step: float = damage_blink_duration / float(blink_cycles * 2)
+	
+	for i in range(blink_cycles):
+		damage_tween.tween_property(animation, "modulate:a", 0.2, half_step)
+		damage_tween.tween_property(animation, "modulate:a", 1.0, half_step)
+		
+	damage_tween.tween_callback(_finish_damage_respawn)
 
 # Função de ativação da Bolha de Desinformação
 func activate_debuff():
-	if current_lives <= 0 or is_debuffed:
+	if current_lives <= 0 or is_taking_damage or is_debuffed:
 		return
 
 	is_debuffed = true
@@ -204,16 +248,30 @@ func activate_debuff():
 
 	print("Bolha de Desinformação ativada!")
 
-# Função para paralizar player (fim de jogo)
-func stop_player() -> void:
+# Função para paralisar player (fim de jogo)
+func stop_player(play_death_anim: bool = false) -> void:
+	if damage_tween != null and damage_tween.is_valid():
+		damage_tween.kill()
+	animation.modulate.a = 1.0
+	is_taking_damage = false
+
 	clear_temporary_effects()
 	velocity = Vector2.ZERO
 	set_physics_process(false)
 	set_process_unhandled_input(false)
 
+	# Se morreu por vidas zeradas (ou se foi solicitado), mantém/toca a animação de death
+	if play_death_anim or current_lives <= 0:
+		if animation.sprite_frames != null and animation.sprite_frames.has_animation(anim_death):
+			if animation.animation != anim_death:
+				animation.play(anim_death)
+	else:
+		animation.play(anim_idle)
+
 # Função de desativação da Bolha de Desinformação
 func deactivate_debuff():
 	is_debuffed = false
+	
 	debuff_state_changed.emit(false)
 
 	print("Bolha de Desinformação encerrada!")
@@ -260,12 +318,12 @@ func set_in_safe_area(is_inside: bool):
 
 # Função que consulta se a Nuvem pode detectar o jogador
 func can_be_detected_by_cloud():
-	return not is_debuffed and not is_in_grace_period
+	return not is_debuffed and not is_in_grace_period and not is_taking_damage
 
 # Função que identifica coleta do componente
 func collect_component(component_type: String, medical_room_checkpoint: Vector2 = Vector2.INF):
-	# Impede a coleta se o jogador estiver morto
-	if current_lives <= 0:
+	# Impede a coleta se o jogador estiver morto ou piscando de dano
+	if current_lives <= 0 or is_taking_damage:
 		return false
 
 	# Impede a coleta se o jogador já estiver carregando algo
@@ -320,30 +378,67 @@ func set_checkpoint(position: Vector2):
 
 # Função pra limpar todos efeitos caso jogador dê game over
 func clear_temporary_effects() -> void:
-	# Interrompe os temporizadores
 	epi_timer.stop()
 	debuff_timer.stop()
 	grace_timer.stop()
 
-	# Guarda os estados anteriores
 	var had_shield = is_shielded
 	var had_debuff = is_debuffed
 	var had_grace = is_in_grace_period
 
-	# Desativa os efeitos
 	is_shielded = false
 	is_debuffed = false
 	is_in_grace_period = false
 
-	# Esconde o escudo
-	epi_sprite.visible = false
+	# GARANTE QUE A AURA DESLIGUE SE DER GAME OVER:
+	animation.material.set_shader_parameter("active", false)
 
-	# Avisa os outros sistemas quando necessário
-	if had_shield:
-		shield_state_changed.emit(false)
+	if had_shield: shield_state_changed.emit(false)
+	if had_debuff: debuff_state_changed.emit(false)
+	if had_grace: grace_state_changed.emit(false)
 
-	if had_debuff:
-		debuff_state_changed.emit(false)
+# Atualiza a animação do jogador entre idle e as 4 direções de corrida
+func _update_movement_animation(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
+		if animation.animation != anim_idle or not animation.is_playing():
+			animation.play(anim_idle)
+		return
 
-	if had_grace:
-		grace_state_changed.emit(false)
+	var target_anim: StringName
+	if absf(direction.x) >= absf(direction.y):
+		target_anim = anim_run_right if direction.x > 0.0 else anim_run_left
+	else:
+		target_anim = anim_run_down if direction.y > 0.0 else anim_run_up
+
+	if animation.animation != target_anim or not animation.is_playing():
+		animation.play(target_anim)
+
+# Finaliza o efeito de piscar após tomar dano e reposiciona no checkpoint
+func _finish_damage_respawn() -> void:
+	animation.modulate.a = 1.0
+	global_position = checkpoint_position
+	velocity = Vector2.ZERO
+	is_in_safe_area = true
+	is_taking_damage = false
+	animation.play(anim_idle)
+	print("Jogador retornou ao checkpoint: ", checkpoint_position)
+	
+# --- CÓDIGO TEMPORÁRIO PARA TESTES (DEBUG) ---
+func _unhandled_input(event: InputEvent) -> void:
+	# Verifica se foi uma tecla do teclado pressionada
+	if event is InputEventKey and event.pressed and not event.echo:
+		
+		# TECLA 1: Toma dano (Aperte 3 vezes para testar o Game Over e a animação de morte)
+		if event.keycode == KEY_1:
+			print("DEBUG: Forçando Dano!")
+			take_damage()
+			
+		# TECLA 2: Ativa a Bolha de Desinformação (Debuff)
+		elif event.keycode == KEY_2:
+			print("DEBUG: Forçando Bolha!")
+			activate_debuff()
+			
+		# TECLA 3: Limpa a Bolha (Simulando a entrada em um Núcleo de Pesquisa)
+		elif event.keycode == KEY_3:
+			print("DEBUG: Forçando cura da Bolha!")
+			remove_debuff_at_research_center()
