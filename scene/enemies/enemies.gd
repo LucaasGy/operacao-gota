@@ -83,6 +83,7 @@ func _ready():
 	# Configura a escala individual de acordo com a fase
 	if skin_index < scale_by_phase.size():
 		animation.scale = scale_by_phase[skin_index]
+		animation.play("down")
 	else:
 		animation.scale = Vector2.ONE
 		push_warning("Nenhuma escala configurada para o vírus na fase ", phase_number)
