@@ -21,15 +21,36 @@ enum DebuffBehavior {
 @export_range(1, 5, 1) var phase_number: int = 1
 
 # Tamanho e aparência do contorno
-@export var outline_radius: float = 30.0
+# Tamanho individual para cada fase (Index 0 = Fase 1, Index 1 = Fase 2...)
+@export var radius_per_phase: Array[float] = [100.0, 140.0, 100.0, 120.0, 100.0]
+
 @export var outline_width: float = 3.0
 @export var outline_color: Color = Color("#FFFFFF")
+
+@export_group("Aparência")
+# Lista para guardar os SpriteFrames de cada fase
+@export var skins_por_fase: Array[SpriteFrames] = []
+# Lista para guardar as cores do símbolo de cada fase
+@export var accessibility_colors: Array[Color] = []
+
+# Escala individual de cada fase (Index 0 = Fase 1...)
+var scale_by_phase: Array[Vector2] = [
+	Vector2(0.955, 1.004), # Fase 1 - Rosa
+	Vector2(0.98, 0.998), # Fase 2 - Amarelo
+	Vector2(0.924, 0.95), # Fase 3 - Vermelho
+	Vector2(0.935, 0.987), # Fase 4 - Azul
+	Vector2(1.027, 1.028)  # Fase 5 - Verde
+]
 
 # --- VARIÁVEIS DE ESTADO ---
 var current_speed: float
 var direction: int = 1 # 1 = frente, -1 = trás
 var current_debuff_behavior: DebuffBehavior = DebuffBehavior.NONE
 var erratic_time: float = 0.0 # acelerar ou frear no efeito ERRATIC_PATTERN
+
+# Animação
+var is_dying: bool = false
+var last_position: Vector2
 
 # Referência automática ao trilho (PathFollow2D) onde o vírus estiver encaixado
 var path_follow: PathFollow2D = null
@@ -39,6 +60,9 @@ var path_follow: PathFollow2D = null
 @onready var accessibility_symbol: Line2D = $Animation/AccessibilitySymbol
 
 func _ready():
+	# Garante via código que todo vírus criado pertence ao grupo correto
+	add_to_group("virus")
+	
 	current_speed = base_speed
 
 	# Verifica se o vírus foi colocado dentro de um PathFollow2D na fase
@@ -47,9 +71,30 @@ func _ready():
 		path_follow.loop = closed_loop
 		path_follow.rotates = false # Impede o sprite de ficar de cabeça para baixo nas curvas
 	
+	# A fase 1 fica na posição 0 da lista, fase 2 na posição 1, etc.
+	var skin_index = phase_number - 1
+	
+	# Verifica se a lista tem os 5 pacotes e se nenhum está vazio
+	if skin_index < skins_por_fase.size() and skins_por_fase[skin_index] != null:
+		animation.sprite_frames = skins_por_fase[skin_index]
+	else:
+		push_warning("Nenhuma skin configurada para o vírus na fase ", phase_number)
+		
+	# Configura a escala individual de acordo com a fase
+	if skin_index < scale_by_phase.size():
+		animation.scale = scale_by_phase[skin_index]
+	else:
+		animation.scale = Vector2.ONE
+		push_warning("Nenhuma escala configurada para o vírus na fase ", phase_number)
+	
 	_configure_accessibility_symbol()
+	last_position = global_position
 
 func _physics_process(delta: float):
+	# Se a fase acabou, ele congela e ignora tudo abaixo
+	if is_dying:
+		return
+	
 	for body in get_overlapping_bodies():
 		if body.has_method("take_damage") and not body.get("is_shielded"):
 			body.take_damage()
@@ -73,6 +118,20 @@ func _physics_process(delta: float):
 			direction = -1
 		elif path_follow.progress_ratio <= 0.0:
 			direction = 1
+			
+	# --- LÓGICA DE ANIMAÇÃO ---
+	# Calcula para onde o vírus se moveu neste frame
+	var move_dir = global_position - last_position
+	
+	if move_dir.length() > 0.1: # Evita mudar a animação se estiver praticamente parado
+		if abs(move_dir.x) > abs(move_dir.y):
+			animation.play("right" if move_dir.x > 0 else "left")
+		else:
+			animation.play("down" if move_dir.y > 0 else "up")
+			
+	# Atualiza a posição para o frame seguinte
+	last_position = global_position
+	
 
 # --- COLISÃO E DANO ---
 # --- REAÇÃO À BOLHA DE DESINFORMAÇÃO ---
@@ -119,7 +178,13 @@ func _restore_normal_behavior():
 # Função que habilita modo de acessibilidade
 func _configure_accessibility_symbol() -> void:
 	var points := PackedVector2Array()
-	var radius := outline_radius
+	
+	var skin_index = phase_number - 1
+	var radius: float = 30.0 # Valor de segurança
+	
+	# Pega o tamanho exato configurado para esta fase
+	if skin_index < radius_per_phase.size():
+		radius = radius_per_phase[skin_index]
 
 	match phase_number:
 		1:
@@ -166,5 +231,29 @@ func _configure_accessibility_symbol() -> void:
 	accessibility_symbol.points = points
 	accessibility_symbol.closed = true
 	accessibility_symbol.width = outline_width
-	accessibility_symbol.default_color = outline_color
-	accessibility_symbol.visible = false # aqui vai mudar
+	
+	# --- LÓGICA DE COR ---
+	# Se você cadastrou a cor no painel, ele usa ela. Senão, usa a branca padrão.
+	if skin_index < accessibility_colors.size():
+		accessibility_symbol.default_color = accessibility_colors[skin_index]
+	else:
+		accessibility_symbol.default_color = outline_color
+	
+	accessibility_symbol.visible = true # aqui vai mudar
+
+# Função chamada pelo LevelController quando a fase acaba
+func start_death_sequence():
+	is_dying = true
+	animation.play("idle")
+	
+	# Cria a animação de sumir (fade out) de 1.0 para 0.0 em 2 segundos
+	var tween = create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 2.0)
+
+# --- DEBUG TEMPORÁRIO PARA TESTES ---
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		# TECLA 4: Simula o comando de vitória vindo do LevelController
+		if event.keycode == KEY_4:
+			print("DEBUG: Simulando megafone de vitória para os vírus...")
+			get_tree().call_group("virus", "start_death_sequence")

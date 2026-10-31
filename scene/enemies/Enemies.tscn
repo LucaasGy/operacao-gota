@@ -1,141 +1,30 @@
 [gd_scene format=3 uid="uid://drcdksqnnn8ky"]
 
 [ext_resource type="Script" uid="uid://dw1dph8d2wa2g" path="res://scene/enemies/enemies.gd" id="1_pl6xy"]
-[ext_resource type="Texture2D" uid="uid://b6hyp8mwall5k" path="res://icon.svg" id="1_svo3t"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pl6xy"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_8wh5w"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_75l46"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jaymq"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_8a8kk"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(0, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kl3fi"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(32, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_wanpr"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(64, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fgr0y"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(96, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_vayd7"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(0, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rmscs"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(32, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_nm68d"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(64, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_nvmyu"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(96, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_iudll"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(0, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hnmc0"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(32, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xbve4"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(64, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_htku8"]
-atlas = ExtResource("1_svo3t")
-region = Rect2(96, 96, 32, 32)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_pnq4h"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_pl6xy")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_8wh5w")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_75l46")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_jaymq")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_8a8kk")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_kl3fi")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_wanpr")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_fgr0y")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_vayd7")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_rmscs")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_nm68d")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_nvmyu")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_iudll")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hnmc0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_xbve4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_htku8")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 10.0
-}]
+[ext_resource type="SpriteFrames" uid="uid://bwv43ddpubfnk" path="res://sprites/enemies/pink_pathogen.tres" id="2_11shl"]
+[ext_resource type="SpriteFrames" uid="uid://bvkw1vo80toub" path="res://sprites/enemies/yellow_pathogen.tres" id="2_fl0gm"]
+[ext_resource type="SpriteFrames" uid="uid://vin0tuvyryv8" path="res://sprites/enemies/red_pathogen.tres" id="4_sk1nl"]
+[ext_resource type="SpriteFrames" uid="uid://b6lvs4i8prs2w" path="res://sprites/enemies/blue_pathogen.tres" id="5_2f01b"]
+[ext_resource type="SpriteFrames" uid="uid://cn3u3vjo2q14b" path="res://sprites/enemies/green_pathogen.tres" id="6_kvu1o"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pl6xy"]
-size = Vector2(33, 33)
+size = Vector2(198, 231)
 
 [node name="Enemies" type="Area2D" unique_id=1040559705]
+position = Vector2(394, 280)
 script = ExtResource("1_pl6xy")
-
-[node name="Animation" type="AnimatedSprite2D" parent="." unique_id=337885188]
-sprite_frames = SubResource("SpriteFrames_pnq4h")
-autoplay = "default"
-frame_progress = 0.14974791
-
-[node name="AccessibilitySymbol" type="Line2D" parent="Animation" unique_id=2094923927]
+phase_number = 2
+skins_por_fase = Array[SpriteFrames]([ExtResource("2_11shl"), ExtResource("2_fl0gm"), ExtResource("4_sk1nl"), ExtResource("5_2f01b"), ExtResource("6_kvu1o")])
+accessibility_colors = Array[Color]([Color(0.9098039, 0.011764706, 0.2784314, 1), Color(0.9607843, 0.6313726, 0.011764706, 1), Color(0.9607843, 0.14117648, 0.011764706, 1), Color(0.019607844, 0.4117647, 0.9490196, 1), Color(0.27058825, 0.7607843, 0.011764706, 1)])
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=737630116]
-position = Vector2(1.5, -0.5)
+position = Vector2(0, 0.5)
 shape = SubResource("RectangleShape2D_pl6xy")
+
+[node name="Animation" type="AnimatedSprite2D" parent="." unique_id=337885188]
+position = Vector2(5.9604645e-08, 0.9999939)
+scale = Vector2(1.026738, 1.0275229)
+sprite_frames = ExtResource("6_kvu1o")
+animation = &"left"
+
+[node name="AccessibilitySymbol" type="Line2D" parent="Animation" unique_id=2094923927]
