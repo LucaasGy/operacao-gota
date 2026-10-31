@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dxcixs6r4itnr"]
+
+[ext_resource type="Script" uid="uid://cm603q7v6y01l" path="res://scene/vaccinecomponent/syringe/syringe.gd" id="1_gh0ah"]
+[ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="2_40pkm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
+size = Vector2(69, 209)
+
+[node name="Syringe" type="Area2D" unique_id=1561989240]
+script = ExtResource("1_gh0ah")
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=81587353]
+rotation = -0.7853982
+texture = ExtResource("2_40pkm")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=232448742]
+position = Vector2(5.5, 4.5)
+shape = SubResource("RectangleShape2D_44saq")

@@ -1,8 +1,8 @@
 extends Node2D
 
-# --- CONFIGURAÇÕES NO INSPECTOR ---
-# Arrastar o arquivo VaccineComponent.tscn para cá no Inspector
-@export var vaccine_component_scene: PackedScene
+# --- CONFIGURAÇÕES NO INSPECTOR ----
+@export var syringe_scene: PackedScene
+@export var ampoule_scene: PackedScene
 
 # Quantos componentes o jogador precisa entregar na Tenda para vencer esta fase? (2? 3? 4?)
 @export var total_components_to_win: int = 2
@@ -83,20 +83,25 @@ func _connect_pathogens_to_debuff():
 # --- RESPOSTAS AOS SINAIS DO JOGADOR ---
 # Roda quando o jogador toma dano carregando um componente
 func _on_player_component_dropped(component_type: String, drop_position: Vector2):
-	if vaccine_component_scene == null:
-		push_warning("LevelController: Cena VaccineComponent não atribuída no Inspector!")
+	var dropped_item = null
+	
+	# Decide qual das duas cenas construir
+	if component_type == "Syringe":
+		if syringe_scene != null:
+			dropped_item = syringe_scene.instantiate()
+	else:
+		if ampoule_scene != null:
+			dropped_item = ampoule_scene.instantiate()
+			
+	# Aviso de segurança
+	if dropped_item == null:
+		push_warning("LevelController: Cenas Syringe/Ampoule não atribuídas no Inspector!")
 		return
 
-	# Cria a vacina física na memória
-	var dropped_item = vaccine_component_scene.instantiate()
-
-	# Passa o nome do componente que o jogador deixou cair e a posição exata
 	dropped_item.component_type = component_type
 	dropped_item.global_position = drop_position
-
 	dropped_item.process_mode = Node.PROCESS_MODE_PAUSABLE
 
-	# Usa call_deferred para adicionar o objeto na cena com segurança durante uma colisão física
 	call_deferred("add_child", dropped_item)
 	print("Fase: Componente '", component_type, "' criado no chão em ", drop_position)
 
