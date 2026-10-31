@@ -122,17 +122,21 @@ func _on_player_game_over():
 
 # Roda quando todos os componentes da fase foram entregues
 func _on_level_won():
-	# Congela o player, a nuvem e os cronômetros imediatamente
-	verify_final("Fase: VITÓRIA! Iniciando limpeza dos vírus...")
+	# Congela o player e os cronômetros imediatamente
+	verify_final("Fase: VITÓRIA! Iniciando limpeza dos inimigos...")
 	
-	# 1. Avisa TODOS os vírus do mapa para tocarem a animação de sumir
+	# 1. Avisa TODOS os vírus do mapa para sumirem
 	get_tree().call_group("virus", "start_death_sequence")
 	
-	# 2. Espera exatamente os 2 segundos do fade-out dos vírus
+	# 2. Avisa a Nuvem para sumir (verifica se ela foi colocada na fase)
+	if disinformation_cloud != null and disinformation_cloud.has_method("start_death_sequence"):
+		disinformation_cloud.start_death_sequence()
+	
+	# 3. Espera exatamente os 2 segundos do fade-out
 	await get_tree().create_timer(2.0).timeout
 	
-	# 3. Sobe a tela de Win
-	print("Animação dos vírus concluída! Subindo tela de vitória.")
+	# 4. Sobe a tela de Win
+	print("Animação dos inimigos concluída! Subindo tela de vitória.")
 	# DEPOIS COLOCAR tela vitoria aqui (ex: win_screen.visible = true)
 	
 # Roda quando o cronômetro da fase chega a zero (Derrota por tempo)

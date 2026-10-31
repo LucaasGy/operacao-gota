@@ -1,0 +1,52 @@
+SPRITES DE CAMINHADA + IDLE - GODOT 4
+=====================================
+
+Estrutura (extraia dentro da pasta do projeto, para ficar em res://sprites/):
+
+sprites/
+  idle/        idle_1.png ... idle_8.png            + idle_spritesheet.png
+  walk_right/  walk_right_1.png ... walk_right_8.png + walk_right_spritesheet.png
+  walk_left/   walk_left_1.png  ... walk_left_8.png  + walk_left_spritesheet.png
+  walk_up/     walk_up_1.png    ... walk_up_8.png    + walk_up_spritesheet.png
+  walk_down/   walk_down_1.png  ... walk_down_8.png  + walk_down_spritesheet.png
+  walk_spriteframes.tres   (SpriteFrames pronto: idle + 4 direcoes, 8 frames cada, loop)
+
+Animacoes no .tres: idle (8 FPS), walk_right, walk_left, walk_up, walk_down (10 FPS).
+
+PADRONIZACAO (as 5 animacoes seguem o mesmo padrao)
+- Todas as animacoes tem EXATAMENTE o mesmo tamanho de frame: 246x316 px.
+- O centro do corpo esta no centro do frame em todas as animacoes. Com o AnimatedSprite2D
+  "Centered" ligado (padrao), o personagem fica no mesmo ponto ao trocar de animacao,
+  sem pulo e sem deslocamento. Nao use Offset.
+- O idle foi redimensionado para ter o mesmo tamanho visual do personagem (escala 0.72),
+  teve o fundo removido com corpo opaco (como nas animacoes de andar) e a paleta de cores
+  foi igualada nas 5 animacoes (mesma cor e saturacao). No idle, os olhos (brilho e halo) e os gominhos da cabeca foram reforcados para ficarem tao visiveis quanto nas animacoes de andar.
+- Fundo transparente. Os frames de cima/baixo tem balanco de caminhada embutido.
+
+COMO USAR
+1. Extraia a pasta "sprites" na raiz do projeto (res://sprites/).
+2. Crie um AnimatedSprite2D e em "Sprite Frames" carregue res://sprites/walk_spriteframes.tres
+3. Use o script abaixo:
+
+extends CharacterBody2D
+
+@export var speed := 120.0
+@onready var anim: AnimatedSprite2D = $AnimatedSprite2D
+
+func _physics_process(_delta):
+    var dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    velocity = dir * speed
+    move_and_slide()
+    if dir == Vector2.ZERO:
+        if anim.animation != "idle":
+            anim.play("idle")
+        return
+    if abs(dir.x) > abs(dir.y):
+        anim.play("walk_right" if dir.x > 0 else "walk_left")
+    else:
+        anim.play("walk_down" if dir.y > 0 else "walk_up")
+
+DICA: as animacoes de andar tem 8 frames em ciclo; se quiser que a troca idle -> andar
+comece sempre no mesmo frame, use anim.play("walk_down") seguido de anim.frame = 0.
+
+Se mudar a pasta de lugar, ajuste os caminhos res:// no arquivo .tres.

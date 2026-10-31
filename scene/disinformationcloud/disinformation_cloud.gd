@@ -49,11 +49,20 @@ var was_player_in_safe_area: bool = false # Usado para detectar o exato momento 
 # Distância dinâmica da zona atual calculada na hora
 var current_patrol_range: float = 0.0
 
+# --- CONTROLE DE ANIMAÇÃO ---
+var is_dying: bool = false
+var last_position: Vector2
+
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 @onready var stay_timer: Timer = $TimerStay
+@onready var animation: AnimatedSprite2D = $Animation
 
 
 func _ready() -> void:
+	# Garante que a Nuvem já nasce tocando a animação parada
+	if animation != null:
+		animation.play("idle")
+	
 	# Configura o Timer de permanência na zona
 	stay_timer.one_shot = true
 	stay_timer.timeout.connect(_on_stay_timer_timeout)
@@ -75,10 +84,13 @@ func _ready() -> void:
 		_start_zone_patrol(true)
 	else:
 		push_warning("Nuvem: Nenhuma Zona foi adicionada na lista 'patrol_zones'!")
+	
+	last_position = global_position
 
 
 func _physics_process(delta: float) -> void:
-	if patrol_zones.is_empty():
+	# Trava de segurança: se estiver morrendo ou sem zonas, não faz nada
+	if is_dying or patrol_zones.is_empty():
 		return
 
 	# 1. VERIFICAÇÃO DE SEGURANÇA E DETECÇÃO DO JOGADOR
@@ -97,7 +109,22 @@ func _physics_process(delta: float) -> void:
 
 		CloudState.RETURNING_TO_ZONE:
 			_process_move_to_zone_center(delta, true)
-
+	
+	# --- 3. LÓGICA DE ANIMAÇÃO ---
+	# Calcula para onde a Nuvem se moveu neste frame
+	var move_dir = global_position - last_position
+	
+	if move_dir.length() > 0.1:
+		if abs(move_dir.x) > abs(move_dir.y):
+			animation.play("right" if move_dir.x > 0 else "left")
+		else:
+			animation.play("down" if move_dir.y > 0 else "up")
+	else:
+		# Se o movimento for zero (ex: durante a pausa de 1s na patrulha), toca o idle
+		animation.play("idle")
+			
+	# Atualiza a posição para o frame seguinte
+	last_position = global_position
 
 # ==============================================================================
 # BLOCO 1: PATRULHA HORIZONTAL (ESQUERDA / DIREITA) E TROCA DE ZONA
@@ -383,3 +410,23 @@ func _apply_debuff_on_contact() -> void:
 
 	# Encerra a perseguição e retorna à zona de origem
 	_end_chase_and_return_to_origin()
+
+# Função chamada pelo LevelController quando a fase acaba
+func start_death_sequence() -> void:
+	is_dying = true
+	stop_cloud() # Função que já existe e desliga físicas e colisões da nuvem
+	
+	if animation != null:
+		animation.play("idle")
+	
+	# Cria a animação de sumir (fade out) de 1.0 para 0.0 em 2 segundos
+	var tween = create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 2.0)
+	
+# --- DEBUG TEMPORÁRIO PARA TESTES ---
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		# TECLA 5: Simula o fim da fase para a Nuvem
+		if event.keycode == KEY_5:
+			print("DEBUG: Simulando vitória na Nuvem...")
+			start_death_sequence()
