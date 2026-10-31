@@ -17,14 +17,14 @@ phase_number = 2
 skins_por_fase = Array[SpriteFrames]([ExtResource("2_11shl"), ExtResource("2_fl0gm"), ExtResource("4_sk1nl"), ExtResource("5_2f01b"), ExtResource("6_kvu1o")])
 accessibility_colors = Array[Color]([Color(0.9098039, 0.011764706, 0.2784314, 1), Color(0.9607843, 0.6313726, 0.011764706, 1), Color(0.9607843, 0.14117648, 0.011764706, 1), Color(0.019607844, 0.4117647, 0.9490196, 1), Color(0.27058825, 0.7607843, 0.011764706, 1)])
 
-[node name="Collision" type="CollisionShape2D" parent="." unique_id=737630116]
-position = Vector2(0, 0.5)
-shape = SubResource("RectangleShape2D_pl6xy")
-
 [node name="Animation" type="AnimatedSprite2D" parent="." unique_id=337885188]
-position = Vector2(5.9604645e-08, 0.9999939)
+position = Vector2(0, 1)
 scale = Vector2(1.026738, 1.0275229)
 sprite_frames = ExtResource("6_kvu1o")
 animation = &"left"
 
 [node name="AccessibilitySymbol" type="Line2D" parent="Animation" unique_id=2094923927]
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=737630116]
+position = Vector2(0, 0.5)
+shape = SubResource("RectangleShape2D_pl6xy")
