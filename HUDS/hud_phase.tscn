@@ -28,12 +28,12 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_p88ho"]
-color = Color(0.43370292, 0.64974034, 0.9984545, 1)
+color = Color(0.078431375, 0.5921569, 0.99215686, 1)
 thickness = 2
 vertical = true
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_0548q"]
-color = Color(0.43370292, 0.64974034, 0.9984545, 1)
+color = Color(0.078431375, 0.5921569, 0.99215686, 1)
 thickness = 2
 vertical = true
 
@@ -120,7 +120,6 @@ texture = ExtResource("2_imbtm")
 expand_mode = 1
 
 [node name="VSeparator" type="VSeparator" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=1763743298]
-modulate = Color(0.43370292, 0.64974034, 0.9984545, 1)
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_p88ho")
 
