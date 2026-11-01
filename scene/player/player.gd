@@ -19,10 +19,10 @@ extends CharacterBody2D
 
 # Escudo EPI
 @export var max_epi_charges: int = 3
-@export var epi_duration: float = 2.0
+@export var epi_duration: float = 3.0
 
 # Bolha de Desinformação
-@export var debuff_duration: float = 8.0
+@export var debuff_duration: float = 7.0
 @export var grace_duration: float = 2.0
 
 # --- VARIÁVEIS DE ESTADO ---

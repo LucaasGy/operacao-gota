@@ -45,7 +45,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_f5r2w"]
 shader = ExtResource("2_oen5c")
 shader_parameter/active = false
-shader_parameter/aura_color = Color(1, 0.84, 0, 1)
+shader_parameter/aura_color = Color(0.078431375, 0.5921569, 0.99215686, 1)
 shader_parameter/thickness = 2.000000095
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_txlge"]
