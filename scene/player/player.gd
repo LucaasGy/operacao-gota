@@ -280,6 +280,7 @@ func deactivate_debuff():
 	# estiver fora de uma área segura.
 	if not is_in_safe_area:
 		is_in_grace_period = true
+		animation.modulate.a = 0.5
 		grace_timer.start()
 		grace_state_changed.emit(true)
 
@@ -299,6 +300,7 @@ func remove_debuff_at_research_center():
 # Função que encerra o período de graça
 func deactivate_grace_period():
 	is_in_grace_period = false
+	animation.modulate.a = 1.0
 	grace_state_changed.emit(false)
 
 	print("Período de graça encerrado!")
@@ -392,6 +394,7 @@ func clear_temporary_effects() -> void:
 
 	# GARANTE QUE A AURA DESLIGUE SE DER GAME OVER:
 	animation.material.set_shader_parameter("active", false)
+	animation.modulate.a = 1.0
 
 	if had_shield: shield_state_changed.emit(false)
 	if had_debuff: debuff_state_changed.emit(false)
