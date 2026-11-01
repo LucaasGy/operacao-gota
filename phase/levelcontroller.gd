@@ -1,11 +1,16 @@
 extends Node2D
 
+# --- SINAIS PARA O HUD ---
+signal time_updated(time_left: float)
+signal objectives_updated(delivered_syringes: int, required_syringes: int, delivered_ampoules: int, required_ampoules: int)
+
 # --- CONFIGURAÇÕES NO INSPECTOR ----
 @export var syringe_scene: PackedScene
 @export var ampoule_scene: PackedScene
 
-# Quantos componentes o jogador precisa entregar na Tenda para vencer esta fase? (2? 3? 4?)
-@export var total_components_to_win: int = 2
+@export_group("Objetivos da Fase")
+@export var required_syringes: int = 1
+@export var required_ampoules: int = 3
 
 # Arrastar o nó do Player da cena para cá no Inspector
 @export var player: CharacterBody2D
@@ -23,7 +28,8 @@ extends Node2D
 @export var disinformation_cloud: Area2D
 
 # --- VARIÁVEIS DE ESTADO DA FASE ---
-var delivered_count: int = 0
+var delivered_syringes: int = 0
+var delivered_ampoules: int = 0
 var time_left: float = 0.0
 var timer_active: bool = true
 
@@ -39,7 +45,7 @@ func _ready():
 		return
 
 	if darkness_modulate != null:
-		darkness_modulate.color = Color(0.05, 0.05, 0.08) # Define a cor de breu (quase 100% preto)
+		darkness_modulate.color = Color(0.05, 0.05, 0.08) # Define a cor de breu
 		darkness_modulate.visible = false
 
 	time_left = phase_time_limit
@@ -53,6 +59,13 @@ func _ready():
 	# 2. Conecta o sinal da Bolha de Desinformação a todos os vírus da fase
 	_connect_pathogens_to_debuff()
 	
+	# Garante que os contadores no HUD nasçam preenchidos (ex: "0/1" e "0/3")
+	call_deferred("emit_initial_signals")
+
+# Envia o estado inicial para o HUD
+func emit_initial_signals():
+	objectives_updated.emit(delivered_syringes, required_syringes, delivered_ampoules, required_ampoules)
+	
 func _process(delta: float) -> void:
 	# Se o jogo estiver pausado, interrompe imediatamente o cronômetro da fase
 	if get_tree().paused:
@@ -63,11 +76,13 @@ func _process(delta: float) -> void:
 
 	if time_left > 0.0:
 		time_left -= delta
-		# Exemplo no terminal (mandar isso depois pro HUD na tela)
-		# print("Tempo restante: ", snapped(time_left, 1.0))
+		
+		# Dispara sinal para o HUD atualizar o relógio visualmente
+		time_updated.emit(time_left)
 		
 		if time_left <= 0.0:
 			time_left = 0.0
+			time_updated.emit(time_left) # Zera no HUD
 			_on_phase_time_up()
 
 # --- CONEXÃO AUTOMÁTICA DOS VÍRUS ---
@@ -81,7 +96,6 @@ func _connect_pathogens_to_debuff():
 			player.debuff_state_changed.connect(child.on_player_debuff_changed)
 
 # --- RESPOSTAS AOS SINAIS DO JOGADOR ---
-# Roda quando o jogador toma dano carregando um componente
 func _on_player_component_dropped(component_type: String, drop_position: Vector2):
 	var dropped_item = null
 	
@@ -107,86 +121,90 @@ func _on_player_component_dropped(component_type: String, drop_position: Vector2
 
 # Roda quando o jogador pisa na Tenda de Contenção com um componente
 func _on_player_component_delivered(component_type: String):
-	delivered_count += 1
-	print("Fase: Progresso de entrega: ", delivered_count, "/", total_components_to_win)
+	# Contabiliza corretamente o item entregue
+	if component_type == "Syringe":
+		delivered_syringes += 1
+	elif component_type.begins_with("Ampoule"):
+		delivered_ampoules += 1
 
-	if delivered_count >= total_components_to_win:
+	print("Fase: Seringas entregues: ", delivered_syringes, "/", required_syringes, " | Ampolas entregues: ", delivered_ampoules, "/", required_ampoules)
+
+	# Avisa o HUD para mudar o texto (ex: de "0/3" para "1/3")
+	objectives_updated.emit(delivered_syringes, required_syringes, delivered_ampoules, required_ampoules)
+
+	# Vitória só acontece quando as DUAS metas forem batidas
+	if delivered_syringes >= required_syringes and delivered_ampoules >= required_ampoules:
 		_on_level_won()
 
-# Roda quando a Bolha de Desinformação começa ou termina
 func _on_player_debuff_state_changed(is_active: bool) -> void:
-	# Liga ou desliga a escuridão na fase inteira
 	if darkness_modulate != null:
 		darkness_modulate.visible = is_active
 	print("Fase: Redução de visão da Bolha alterada para: ", is_active)
 
-# Roda quando as vidas do jogador chegam a zero
 func _on_player_game_over():
 	verify_final("Fase: Fim de jogo! Exibir tela de derrota.")
-	# DEPOIS COLOCAR tela derrota
 
-# Roda quando todos os componentes da fase foram entregues
 func _on_level_won():
-	# Congela o player e os cronômetros imediatamente
 	verify_final("Fase: VITÓRIA! Iniciando limpeza dos inimigos...")
 	
-	# 1. Avisa TODOS os vírus do mapa para sumirem
 	get_tree().call_group("virus", "start_death_sequence")
-	
-	# 2. Avisa a Nuvem para sumir (verifica se ela foi colocada na fase)
 	if disinformation_cloud != null and disinformation_cloud.has_method("start_death_sequence"):
 		disinformation_cloud.start_death_sequence()
 	
-	# 3. Espera exatamente os 2 segundos do fade-out
 	await get_tree().create_timer(2.0).timeout
-	
-	# 4. Sobe a tela de Win
 	print("Animação dos inimigos concluída! Subindo tela de vitória.")
-	# DEPOIS COLOCAR tela vitoria aqui (ex: win_screen.visible = true)
 	
-# Roda quando o cronômetro da fase chega a zero (Derrota por tempo)
 func _on_phase_time_up() -> void:
 	verify_final("Fase: O tempo esgotou! GAME OVER por cronômetro.")
 
-# --- SISTEMA DE PAUSE ---
-# A Godot chama essa função automaticamente sempre que apertar um botão
+# --- SISTEMA DE PAUSE E DEBUG ---
 func _unhandled_input(event: InputEvent):
-	# Ouve se o botão apertado foi o de pause
 	if event.is_action_pressed("pause"):
 		toggle_pause()
+		
+	# --- DEBUG TEMPORÁRIO PARA TESTES ---
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_6:
+			print("DEBUG: Dropando Seringa...")
+			var pos = player.global_position if player != null else Vector2(400, 300)
+			_on_player_component_dropped("Syringe", pos)
+		elif event.keycode == KEY_7:
+			print("DEBUG: Dropando Ampola Rosa...")
+			var pos = player.global_position if player != null else Vector2(450, 300)
+			_on_player_component_dropped("Ampoule_Pink", pos)
+		elif event.keycode == KEY_8:
+			print("DEBUG: Dropando Ampola Amarela...")
+			var pos = player.global_position if player != null else Vector2(500, 300)
+			_on_player_component_dropped("Ampoule_Yellow", pos)
+		elif event.keycode == KEY_9:
+			print("DEBUG: Dropando Ampola Verde...")
+			var pos = player.global_position if player != null else Vector2(550, 300)
+			_on_player_component_dropped("Ampoule_Green", pos)
 
-# Função que liga e desliga o pause
 func toggle_pause():
 	if not timer_active: return
 	
-	# Inverte o estado atual (se estava rodando, pausa; se estava pausado, volta a rodar)
 	var is_now_paused = not get_tree().paused
 	get_tree().paused = is_now_paused
 	
 	if is_now_paused:
 		print("Fase: Jogo PAUSADO.")
-		# DEPOIS COLOCAR tela pause
 	else:
 		print("Fase: Jogo RETOMADO.")
-		# DEPOIS TIRAR tela pause
 
-# Centraliza o encerramento da partida (congela Player, Nuvem, Vírus e Cronômetro)
 func verify_final(msg: String) -> void:
 	if not timer_active:
-		return # Evita rodar duas vezes
+		return 
 
 	timer_active = false
 	print(msg)
 
-	# 1. Para o jogador e limpa os efeitos temporários
 	if player != null and player.has_method("stop_player"):
 		player.stop_player()
 
-	# 2. Para a Nuvem de Desinformação
 	if disinformation_cloud != null and disinformation_cloud.has_method("stop_cloud"):
 		disinformation_cloud.stop_cloud()
 
-	# 3. Para todos os vírus da fase
 	if pathogens_container != null:
 		for child in pathogens_container.find_children("*", "Area2D", true, false):
 			child.set_physics_process(false)

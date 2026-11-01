@@ -1,0 +1,251 @@
+[gd_scene format=3 uid="uid://l2urxjgy63bq"]
+
+[ext_resource type="Texture2D" uid="uid://brd52vm0l5iqv" path="res://sprites/HUDPhase/life/heart1.png" id="1_p88ho"]
+[ext_resource type="Script" uid="uid://dr0weuhhhfs3b" path="res://HUDS/hud_phase.gd" id="1_xf8y4"]
+[ext_resource type="Texture2D" uid="uid://cmyxn2lwc75fm" path="res://sprites/HUDPhase/shield/shield1.png" id="2_imbtm"]
+[ext_resource type="Texture2D" uid="uid://b4bxpy8ca4w0m" path="res://sprites/HUDPhase/life/heart5.png" id="3_glq82"]
+[ext_resource type="Texture2D" uid="uid://duodv220nuo7a" path="res://sprites/HUDPhase/zhonya/zhonya3.png" id="3_noda6"]
+[ext_resource type="Texture2D" uid="uid://c1bd2dyg6nvbn" path="res://sprites/HUDPhase/cloud/idle_3.png" id="4_noda6"]
+[ext_resource type="Texture2D" uid="uid://bdyli3yk6rraw" path="res://sprites/HUDPhase/shield/shield5.png" id="5_e11ua"]
+[ext_resource type="Texture2D" uid="uid://ouu1y1m7w4xd" path="res://sprites/HUDPhase/grace/periodgrace.png" id="5_wbavd"]
+[ext_resource type="Texture2D" uid="uid://cbjyfwlkl7koq" path="res://sprites/HUDPhase/timer/timer1.png" id="7_evu71"]
+[ext_resource type="Texture2D" uid="uid://cjw3v5plsimj7" path="res://sprites/HUDPhase/syringe/syringe1.png" id="8_glq82"]
+[ext_resource type="Texture2D" uid="uid://ig6kjsuko35c" path="res://sprites/HUDPhase/ampoule/ampoule.png" id="9_e11ua"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4b5is"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 18.892157, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_p88ho"]
+color = Color(0.43370292, 0.64974034, 0.9984545, 1)
+thickness = 2
+vertical = true
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_0548q"]
+color = Color(0.43370292, 0.64974034, 0.9984545, 1)
+thickness = 2
+vertical = true
+
+[node name="HUDPhase" type="CanvasLayer" unique_id=416947760 node_paths=PackedStringArray("lives_box", "epi_box", "buff_box", "buff_label", "debuff_box", "debuff_label", "grace_box", "grace_label", "time_label", "syringe_label", "ampoule_label")]
+script = ExtResource("1_xf8y4")
+heart_full = ExtResource("1_p88ho")
+heart_empty = ExtResource("3_glq82")
+shield_full = ExtResource("2_imbtm")
+shield_empty = ExtResource("5_e11ua")
+lives_box = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/LivesBox")
+epi_box = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/EpiBox")
+buff_box = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/BuffBox")
+buff_label = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/BuffBox/Label")
+debuff_box = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/DebuffBox")
+debuff_label = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/DebuffBox/Label")
+grace_box = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/GraceBox")
+grace_label = NodePath("MarginContainer/StatusPanel/MarginContainer/StatusRow/GraceBox/Label")
+time_label = NodePath("MarginContainer2/TimePanel/MarginContainer/HBoxContainer/Label")
+syringe_label = NodePath("MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer/Label")
+ampoule_label = NodePath("MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer/Label2")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1126936623]
+offset_right = 469.0
+offset_bottom = 110.0
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="StatusPanel" type="PanelContainer" parent="MarginContainer" unique_id=2112550792]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4b5is")
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/StatusPanel" unique_id=421132089]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="StatusRow" type="HBoxContainer" parent="MarginContainer/StatusPanel/MarginContainer" unique_id=772982794]
+layout_mode = 2
+
+[node name="LivesBox" type="HBoxContainer" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=92165591]
+layout_mode = 2
+
+[node name="Life1" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/LivesBox" unique_id=575962093]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("1_p88ho")
+expand_mode = 1
+
+[node name="Life2" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/LivesBox" unique_id=1628262712]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("1_p88ho")
+expand_mode = 1
+
+[node name="Life3" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/LivesBox" unique_id=31644603]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("1_p88ho")
+expand_mode = 1
+
+[node name="EpiBox" type="HBoxContainer" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=701031845]
+layout_mode = 2
+
+[node name="EPI1" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/EpiBox" unique_id=2086834974]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("2_imbtm")
+expand_mode = 1
+
+[node name="EPI2" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/EpiBox" unique_id=1689055218]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("2_imbtm")
+expand_mode = 1
+
+[node name="EPI3" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/EpiBox" unique_id=1256815844]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("2_imbtm")
+expand_mode = 1
+
+[node name="VSeparator" type="VSeparator" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=1763743298]
+modulate = Color(0.43370292, 0.64974034, 0.9984545, 1)
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_p88ho")
+
+[node name="BuffBox" type="HBoxContainer" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=8100260]
+layout_mode = 2
+
+[node name="Zhonya" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/BuffBox" unique_id=1537385772]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("3_noda6")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/BuffBox" unique_id=754672021]
+layout_mode = 2
+text = "3s"
+
+[node name="DebuffBox" type="HBoxContainer" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=1014643381]
+layout_mode = 2
+
+[node name="Cloud" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/DebuffBox" unique_id=1363807804]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("4_noda6")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/DebuffBox" unique_id=53818933]
+layout_mode = 2
+text = "7s"
+
+[node name="GraceBox" type="HBoxContainer" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow" unique_id=905007471]
+layout_mode = 2
+
+[node name="Grace" type="TextureRect" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/GraceBox" unique_id=2047801454]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("5_wbavd")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="MarginContainer/StatusPanel/MarginContainer/StatusRow/GraceBox" unique_id=1893424022]
+layout_mode = 2
+text = "2s"
+
+[node name="MarginContainer2" type="MarginContainer" parent="." unique_id=322875444]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -35.0
+offset_right = 25.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="TimePanel" type="PanelContainer" parent="MarginContainer2" unique_id=1984889474]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4b5is")
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/TimePanel" unique_id=1822087176]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/TimePanel/MarginContainer" unique_id=2072321185]
+layout_mode = 2
+
+[node name="Timer" type="TextureRect" parent="MarginContainer2/TimePanel/MarginContainer/HBoxContainer" unique_id=838470584]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("7_evu71")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="MarginContainer2/TimePanel/MarginContainer/HBoxContainer" unique_id=1487002556]
+layout_mode = 2
+text = "3:00"
+
+[node name="MarginContainer3" type="MarginContainer" parent="." unique_id=930321358]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60.0
+offset_bottom = 60.0
+grow_horizontal = 0
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="ObjectivesPanel" type="PanelContainer" parent="MarginContainer3" unique_id=1326050012]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4b5is")
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer3/ObjectivesPanel" unique_id=325131546]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer3/ObjectivesPanel/MarginContainer" unique_id=1975388885]
+layout_mode = 2
+
+[node name="Syringe" type="TextureRect" parent="MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer" unique_id=1329057799]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("8_glq82")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer" unique_id=1014738426]
+layout_mode = 2
+text = "0/1"
+
+[node name="VSeparator" type="VSeparator" parent="MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer" unique_id=1409535923]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_0548q")
+
+[node name="Ampoule" type="TextureRect" parent="MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer" unique_id=1463620011]
+custom_minimum_size = Vector2(20, 25)
+layout_mode = 2
+texture = ExtResource("9_e11ua")
+expand_mode = 1
+
+[node name="Label2" type="Label" parent="MarginContainer3/ObjectivesPanel/MarginContainer/HBoxContainer" unique_id=276499433]
+layout_mode = 2
+text = "0/3"
