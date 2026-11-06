@@ -99,7 +99,7 @@ shape = SubResource("RectangleShape2D_jsphu")
 [node name="Chair2" type="Sprite2D" parent="Decorations" unique_id=1847394562]
 position = Vector2(2733.3333, 1350.0001)
 rotation = -6.2831855
-skew = 0.040142573
+skew = -0.040142573
 texture = ExtResource("6_guy1j")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chair2" unique_id=820695931]
@@ -112,7 +112,6 @@ shape = SubResource("RectangleShape2D_ony7f")
 [node name="Holder" type="Sprite2D" parent="Decorations" unique_id=954603659]
 position = Vector2(3109.259, 1362.9628)
 rotation = -6.2831855
-skew = 0.040142573
 texture = ExtResource("7_j5auw")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Holder" unique_id=2090665978]
@@ -125,7 +124,6 @@ shape = SubResource("RectangleShape2D_54ioy")
 [node name="DrinkingFountain" type="Sprite2D" parent="Decorations" unique_id=1309984687]
 position = Vector2(2751.8518, 1679.6296)
 rotation = -6.2831855
-skew = 0.040142573
 texture = ExtResource("8_c24p5")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/DrinkingFountain" unique_id=1482743962]
@@ -138,7 +136,6 @@ shape = SubResource("RectangleShape2D_n38mx")
 [node name="Wheelchair" type="Sprite2D" parent="Decorations" unique_id=605337489]
 position = Vector2(3100, 1587.0371)
 scale = Vector2(0.8, 0.8)
-skew = 0.040142573
 texture = ExtResource("9_m78uf")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Wheelchair" unique_id=38451577]
@@ -150,7 +147,6 @@ shape = SubResource("RectangleShape2D_4eenc")
 [node name="Machine" type="Sprite2D" parent="Decorations" unique_id=75741394]
 position = Vector2(2753.7039, 1520.3702)
 scale = Vector2(0.765, 0.765)
-skew = 0.040142573
 texture = ExtResource("10_e2100")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Machine" unique_id=226337842]

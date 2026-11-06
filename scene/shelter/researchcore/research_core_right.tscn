@@ -1,0 +1,160 @@
+[gd_scene format=4 uid="uid://ch80vc7fs02y7"]
+
+[ext_resource type="Script" uid="uid://bq2nukpkiqwuk" path="res://scene/shelter/medicalroom/medical_room.gd" id="1_jj3ht"]
+[ext_resource type="Texture2D" uid="uid://0sjw3v5u711r" path="res://sprites/shelters/researchcore/pisos_paredes_009.png" id="2_uiuye"]
+[ext_resource type="Texture2D" uid="uid://dvbctha1fpbmo" path="res://sprites/shelters/medicalroom/portas_paredes_001.png" id="3_in4rt"]
+[ext_resource type="Texture2D" uid="uid://b03jcch1fdolc" path="res://sprites/shelters/researchcore/search_room3.png" id="4_rkxgb"]
+[ext_resource type="Texture2D" uid="uid://dpf0vu6mahhke" path="res://sprites/shelters/researchcore/dois_baus.png" id="5_myxn0"]
+[ext_resource type="Texture2D" uid="uid://06hcfemn6llq" path="res://sprites/shelters/researchcore/quadro.png" id="6_2rrhb"]
+[ext_resource type="Texture2D" uid="uid://csb0vfqlejody" path="res://sprites/shelters/researchcore/mesa_de_pesquisa.png" id="7_j58qv"]
+[ext_resource type="Texture2D" uid="uid://d2l12x54gqioc" path="res://sprites/shelters/researchcore/moveis_equipamentos_012.png" id="8_gur5y"]
+[ext_resource type="Texture2D" uid="uid://d4ifl2twlqofs" path="res://sprites/shelters/researchcore/objetos_utilitarios_004.png" id="9_wgnch"]
+[ext_resource type="Texture2D" uid="uid://bd0yik3dcdmqh" path="res://sprites/shelters/researchcore/moveis_equipamentos_007.png" id="10_fm5k8"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_igwa4"]
+texture = ExtResource("2_uiuye")
+margins = Vector2i(1, 4)
+0:0/size_in_atlas = Vector2i(5, 5)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5n5uj"]
+texture = ExtResource("3_in4rt")
+margins = Vector2i(2, 3)
+separation = Vector2i(2, 7)
+0:0/size_in_atlas = Vector2i(2, 4)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(-6, 0)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.241173, -42.53659, 22.931992, -42.71645, 23.111847, 42.536587, -11.241173, 42.536587)
+
+[sub_resource type="TileSet" id="TileSet_44saq"]
+physics_layer_0/collision_layer = 1
+sources/8 = SubResource("TileSetAtlasSource_5n5uj")
+sources/0 = SubResource("TileSetAtlasSource_igwa4")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bghhj"]
+size = Vector2(252.95029, 307.3286)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ony7f"]
+size = Vector2(734.70166, 499.26733)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n38mx"]
+size = Vector2(92.74182, 70.42737)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4eenc"]
+size = Vector2(63.30806, 82.71092)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1iofb"]
+size = Vector2(47.727844, 87.819305)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
+size = Vector2(239, 242)
+
+[node name="ResearchCoreRight" type="Node2D" unique_id=205319487]
+script = ExtResource("1_jj3ht")
+
+[node name="Structure" type="TileMapLayer" parent="." unique_id=1841003680]
+tile_map_data = PackedByteArray("AABdADMAAAAAAAAAAABiADMAAAAAAAAAAABdADgAAAAAAAAAAABiADgAAAAAAAAAAABnADMAAAAAAAAAAABnADgAAAAAAAAAAABdAC4AAAAAAAAAAABiAC4AAAAAAAAAAABnAC4AAAAAAAAAAABdACoACAAAAAAAAFBiACoACAAAAAAAAFBnACoACAAAAAAAAFBrAC4ACAAAAAAAADBrADgACAAAAAAAADBdADwACAAAAAAAAGBnADwACAAAAAAAAGBZADgACAAAAAAAAABZAC4ACAAAAAAAAABpACoACAAAAAAAAFBbACoACAAAAAAAAFBpADwACAAAAAAAAGBbADwACAAAAAAAAGBZADMACAAAAAAAAABiADwACAAAAAAAAGA=")
+tile_set = SubResource("TileSet_44saq")
+
+[node name="Decorations" type="Node2D" parent="." unique_id=844032442]
+scale = Vector2(0.54, 0.54)
+
+[node name="Symbol" type="Sprite2D" parent="Decorations" unique_id=599040266]
+position = Vector2(2922.222, 1348.1482)
+scale = Vector2(0.685, 0.685)
+texture = ExtResource("4_rkxgb")
+
+[node name="Chest" type="Sprite2D" parent="Decorations" unique_id=608437142]
+position = Vector2(3040.7407, 1349.9999)
+scale = Vector2(0.235, 0.235)
+texture = ExtResource("5_myxn0")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chest" unique_id=808005061]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Chest/StaticBody2D" unique_id=1180098404]
+position = Vector2(-7.8801875, 0.00050735474)
+shape = SubResource("RectangleShape2D_bghhj")
+
+[node name="Chest2" type="Sprite2D" parent="Decorations" unique_id=900338435]
+position = Vector2(3107.4075, 1349.9999)
+scale = Vector2(0.235, 0.235)
+texture = ExtResource("5_myxn0")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chest2" unique_id=2025119208]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Chest2/StaticBody2D" unique_id=1837041099]
+position = Vector2(-7.491211, 1.0522461)
+shape = SubResource("RectangleShape2D_bghhj")
+
+[node name="Picture" type="Sprite2D" parent="Decorations" unique_id=2000154126]
+position = Vector2(2753.7036, 1338.8889)
+rotation = -6.2831855
+scale = Vector2(0.145, 0.145)
+texture = ExtResource("6_2rrhb")
+
+[node name="Table" type="Sprite2D" parent="Decorations" unique_id=1847394562]
+position = Vector2(2922.2222, 1529.6295)
+rotation = -6.2831855
+scale = Vector2(0.245, 0.245)
+texture = ExtResource("7_j58qv")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Table" unique_id=820695931]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Table/StaticBody2D" unique_id=2095270205]
+position = Vector2(4.2353516, 22.69336)
+scale = Vector2(0.9999998, 1)
+shape = SubResource("RectangleShape2D_ony7f")
+
+[node name="Chair" type="Sprite2D" parent="Decorations" unique_id=1309984687]
+position = Vector2(2748.1484, 1716.6665)
+skew = -0.040142573
+texture = ExtResource("8_gur5y")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chair" unique_id=1482743962]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Chair/StaticBody2D" unique_id=1259580569]
+position = Vector2(1.8508301, -0.00012207031)
+scale = Vector2(0.99999976, 1)
+shape = SubResource("RectangleShape2D_n38mx")
+
+[node name="Chair2" type="Sprite2D" parent="Decorations" unique_id=1563791052]
+position = Vector2(3083.3335, 1712.9629)
+skew = 0.040142573
+texture = ExtResource("8_gur5y")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chair2" unique_id=592792770]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Chair2/StaticBody2D" unique_id=2025489432]
+position = Vector2(1.7772489, -1.8533342)
+scale = Vector2(0.99999976, 1)
+shape = SubResource("RectangleShape2D_n38mx")
+
+[node name="Plant" type="Sprite2D" parent="Decorations" unique_id=605337489]
+position = Vector2(3027.778, 1548.1482)
+scale = Vector2(0.605, 0.605)
+texture = ExtResource("9_wgnch")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Plant" unique_id=38451577]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Plant/StaticBody2D" unique_id=57271270]
+position = Vector2(1.1674805, 1.5317383)
+scale = Vector2(1.0000006, 1.0000007)
+shape = SubResource("RectangleShape2D_4eenc")
+
+[node name="Bookcase" type="Sprite2D" parent="Decorations" unique_id=75741394]
+position = Vector2(2731.4814, 1546.2965)
+scale = Vector2(0.97, 0.97)
+texture = ExtResource("10_fm5k8")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Bookcase" unique_id=226337842]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Bookcase/StaticBody2D" unique_id=1213078218]
+position = Vector2(-0.95458984, -0.00048828125)
+shape = SubResource("RectangleShape2D_1iofb")
+
+[node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
+position = Vector2(377, 142)
+
+[node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]
+position = Vector2(1199.5, 682)
+shape = SubResource("RectangleShape2D_44saq")
