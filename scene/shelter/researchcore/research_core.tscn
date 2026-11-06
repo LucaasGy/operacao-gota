@@ -2,14 +2,17 @@
 
 [ext_resource type="Script" uid="uid://xv8d7oopt6o3" path="res://scene/shelter/researchcore/research_core.gd" id="1_1iakt"]
 
+[sub_resource type="TileSet" id="TileSet_8yg4a"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
 
 [node name="ResearchCore" type="Node2D" unique_id=205319487]
 script = ExtResource("1_1iakt")
 
 [node name="Structure" type="TileMapLayer" parent="." unique_id=1841003680]
+tile_set = SubResource("TileSet_8yg4a")
 
-[node name="Decorations" type="Node2D" parent="." unique_id=1949301089]
+[node name="Decorations" type="TileMapLayer" parent="." unique_id=452391950]
 
 [node name="AreaSafe" type="Area2D" parent="." unique_id=1122289373]
 

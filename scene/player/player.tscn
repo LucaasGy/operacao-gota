@@ -371,6 +371,7 @@ fill_to = Vector2(0.5, 0)
 script = ExtResource("1_cm2cf")
 
 [node name="Animation" type="AnimatedSprite2D" parent="." unique_id=757646789]
+z_index = 1
 texture_filter = 2
 material = SubResource("ShaderMaterial_f5r2w")
 position = Vector2(1, 1)
