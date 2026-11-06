@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b80npenypduhn"]
+
+[ext_resource type="Script" uid="uid://sef32n5eed0e" path="res://scene/shelter/tent/containment_tent.gd" id="1_l11ma"]
+[ext_resource type="Texture2D" uid="uid://b2iopriw7ngmg" path="res://sprites/shelters/tenda.png" id="2_aywfb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
+size = Vector2(133, 168)
+
+[node name="Tent" type="Area2D" unique_id=297064451]
+script = ExtResource("1_l11ma")
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=545229903]
+position = Vector2(449, 315)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("2_aywfb")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1761856033]
+position = Vector2(448.5, 312)
+shape = SubResource("RectangleShape2D_44saq")
