@@ -1,0 +1,438 @@
+[gd_scene format=3 uid="uid://c8v4cc1n3c4rd"]
+
+[ext_resource type="Script" uid="uid://b4yaj564do4dw" path="res://screens/game_select_phase/vaccine_card.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/game menu/backgroundjogo.png" id="2_bg"]
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(0.231373, 0, 0.52549, 0, 0.231373, 0, 0.52549, 0.85, 0.231373, 0, 0.52549, 0.75, 0.231373, 0, 0.52549, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_smoke"]
+gradient = SubResource("Gradient_smoke")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(640, 40, 1)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+initial_velocity_min = 25.0
+initial_velocity_max = 55.0
+gravity = Vector3(0, -12, 0)
+scale_min = 18.0
+scale_max = 42.0
+color_ramp = SubResource("GradientTexture1D_smoke")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main_card"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.92549, 0.937255, 0.945098, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_clinical"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_panel"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.0980392, 0.462745, 0.823529, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.505882, 0.831373, 0.980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_normal"]
+bg_color = Color(1, 1, 1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_hover"]
+bg_color = Color(0.898039, 0.223529, 0.207843, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.329412, 0.431373, 0.478431, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_arrow_normal"]
+bg_color = Color(0.92549, 0.937255, 0.945098, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_arrow_hover"]
+bg_color = Color(0, 0.901961, 0.462745, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_arrow_disabled"]
+bg_color = Color(0.811765, 0.847059, 0.862745, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.690196, 0.745098, 0.772549, 0.6)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamp"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0.901961, 0.462745, 0.2)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.784314, 0.32549, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version_bg"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Environment" id="Environment_glow"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.75
+glow_bloom = 0.15
+
+[node name="VaccineCardScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="FallbackHospitalBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.92549, 0.937255, 0.945098, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PurpleSmokeParticles" type="GPUParticles2D" parent="."]
+position = Vector2(640, 720)
+amount = 25
+lifetime = 7.0
+preprocess = 3.0
+process_material = SubResource("ParticleProcessMaterial_smoke")
+
+[node name="VignetteOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.231373, 0, 0.52549, 0.08)
+
+[node name="CenterWrapper" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CompactWindow" type="PanelContainer" parent="CenterWrapper"]
+custom_minimum_size = Vector2(960, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_main_card")
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterWrapper/CompactWindow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderPanel" type="PanelContainer" parent="CenterWrapper/CompactWindow/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header_panel")
+
+[node name="HeaderHBox" type="HBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleVBox" type="VBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/HeaderPanel/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/HeaderPanel/HeaderHBox/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "CADERNETA DE VACINAÇÃO"
+
+[node name="SubtitleLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/HeaderPanel/HeaderHBox/TitleVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "IMUNIZAÇÃO: 2 / 5 DESBLOQUEADAS"
+
+[node name="BackButton" type="Button" parent="CenterWrapper/CompactWindow/MainVBox/HeaderPanel/HeaderHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_back_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_back_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_back_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_back_hover")
+text = "VOLTAR"
+
+[node name="ContentHBox" type="HBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftListPanel" type="PanelContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_clinical")
+
+[node name="VaccineGrid" type="VBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/LeftListPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RightRecordPanel" type="PanelContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_clinical")
+
+[node name="RecordVBox" type="VBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RecordTopHBox" type="HBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ColorBadge" type="ColorRect" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/RecordTopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 48)
+layout_mode = 2
+color = Color(0.556863, 0.141176, 0.666667, 1)
+
+[node name="RecordTitleVBox" type="VBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/RecordTopHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VaccineNameLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/RecordTopHBox/RecordTitleVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.15, 0.18, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "VACINA BCG"
+
+[node name="TargetDiseaseLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/RecordTopHBox/RecordTitleVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.329412, 0.431373, 0.478431, 1)
+theme_override_font_sizes/font_size = 16
+text = "Alvo: Tuberculose"
+
+[node name="ImmunizedStamp" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/RecordTopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0.65, 0.25, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_stamp")
+text = "✓ IMUNIZADO"
+
+[node name="NavHBox" type="HBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrevButton" type="Button" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/NavHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_hover_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.55, 0.6, 0.6)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_arrow_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_arrow_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_arrow_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_arrow_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_arrow_disabled")
+text = "◀"
+
+[node name="SectionInfoVBox" type="VBoxContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/NavHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="SectionTitleLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/NavHBox/SectionInfoVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 18
+text = "1/4 — SOBRE A VACINA"
+horizontal_alignment = 1
+
+[node name="DotsLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/NavHBox/SectionInfoVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.329412, 0.431373, 0.478431, 1)
+theme_override_font_sizes/font_size = 14
+text = "●   ○   ○   ○"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/NavHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_hover_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.55, 0.6, 0.6)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_arrow_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_arrow_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_arrow_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_arrow_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_arrow_disabled")
+text = "▶"
+[node name="HSeparator" type="HSeparator" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox"]
+layout_mode = 2
+
+[node name="VerticalScroll" type="ScrollContainer" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ContentText" type="RichTextLabel" parent="CenterWrapper/CompactWindow/MainVBox/ContentHBox/RightRecordPanel/RecordVBox/VerticalScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 19
+bbcode_enabled = true
+fit_content = true
+text = "Selecione um registro à esquerda."
+
+[node name="VersionLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -54.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_version_bg")
+text = "v0.1.0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_glow")
