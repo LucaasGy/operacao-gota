@@ -1,10 +1,10 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://bwv43ddpubfnk"]
 
-[ext_resource type="Texture2D" uid="uid://c6vs08tb3mhbs" path="res://sprites/enemies/pink pathogen/down.png" id="1_hd4lf"]
-[ext_resource type="Texture2D" uid="uid://c511k768y7era" path="res://sprites/enemies/pink pathogen/idle.png" id="2_iqsvv"]
-[ext_resource type="Texture2D" uid="uid://d2cqdn2we5omo" path="res://sprites/enemies/pink pathogen/left.png" id="3_vgab3"]
-[ext_resource type="Texture2D" uid="uid://c0h7107mht1m8" path="res://sprites/enemies/pink pathogen/right.png" id="4_pal2b"]
-[ext_resource type="Texture2D" uid="uid://bvjl766rrkepe" path="res://sprites/enemies/pink pathogen/up.png" id="5_y7y4n"]
+[ext_resource type="Texture2D" uid="uid://c6vs08tb3mhbs" path="res://sprites/enemies/pinkpathogen/down.png" id="1_hd4lf"]
+[ext_resource type="Texture2D" uid="uid://c511k768y7era" path="res://sprites/enemies/pinkpathogen/idle.png" id="2_iqsvv"]
+[ext_resource type="Texture2D" uid="uid://d2cqdn2we5omo" path="res://sprites/enemies/pinkpathogen/left.png" id="3_vgab3"]
+[ext_resource type="Texture2D" uid="uid://c0h7107mht1m8" path="res://sprites/enemies/pinkpathogen/right.png" id="4_pal2b"]
+[ext_resource type="Texture2D" uid="uid://bvjl766rrkepe" path="res://sprites/enemies/pinkpathogen/up.png" id="5_y7y4n"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ctrbm"]
 atlas = ExtResource("1_hd4lf")

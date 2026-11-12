@@ -1,0 +1,294 @@
+[gd_scene format=3 uid="uid://bqt18f0blrayw"]
+
+[ext_resource type="Script" uid="uid://8kfn0yvc2x7f" path="res://screens/gamemenu/main_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/gamemenu/backgroundjogo.png" id="2_1g8jr"]
+[ext_resource type="Texture2D" uid="uid://wyqyskwvhhl2" path="res://sprites/gamemenu/logojogo.png" id="3_1g8jr"]
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(0.231373, 0, 0.52549, 0, 0.231373, 0, 0.52549, 0.1, 0.231373, 0, 0.52549, 0.25, 0.231373, 0, 0.52549, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_smoke"]
+gradient = SubResource("Gradient_smoke")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(640, 40, 1)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+initial_velocity_min = 25.0
+initial_velocity_max = 55.0
+gravity = Vector3(0, -12, 0)
+scale_min = 18.0
+scale_max = 42.0
+color_ramp = SubResource("GradientTexture1D_smoke")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
+bg_color = Color(1, 1, 1, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
+bg_color = Color(0.505882, 0.831373, 0.980392, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(1, 1, 1, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0, 0.901961, 0.462745, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_hover"]
+bg_color = Color(0.898039, 0.223529, 0.207843, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.329412, 0.431373, 0.478431, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version_bg"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Environment" id="Environment_glow"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.75
+glow_bloom = 0.15
+
+[node name="MainMenu" type="Control" unique_id=984616361]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="FallbackHospitalBg" type="ColorRect" parent="." unique_id=1141915029]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.92549, 0.937255, 0.945098, 1)
+
+[node name="Background" type="TextureRect" parent="." unique_id=710465927]
+modulate = Color(1, 1, 1, 0.74509805)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_1g8jr")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PurpleSmokeParticles" type="GPUParticles2D" parent="." unique_id=440546615]
+position = Vector2(640, 720)
+amount = 25
+lifetime = 7.0
+preprocess = 3.0
+process_material = SubResource("ParticleProcessMaterial_smoke")
+
+[node name="VignetteOverlay" type="ColorRect" parent="." unique_id=392660161]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.231373, 0, 0.52549, 0.08)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=446833697]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=225296742]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="LogoContainer" type="CenterContainer" parent="MarginContainer/VBoxContainer" unique_id=1687847924]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GameLogo" type="TextureRect" parent="MarginContainer/VBoxContainer/LogoContainer" unique_id=203347909]
+unique_name_in_owner = true
+self_modulate = Color(1.18, 1.18, 1.22, 1)
+custom_minimum_size = Vector2(1080, 462)
+layout_mode = 2
+texture = ExtResource("3_1g8jr")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuButtons" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=732672790]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 16
+
+[node name="PlayButton" type="Button" parent="MarginContainer/VBoxContainer/MenuButtons" unique_id=202522139]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 76)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_play_hover")
+text = "JOGAR"
+
+[node name="VaccineCardButton" type="Button" parent="MarginContainer/VBoxContainer/MenuButtons" unique_id=1342772270]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "CADERNETA DE VACINAÇÃO"
+
+[node name="TutorialButton" type="Button" parent="MarginContainer/VBoxContainer/MenuButtons" unique_id=1883725235]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "TUTORIAL"
+
+[node name="OptionsButton" type="Button" parent="MarginContainer/VBoxContainer/MenuButtons" unique_id=91472369]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "OPÇÕES"
+
+[node name="CreditsButton" type="Button" parent="MarginContainer/VBoxContainer/MenuButtons" unique_id=561502949]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "CRÉDITOS"
+
+[node name="QuitButton" type="Button" parent="MarginContainer/VBoxContainer/MenuButtons" unique_id=1645744594]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_quit_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_quit_hover")
+text = "SAIR DO JOGO"
+
+[node name="VersionLabel" type="Label" parent="." unique_id=884729104]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -54.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_version_bg")
+text = "v0.1.0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1736006391]
+environment = SubResource("Environment_glow")
