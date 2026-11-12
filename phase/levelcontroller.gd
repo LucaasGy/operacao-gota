@@ -64,6 +64,7 @@ func _ready():
 
 # Envia o estado inicial para o HUD
 func emit_initial_signals():
+	time_updated.emit(time_left)
 	objectives_updated.emit(delivered_syringes, required_syringes, delivered_ampoules, required_ampoules)
 	
 func _process(delta: float) -> void:
