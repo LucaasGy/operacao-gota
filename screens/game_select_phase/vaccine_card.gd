@@ -6,126 +6,121 @@ const SAVE_PATH := "user://caderneta_gota.cfg"
 const VACINAS_DB := [
 	{
 		"id": "bcg",
-		"nome": "VACINA BCG",
-		"doenca_alvo": "Tuberculose",
+		"nome": "Vacina: Tuberculose",
 		"ala": "Ala 01",
-		"cor": Color("#8E24AA"),
+		"cor": Color("#EC407A"), # Rosa
 		"paginas": [
 			{
 				"titulo": "1/4 — SOBRE A VACINA",
-				"texto": "[b]Criação:[/b] 1921 (Calmette e Guérin).\n\n[b]Tipo:[/b] Bactéria viva atenuada ([i]Mycobacterium bovis[/i]).\n\n[b]Aplicação:[/b] Dose única intradérmica ao nascer."
+				"texto": "Criada em 1921, a BCG é uma vacina viva atenuada, produzida a partir de uma cepa enfraquecida de [i]Mycobacterium bovis[/i]. Seu principal objetivo é proteger crianças contra as formas mais graves da tuberculose, como a meningite tuberculosa e a tuberculose miliar."
 			},
 			{
 				"titulo": "2/4 — PATÓGENO",
-				"texto": "[b]Agente:[/b] [i]Mycobacterium tuberculosis[/i] (Bacilo de Koch).\n\n[b]Características:[/b] Bactéria aeróbica de parede celular resistente."
+				"texto": "Bactéria [i]Mycobacterium tuberculosis[/i], também conhecido como bacilo de Koch. Afeta principalmente os pulmões, mas também pode atingir outros órgãos do corpo."
 			},
 			{
 				"titulo": "3/4 — DOENÇA",
-				"texto": "[b]Transmissão:[/b] Via aérea (tosse, espirro e fala).\n\n[b]Sintomas:[/b] Tosse persistente, febre vespertina e suor noturno. Previne meningite tuberculosa."
+				"texto": "A tuberculose é uma doença infecciosa transmitida pelo ar, principalmente pela inalação de partículas eliminadas por pessoas com tuberculose ativa ao tossir, falar ou espirrar. Pode causar tosse persistente, febre, suor noturno, cansaço e perda de peso. Em casos graves, pode provocar danos pulmonares e levar à morte."
 			},
 			{
 				"titulo": "4/4 — FATO VS. FAKE",
-				"texto": "[color=#E53935][b]FAKE:[/b][/color] \"Sem cicatriz no braço a vacina não funcionou.\"\n\n[color=#008947][b]FATO:[/b][/color] A imunidade ocorre mesmo sem cicatriz; não é necessário revacinar."
+				"texto": "[color=#E53935][b]Fake News:[/b][/color] A cicatriz da BCG é sinal de inflamação perigosa, contaminação ou erro na aplicação.\n\n[color=#008947][b]Verdade Científica:[/b][/color] A formação de uma pequena lesão seguida de cicatriz é uma reação esperada da BCG. A ausência de cicatriz, por si só, não significa que a vacina não tenha funcionado, e a revacinação apenas por falta de cicatriz não é recomendada pelo Ministério da Saúde."
 			}
 		]
 	},
 	{
 		"id": "febre_amarela",
-		"nome": "FEBRE AMARELA",
-		"doenca_alvo": "Febre Amarela",
+		"nome": "Vacina: Febre Amarela",
 		"ala": "Ala 02",
-		"cor": Color("#FFCA28"),
+		"cor": Color("#FFCA28"), # Amarelo
 		"paginas": [
 			{
 				"titulo": "1/4 — SOBRE A VACINA",
-				"texto": "[b]Criação:[/b] 1937 (cepa 17D).\n\n[b]Tipo:[/b] Vírus vivo atenuado.\n\n[b]Aplicação:[/b] Dose única a partir dos 9 meses de idade."
+				"texto": "Desenvolvida a partir da cepa 17D, obtida por Max Theiler e Henry Smith na década de 1930, a vacina contra a febre amarela é feita com vírus vivo atenuado. No Brasil, a Fiocruz produz a vacina utilizando a cepa 17DD. A imunização é uma das principais formas de prevenção da doença, onde uma única dose garante proteção para a vida toda."
 			},
 			{
 				"titulo": "2/4 — PATÓGENO",
-				"texto": "[b]Agente:[/b] Vírus da Febre Amarela ([i]Orthoflavivirus[/i]).\n\n[b]Características:[/b] Arbovírus envelopado de RNA."
+				"texto": "Vírus da Febre Amarela (um arbovírus). Após entrar no organismo, o vírus pode se disseminar e atingir principalmente o fígado, entre outros tecidos."
 			},
 			{
 				"titulo": "3/4 — DOENÇA",
-				"texto": "[b]Transmissão:[/b] Picada de mosquitos ([i]Haemagogus[/i], [i]Sabethes[/i] e [i]Aedes aegypti[/i]).\n\n[b]Sintomas:[/b] Febre súbita, icterícia (pele amarelada), hemorragias e insuficiência hepática."
+				"texto": "A febre amarela é uma doença infecciosa transmitida pela picada de mosquitos infectados. Os sintomas iniciais incluem febre súbita, dor de cabeça, dores no corpo, náuseas e fraqueza. Em uma parcela dos casos, a doença pode evoluir para uma forma grave, com icterícia (pele e olhos amarelados), hemorragias, alterações de órgãos e risco de morte."
 			},
 			{
 				"titulo": "4/4 — FATO VS. FAKE",
-				"texto": "[color=#E53935][b]FAKE:[/b][/color] \"A vacina altera o DNA humano e causa a doença.\"\n\n[color=#008947][b]FATO:[/b][/color] O vírus é atenuado e seu RNA não entra no núcleo das células humanas."
+				"texto": "[color=#E53935][b]Fake News:[/b][/color] Matar macacos nas matas ajuda a impedir a propagação da febre amarela.\n\n[color=#008947][b]Verdade Científica:[/b][/color] Macacos não transmitem a febre amarela diretamente para seres humanos. Eles também são vítimas da doença e funcionam como sentinelas, ajudando as autoridades a identificar regiões onde o vírus está circulando."
 			}
 		]
 	},
 	{
 		"id": "hepatite_b",
-		"nome": "HEPATITE B",
-		"doenca_alvo": "Hepatite Tipo B",
+		"nome": "Vacina: Hepatite B",
 		"ala": "Ala 03",
-		"cor": Color("#E53935"),
+		"cor": Color("#E53935"), # Vermelho
 		"paginas": [
 			{
 				"titulo": "1/4 — SOBRE A VACINA",
-				"texto": "[b]Criação:[/b] 1986 (recombinante).\n\n[b]Tipo:[/b] Engenharia genética (apenas proteína de superfície HBsAg).\n\n[b]Aplicação:[/b] Ao nascer + reforços na Pentavalente."
+				"texto": "A vacina contra a hepatite B utiliza principalmente o antígeno de superfície do vírus (HBsAg), produzido por tecnologia de DNA recombinante. Essa tecnologia permitiu produzir a vacina sem utilizar o vírus completo. Vacinas recombinantes contra a hepatite B começaram a ser desenvolvidas na década de 1980."
 			},
 			{
 				"titulo": "2/4 — PATÓGENO",
-				"texto": "[b]Agente:[/b] Vírus da Hepatite B (HBV).\n\n[b]Características:[/b] Vírus envelopado de DNA que ataca os hepatócitos (fígado)."
+				"texto": "Vírus da Hepatite B (HBV). É silencioso, altamente contagioso e resistente."
 			},
 			{
 				"titulo": "3/4 — DOENÇA",
-				"texto": "[b]Transmissão:[/b] Sangue contaminado, via sexual e de mãe para filho no parto.\n\n[b]Sintomas:[/b] Muitas vezes silenciosa; pode evoluir para cirrose e câncer de fígado."
+				"texto": "A hepatite B pode ser transmitida pelo contato com sangue ou outros fluidos corporais infectados, inclusive por relações sexuais e pela exposição a instrumentos perfurocortantes contaminados. Muitas vezes a infecção não apresenta sintomas no início. Quando se torna crônica, pode causar cirrose, insuficiência hepática e câncer de fígado."
 			},
 			{
 				"titulo": "4/4 — FATO VS. FAKE",
-				"texto": "[color=#E53935][b]FAKE:[/b][/color] \"Recém-nascidos não precisam dessa vacina.\"\n\n[color=#008947][b]FATO:[/b][/color] A dose ao nascer impede a transmissão vertical durante o parto."
+				"texto": "[color=#E53935][b]Fake News:[/b][/color] Jovens saudáveis não precisam se preocupar com hepatite B, pois a doença atinge apenas grupos de risco.\n\n[color=#008947][b]Verdade Científica:[/b][/color] Qualquer pessoa não vacinada pode ser infectada. Pessoas não imunizadas ficam expostas ao colocar um piercing, fazer tatuagem, usar alicates de unha não esterilizados ou ter relações sexuais. A vacinação em três doses é a única barreira segura."
 			}
 		]
 	},
 	{
 		"id": "triplice_viral",
-		"nome": "TRÍPLICE VIRAL",
-		"doenca_alvo": "Sarampo, Caxumba e Rubéola",
+		"nome": "Vacina: Tríplice Viral",
 		"ala": "Ala 04",
-		"cor": Color("#2196F3"),
+		"cor": Color("#2196F3"), # Azul
 		"paginas": [
 			{
 				"titulo": "1/4 — SOBRE A VACINA",
-				"texto": "[b]Criação:[/b] 1971 (Maurice Hilleman).\n\n[b]Tipo:[/b] Vacina combinada de vírus vivos atenuados.\n\n[b]Aplicação:[/b] Duas doses na infância (12 e 15 meses)."
+				"texto": "Desenvolvida na década de 1960, é uma vacina combinada que protege contra três doenças ao mesmo tempo usando vírus enfraquecidos. É uma das maiores responsáveis pela queda da mortalidade infantil global."
 			},
 			{
 				"titulo": "2/4 — PATÓGENO",
-				"texto": "[b]Agentes:[/b] Vírus do Sarampo, Caxumba e Rubéola.\n\n[b]Características:[/b] Vírus de RNA altamente contagiosos por via respiratória."
+				"texto": "Três vírus distintos: o vírus do Sarampo (Paramyxoviridae) que ataca o sistema respiratório e nervoso; o vírus da Caxumba que ataca glândulas salivares; e o vírus da Rubéola (Matonaviridae) que pode atravessar a placenta na gravidez."
 			},
 			{
 				"titulo": "3/4 — DOENÇA",
-				"texto": "[b]Transmissão:[/b] Gotículas respiratórias e aerossóis suspensos no ar.\n\n[b]Sintomas:[/b] Febre alta, manchas vermelhas na pele, pneumonia e encefalite."
+				"texto": "Doenças altamente contagiosas transmitidas pelo ar. O Sarampo pode causar pneumonia grave e lesões cerebrais; a Caxumba incha o rosto e pode causar surdez e meningite; a Rubéola em grávidas pode gerar malformações severas nos bebês."
 			},
 			{
 				"titulo": "4/4 — FATO VS. FAKE",
-				"texto": "[color=#E53935][b]FAKE:[/b][/color] \"A Tríplice Viral causa autismo.\"\n\n[color=#008947][b]FATO:[/b][/color] Estudo de 1998 foi fraudado e retratado; pesquisas com milhões de crianças provam segurança total."
+				"texto": "[color=#E53935][b]Fake News:[/b][/color] A vacina Tríplice Viral tem toxinas que causam Autismo nas crianças.\n\n[color=#008947][b]Verdade Científica:[/b][/color] Não existe relação causal entre a vacinação e o autismo. A alegação ganhou força após um estudo publicado em 1998, que posteriormente foi considerado seriamente falho e retirado pela revista que o publicou. Pesquisas realizadas desde então não encontraram essa associação."
 			}
 		]
 	},
 	{
 		"id": "covid19",
-		"nome": "COVID-19",
-		"doenca_alvo": "SRAG / SARS-CoV-2",
+		"nome": "Vacina: COVID-19",
 		"ala": "Ala 05",
-		"cor": Color("#43A047"),
+		"cor": Color("#43A047"), # Verde
 		"paginas": [
 			{
 				"titulo": "1/4 — SOBRE A VACINA",
-				"texto": "[b]Criação:[/b] 2020.\n\n[b]Tipo:[/b] RNA mensageiro (mRNA), vetor viral ou vírus inativado.\n\n[b]Aplicação:[/b] Esquema primário + reforços periódicos."
+				"texto": "Fruto de décadas de estudos prévios, usa tecnologia avançada (como o RNA mensageiro). Ela entrega apenas as \"instruções\" para as nossas células criarem defesa, sem precisar introduzir o vírus real no corpo."
 			},
 			{
 				"titulo": "2/4 — PATÓGENO",
-				"texto": "[b]Agente:[/b] Coronavírus SARS-CoV-2.\n\n[b]Características:[/b] Vírus de RNA com proteína Spike (S) que se liga aos receptores ACE2."
+				"texto": "Vírus SARS-CoV-2. Usa a proteína \"Spike\" (como uma chave) para invadir e multiplicar-se rapidamente nas células dos pulmões e vasos sanguíneos."
 			},
 			{
 				"titulo": "3/4 — DOENÇA",
-				"texto": "[b]Transmissão:[/b] Gotículas e aerossóis respiratórios.\n\n[b]Sintomas:[/b] Febre, tosse seca, falta de ar e síndrome respiratória aguda grave."
+				"texto": "A COVID-19 é uma síndrome respiratória severa transmitida pelo ar que pode variar de casos sem sintomas ou leves até quadros graves e críticos. Os sintomas podem incluir febre, tosse, cansaço, dor de garganta, dor de cabeça e perda de olfato ou paladar. Nos casos graves, podem ocorrer falta de ar, queda da oxigenação, tromboses, insuficiência respiratória e alterações de vários órgãos."
 			},
 			{
 				"titulo": "4/4 — FATO VS. FAKE",
-				"texto": "[color=#E53935][b]FAKE:[/b][/color] \"Vacinas de mRNA contêm microchips ou causam magnetismo.\"\n\n[color=#008947][b]FATO:[/b][/color] Contêm apenas material biológico e lipídios aprovados em testes clínicos rigorosos."
+				"texto": "[color=#E53935][b]Fake News:[/b][/color] As vacinas de RNA mensageiro alteram o DNA humano ou possuem microchips para controlar as pessoas.\n\n[color=#008947][b]Verdade Científica:[/b][/color] O RNA mensageiro da vacina não entra no núcleo da célula, onde está o DNA, e não altera os genes. Além disso, as vacinas contra COVID-19 não contêm microchips ou componentes eletrônicos, sendo impossível um microchip passar pelo lúmen microscópico de uma agulha. O RNA é utilizado temporariamente pelas células e depois é degradado pelo organismo."
 			}
 		]
 	}
@@ -137,7 +132,6 @@ const VACINAS_DB := [
 
 @onready var color_badge: ColorRect = %ColorBadge
 @onready var vaccine_name_label: Label = %VaccineNameLabel
-@onready var target_disease_label: Label = %TargetDiseaseLabel
 @onready var immunized_stamp: Label = %ImmunizedStamp
 
 @onready var prev_button: Button = %PrevButton
@@ -176,11 +170,12 @@ func _ajustar_particulas() -> void:
 func _carregar_progresso() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
-		var salvas = config.get_value("progresso", "desbloqueadas", ["bcg", "febre_amarela"])
+		var salvas = config.get_value("progresso", "desbloqueadas", ["bcg", "febre_amarela", "hepatite_b"])
 		vacinas_desbloqueadas.assign(salvas)
 	else:
-		vacinas_desbloqueadas = ["bcg", "febre_amarela"]
+		vacinas_desbloqueadas.assign(["bcg", "febre_amarela", "hepatite_b", "triplice_viral", "covid19"])
 		_salvar_progresso()
+		return
 
 func _salvar_progresso() -> void:
 	var config := ConfigFile.new()
@@ -234,12 +229,15 @@ func _construir_grade_vacinas() -> void:
 			style_hov.bg_color = Color("#00E676")
 			
 			btn.add_theme_stylebox_override("normal", style_norm)
+			btn.add_theme_stylebox_override("pressed", style_hov)
 			btn.add_theme_stylebox_override("hover", style_hov)
 			btn.add_theme_stylebox_override("focus", style_hov)
 		else:
 			btn.text = "  ?  BLOQUEADA (" + dados["ala"] + ")"
 			btn.add_theme_color_override("font_color", Color("#CFD8DC"))
-			btn.add_theme_color_override("font_hover_color", Color("#FFFFFF"))
+			btn.add_theme_color_override("font_hover_color", Color("#CFD8DC"))
+			btn.add_theme_color_override("font_focus_color", Color("#CFD8DC"))
+			btn.add_theme_color_override("font_pressed_color", Color("#CFD8DC"))
 			
 			var style_lock := StyleBoxFlat.new()
 			style_lock.bg_color = Color("#263238")
@@ -255,6 +253,7 @@ func _construir_grade_vacinas() -> void:
 			style_lock_hov.bg_color = Color("#37474F")
 			
 			btn.add_theme_stylebox_override("normal", style_lock)
+			btn.add_theme_stylebox_override("pressed", style_lock_hov)
 			btn.add_theme_stylebox_override("hover", style_lock_hov)
 			btn.add_theme_stylebox_override("focus", style_lock_hov)
 		
@@ -279,13 +278,12 @@ func _atualizar_pagina() -> void:
 		
 		color_badge.color = dados["cor"]
 		vaccine_name_label.text = dados["nome"]
-		target_disease_label.text = "Alvo: " + dados["doenca_alvo"] + " (" + dados["ala"] + ")"
 		
 		immunized_stamp.text = "✓ IMUNIZADO"
 		immunized_stamp.add_theme_color_override("font_color", Color("#008947"))
 		
 		section_title_label.text = pag_atual["titulo"]
-		content_text.text = pag_atual["texto"]
+		content_text.text = "[fill]" + pag_atual["texto"] + "[/fill]"
 		
 		prev_button.disabled = (pagina_atual_idx == 0)
 		next_button.disabled = (pagina_atual_idx == paginas.size() - 1)
@@ -296,8 +294,7 @@ func _atualizar_pagina() -> void:
 		dots_label.text = "   ".join(bolinhas)
 	else:
 		color_badge.color = Color("#37474F")
-		vaccine_name_label.text = "??? — BLOQUEADA"
-		target_disease_label.text = "Conclua a " + dados["ala"] + " para liberar"
+		vaccine_name_label.text = "??? — Registro Bloqueado"
 		
 		immunized_stamp.text = "🔒 PENDENTE"
 		immunized_stamp.add_theme_color_override("font_color", Color("#E53935"))
