@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c8v4cc1n3c4rd"]
 
-[ext_resource type="Script" uid="uid://b4yaj564do4dw" path="res://screens/game_select_phase/vaccine_card.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/game menu/backgroundjogo.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://b4yaj564do4dw" path="res://screens/game_vaccination_card/vaccine_card.gd" id="1_f2wb6"]
+[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/game menu/backgroundjogo.png" id="2_58xv2"]
 
 [sub_resource type="Gradient" id="Gradient_smoke"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
@@ -176,7 +176,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_script")
+script = ExtResource("1_f2wb6")
 
 [node name="FallbackHospitalBg" type="ColorRect" parent="." unique_id=1519419430]
 layout_mode = 1
@@ -194,7 +194,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_bg")
+texture = ExtResource("2_58xv2")
 expand_mode = 1
 stretch_mode = 6
 
