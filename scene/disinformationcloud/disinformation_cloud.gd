@@ -2,15 +2,16 @@ extends Area2D
 
 # Máquina de Estados: define o que a Nuvem está fazendo neste exato momento
 enum CloudState {
-	PATROLLING_ZONE,      # Oscilando esquerda/direita dentro da zona enquanto o tempo corre
-	MOVING_TO_NEXT_ZONE,  # Viajando em linha reta para o centro da próxima zona da sequência
+	PATROLLING_ZONE,      # Seguindo a rota (Path2D) da zona atual enquanto o tempo corre
+	MOVING_TO_NEXT_ZONE,  # Viajando em linha reta para o início da rota da próxima zona
 	CHASING,              # Perseguindo o jogador pelo mapa
-	RETURNING_TO_ZONE     # Voltando fisicamente ao centro da zona após perder o aggro
+	RETURNING_TO_ZONE     # Voltando fisicamente para a rota da zona após perder o aggro
 }
 
 # --- CONFIGURAÇÕES NO INSPECTOR ---
 @export_group("Controle de Zonas")
-# Lista as Area2D das Zonas (Z1, Z2, Z3...) na cena da fase
+# Lista as Area2D das Zonas (Z1, Z2, Z3...) na cena da fase.
+# IMPORTANTE: Coloque um nó Path2D como filho de cada Area2D de Zona para desenhar a rota dela!
 @export var patrol_zones: Array[Area2D] = []
 
 # Índice da zona onde a Nuvem vai começar (0 = Z1, 1 = Z2, 2 = Z3...)
@@ -23,9 +24,9 @@ enum CloudState {
 @export var stay_duration_options: Array[float] = [3.0, 5.0, 7.0]
 
 @export_group("Movimentação e Patrulha")
-@export var patrol_speed: float = 110.0          # Velocidade normal de patrulha e retorno
+@export var patrol_speed: float = 110.0          # Velocidade normal na rota e no retorno
 @export var chase_speed: float = 140.0           # Velocidade durante a perseguição
-@export var horizontal_pause_duration: float = 1.0 # Tempo parada (1s) nas pontas do movimento esquerda/direita
+@export var route_pause_duration: float = 1.0    # Tempo parada (1s) ao chegar no início ou fim da rota
 
 @export_group("Referências")
 # Referência ao nó do Jogador na fase
@@ -38,16 +39,16 @@ var current_zone_index: int = 0       # Qual zona da lista é a zona atual da Nu
 var zone_step_direction: int = 1      # Controla o vai-e-volta da sequência (Z1 -> Z2 -> Z3 -> Z2 -> Z1)
 var chase_origin_zone_index: int = 0  # Guarda em qual zona a perseguição começou
 
-# Controle do movimento esquerda-direita dentro da zona
-var horizontal_dir: int = 1           # 1 = direita, -1 = esquerda
-var horizontal_pause_timer: float = 0.0 # Cronômetro regressivo para a pausa de 1 segundo nas pontas
+# Controle de progresso na rota (Path2D) da zona atual
+var current_route_path: Path2D = null
+var current_route_length: float = 0.0
+var route_progress: float = 0.0       # Distância percorrida em pixels ao longo da rota atual
+var route_dir: int = 1                # 1 = indo (início -> fim), -1 = voltando (fim -> início)
+var route_pause_timer: float = 0.0    # Cronômetro regressivo para a pausa nas pontas da rota
 
 # Controle de retorno e detecção de impaciência
 var reset_timer_on_return: bool = false # true = sorteia novo tempo ao voltar (morte) | false = retoma tempo pausado
 var was_player_in_safe_area: bool = false # Usado para detectar o exato momento em que o jogador sai de um abrigo
-
-# Distância dinâmica da zona atual calculada na hora
-var current_patrol_range: float = 0.0
 
 # --- CONTROLE DE ANIMAÇÃO ---
 var is_dying: bool = false
@@ -59,28 +60,25 @@ var last_position: Vector2
 
 
 func _ready() -> void:
-	# Garante que a Nuvem já nasce tocando a animação parada
 	if animation != null:
 		animation.play("idle")
 	
-	# Configura o Timer de permanência na zona
 	stay_timer.one_shot = true
 	stay_timer.timeout.connect(_on_stay_timer_timeout)
 
-	# Conecta o sensor de colisão da própria Nuvem (para aplicar o debuff ao tocar no Player)
 	body_entered.connect(_on_body_entered)
 
-	# Conecta o sinal de perda de vida do Player
 	if player != null:
 		player.lives_changed.connect(_on_player_lives_changed)
 		player.game_over.connect(stop_cloud)
 		was_player_in_safe_area = player.is_in_safe_area
 
-	# Posiciona a Nuvem na zona inicial escolhida no Inspector
+	# Posiciona a Nuvem no ponto inicial da rota da zona escolhida no Inspector
 	if not patrol_zones.is_empty():
 		current_zone_index = clampi(start_zone_index, 0, patrol_zones.size() - 1)
 		zone_step_direction = start_zone_step
-		global_position = patrol_zones[current_zone_index].global_position
+		_load_zone_route(current_zone_index, true)
+		global_position = _get_target_route_position()
 		_start_zone_patrol(true)
 	else:
 		push_warning("Nuvem: Nenhuma Zona foi adicionada na lista 'patrol_zones'!")
@@ -89,7 +87,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# Trava de segurança: se estiver morrendo ou sem zonas, não faz nada
 	if is_dying or patrol_zones.is_empty():
 		return
 
@@ -102,16 +99,15 @@ func _physics_process(delta: float) -> void:
 			_process_patrol_in_zone(delta)
 
 		CloudState.MOVING_TO_NEXT_ZONE:
-			_process_move_to_zone_center(delta, false)
+			_process_move_to_zone_route(delta, false)
 
 		CloudState.CHASING:
 			_process_chase(delta)
 
 		CloudState.RETURNING_TO_ZONE:
-			_process_move_to_zone_center(delta, true)
+			_process_move_to_zone_route(delta, true)
 	
 	# --- 3. LÓGICA DE ANIMAÇÃO ---
-	# Calcula para onde a Nuvem se moveu neste frame
 	var move_dir = global_position - last_position
 	
 	if move_dir.length() > 0.1:
@@ -120,60 +116,87 @@ func _physics_process(delta: float) -> void:
 		else:
 			animation.play("down" if move_dir.y > 0 else "up")
 	else:
-		# Se o movimento for zero (ex: durante a pausa de 1s na patrulha), toca o idle
 		animation.play("idle")
 			
-	# Atualiza a posição para o frame seguinte
 	last_position = global_position
 
+
 # ==============================================================================
-# BLOCO 1: PATRULHA HORIZONTAL (ESQUERDA / DIREITA) E TROCA DE ZONA
+# BLOCO 1: PATRULHA POR ROTA PERSONALIZADA (PATH2D) E TROCA DE ZONA
 # ==============================================================================
 
-# Inicia a patrulha quando a Nuvem chega no centro de uma zona
+# Busca o Path2D dentro da Zona especificada e prepara os dados da rota
+func _load_zone_route(zone_index: int, reset_progress: bool) -> void:
+	current_route_path = null
+	current_route_length = 0.0
+	
+	var zone: Area2D = patrol_zones[zone_index]
+	if zone != null:
+		for child in zone.get_children():
+			if child is Path2D and child.curve != null and child.curve.point_count >= 2:
+				current_route_path = child
+				current_route_length = child.curve.get_baked_length()
+				break
+
+	if current_route_path == null:
+		push_warning("Nuvem: A Zona ", zone_index + 1, " não possui um nó filho Path2D com pelo menos 2 pontos!")
+
+	if reset_progress:
+		route_progress = 0.0
+		route_dir = 1
+		route_pause_timer = 0.0
+
+
+# Retorna a coordenada global exata do ponto atual na rota (ou centro da zona se não houver Path2D)
+func _get_target_route_position() -> Vector2:
+	if current_route_path != null and current_route_length > 0.0:
+		var local_point: Vector2 = current_route_path.curve.sample_baked(route_progress)
+		return current_route_path.to_global(local_point)
+	
+	return _get_zone_center(patrol_zones[current_zone_index])
+
+
+# Inicia a patrulha quando a Nuvem chega na rota da zona
 func _start_zone_patrol(roll_new_time: bool) -> void:
 	current_state = CloudState.PATROLLING_ZONE
-	horizontal_pause_timer = 0.0
-	
-	# --- MEDIÇÃO AUTOMÁTICA DA ZONA ---
-	var current_zone = patrol_zones[current_zone_index]
-
-	# Procura o nó de Colisão (CollisionShape2D) da zona da fase
-	for child in current_zone.get_children():
-		if child is CollisionShape2D and child.shape is RectangleShape2D:
-			# Pega metade da largura da zona e subtrai 10 pixels de margem de segurança
-			current_patrol_range = (child.shape.size.x / 2.0) - 10.0
-			break
+	route_pause_timer = 0.0
+	_load_zone_route(current_zone_index, roll_new_time)
 
 	if roll_new_time or stay_timer.is_stopped() or stay_timer.time_left <= 0.0:
-		# Sorteia 3, 5 ou 7 segundos (Regra 5.1 e 5.4)
 		var chosen_time: float = stay_duration_options.pick_random()
 		stay_timer.paused = false
 		stay_timer.start(chosen_time)
-		print("Nuvem: Patrulhando Zona ", current_zone_index + 1, " por ", chosen_time, "s.")
+		print("Nuvem: Patrulhando rota da Zona ", current_zone_index + 1, " por ", chosen_time, "s.")
 	else:
-		# Retoma o tempo de onde parou antes da perseguição
 		stay_timer.paused = false
-		print("Nuvem: Retomou patrulha na Zona ", current_zone_index + 1, ". Tempo restante: ", snapped(stay_timer.time_left, 0.1), "s.")
+		print("Nuvem: Retomou rota na Zona ", current_zone_index + 1, ". Tempo restante: ", snapped(stay_timer.time_left, 0.1), "s.")
 
-# Faz o movimento de ir para a esquerda e direita ao redor do centro da zona
+
+# Move a Nuvem ao longo do Path2D da zona, parando sempre que chega no início ou no fim da rota
 func _process_patrol_in_zone(delta: float) -> void:
-	# Se estiver cumprindo a pausa de 1 segundo na ponta, apenas desconta o relógio
-	if horizontal_pause_timer > 0.0:
-		horizontal_pause_timer -= delta
+	if current_route_path == null or current_route_length <= 0.0:
 		return
 
-	var zone_center: Vector2 = patrol_zones[current_zone_index].global_position
-	var target_x: float = zone_center.x + (current_patrol_range * horizontal_dir)
-	var target_point := Vector2(target_x, zone_center.y)
+	# Se estiver cumprindo a pausa nas pontas da rota, apenas desconta o relógio
+	if route_pause_timer > 0.0:
+		route_pause_timer -= delta
+		return
 
-	# Move suavemente até o limite lateral
-	global_position = global_position.move_toward(target_point, patrol_speed * delta)
+	# Avança ao longo da curva da rota
+	route_progress += patrol_speed * route_dir * delta
 
-	# Se chegou no limite lateral, ativa a pausa de 1 segundo e inverte o lado
-	if global_position.distance_to(target_point) <= 2.0:
-		horizontal_pause_timer = horizontal_pause_duration
-		horizontal_dir *= -1
+	# Chegou no FINAL da rota: trava no fim, inicia pausa e inverte para voltar
+	if route_progress >= current_route_length:
+		route_progress = current_route_length
+		route_pause_timer = route_pause_duration
+		route_dir = -1
+	# Chegou no INÍCIO da rota: trava no início, inicia pausa e inverte para ir
+	elif route_progress <= 0.0:
+		route_progress = 0.0
+		route_pause_timer = route_pause_duration
+		route_dir = 1
+
+	global_position = _get_target_route_position()
 
 
 # Roda automaticamente quando o cronômetro de permanência da zona chega a zero
@@ -181,7 +204,6 @@ func _on_stay_timer_timeout() -> void:
 	if current_state != CloudState.PATROLLING_ZONE:
 		return
 
-	# Se só existir 1 zona na fase, sorteia o tempo de novo nela mesma
 	if patrol_zones.size() <= 1:
 		_start_zone_patrol(true)
 		return
@@ -189,7 +211,6 @@ func _on_stay_timer_timeout() -> void:
 	# Calcula a próxima zona respeitando o efeito pêndulo: Z1 -> Z2 -> Z3 -> Z2 -> Z1
 	var next_index: int = current_zone_index + zone_step_direction
 
-	# Se bateu no fim ou no início da lista de zonas, inverte o sentido da sequência
 	if next_index >= patrol_zones.size():
 		zone_step_direction = -1
 		next_index = current_zone_index + zone_step_direction
@@ -198,18 +219,19 @@ func _on_stay_timer_timeout() -> void:
 		next_index = current_zone_index + zone_step_direction
 
 	current_zone_index = next_index
+	# Prepara a rota da próxima zona no ponto inicial (0.0) para a Nuvem viajar em linha reta até lá
+	_load_zone_route(current_zone_index, true)
 	current_state = CloudState.MOVING_TO_NEXT_ZONE
 	print("Nuvem: Tempo esgotado! Viajando para a Zona ", current_zone_index + 1)
 
 
-# Move a Nuvem em linha reta (atravessando paredes) até o centro da zona alvo
-func _process_move_to_zone_center(delta: float, is_returning_from_chase: bool) -> void:
-	var target_center: Vector2 = patrol_zones[current_zone_index].global_position
-	global_position = global_position.move_toward(target_center, patrol_speed * delta)
+# Move a Nuvem em linha reta (atravessando paredes) até o ponto de entrada/retorno da rota da zona alvo
+func _process_move_to_zone_route(delta: float, is_returning_from_chase: bool) -> void:
+	var target_point: Vector2 = _get_target_route_position()
+	global_position = global_position.move_toward(target_point, patrol_speed * delta)
 
-	# Verifica se chegou no centro da zona
-	if global_position.distance_to(target_center) <= 4.0:
-		global_position = target_center
+	if global_position.distance_to(target_point) <= 4.0:
+		global_position = target_point
 		if is_returning_from_chase:
 			_start_zone_patrol(reset_timer_on_return)
 		else:
@@ -220,31 +242,23 @@ func _process_move_to_zone_center(delta: float, is_returning_from_chase: bool) -
 # BLOCO 2: DETECÇÃO DE ZONA, PERSEGUIÇÃO E PUNIÇÃO POR IMPACIÊNCIA
 # ==============================================================================
 
-# Função pra verificar detecção de zona do player com a nuvem
 func _check_player_detection() -> void:
 	if Engine.get_physics_frames() <= 1 or player == null:
 		return
 
-	# Verifica se o jogador acabou de colocar o pé para fora de um abrigo neste frame
 	var just_exited_safe_area: bool = was_player_in_safe_area and not player.is_in_safe_area
-	
 	was_player_in_safe_area = player.is_in_safe_area
 
-	# Se o jogador estiver protegido, não pode receber a Bolha.
-	# Se a Nuvem estiver perseguindo, encerra a perseguição.
 	if not _is_player_vulnerable():
 		if current_state == CloudState.CHASING:
 			print("Nuvem: Jogador está protegido! Encerrando perseguição.")
 			_end_chase_and_return_to_origin()
-
 		return
 
-	# Verifica contato físico em qualquer estado da Nuvem
 	if overlaps_body(player):
 		_apply_debuff_on_contact()
 		return
 
-	# Se já estiver perseguindo, continua a perseguição
 	if current_state == CloudState.CHASING:
 		return
 
@@ -256,7 +270,7 @@ func _check_player_detection() -> void:
 		print("Nuvem: Punição por Impaciência! Jogador saiu do abrigo na Zona ", player_zone + 1)
 		current_zone_index = player_zone
 		chase_origin_zone_index = player_zone
-		# Reinicia o cronômetro de permanência dessa zona e já o deixa pausado para a perseguição
+		_load_zone_route(current_zone_index, false)
 		var new_time: float = stay_duration_options.pick_random()
 		stay_timer.start(new_time)
 		stay_timer.paused = true
@@ -267,11 +281,10 @@ func _check_player_detection() -> void:
 	if current_state == CloudState.PATROLLING_ZONE and player_zone == current_zone_index:
 		print("Nuvem: Jogador detectado na Zona ", current_zone_index + 1, "! Iniciando perseguição.")
 		chase_origin_zone_index = current_zone_index
-		stay_timer.paused = true # Pausa o cronômetro de permanência
+		stay_timer.paused = true
 		current_state = CloudState.CHASING
 
 
-# Movimento de perseguição contínua atrás do jogador
 func _process_chase(delta: float) -> void:
 	if player == null:
 		return
@@ -281,14 +294,13 @@ func _process_chase(delta: float) -> void:
 		chase_speed * delta
 	)
 
-# Função pra parar a Nuvem de Desinformação
+
 func stop_cloud() -> void:
 	stay_timer.stop()
 	set_physics_process(false)
 	set_deferred("monitoring", false)
 
 
-# Quando a Nuvem encosta fisicamente no Jogador
 func _on_body_entered(body: Node2D) -> void:
 	if body != player or not _is_player_vulnerable():
 		return
@@ -296,41 +308,47 @@ func _on_body_entered(body: Node2D) -> void:
 	_apply_debuff_on_contact()
 
 
-# Encerra a perseguição e manda voltar para a zona onde a perseguição começou
 func _end_chase_and_return_to_origin() -> void:
 	current_zone_index = chase_origin_zone_index
-	# Se o timer estava rodando (foi pausado no meio da patrulha), apenas retoma; se estava parado, sorteia novo
 	reset_timer_on_return = stay_timer.is_stopped() or (stay_timer.time_left <= 0.0)
+	_load_zone_route(current_zone_index, reset_timer_on_return)
 	current_state = CloudState.RETURNING_TO_ZONE
 
 
-# Quando o jogador perde 1 vida para um Vírus/Bactéria
 func _on_player_lives_changed(lives_left: int) -> void:
 	if lives_left <= 0:
 		stop_cloud()
 		return
 
-	# Só interrompe e força retorno se houver uma perseguição em andamento
 	if current_state != CloudState.CHASING:
 		return
 
 	stay_timer.stop()
 
-	# Descobre em qual zona a Nuvem estava no exato momento da morte do jogador
 	var zone_at_death: int = _get_cloud_physical_zone_index()
 	if zone_at_death != -1:
 		current_zone_index = zone_at_death
 
-	reset_timer_on_return = true # Ao chegar no centro, sorteia um NOVO tempo de permanência
+	reset_timer_on_return = true
+	_load_zone_route(current_zone_index, true)
 	current_state = CloudState.RETURNING_TO_ZONE
-	print("Nuvem: Jogador perdeu vida! Retornando ao centro da Zona ", current_zone_index + 1)
+	print("Nuvem: Jogador perdeu vida! Retornando para a rota da Zona ", current_zone_index + 1)
 
 
 # ==============================================================================
 # BLOCO 3: FUNÇÕES AUXILIARES DE CONSULTA
 # ==============================================================================
 
-# Consulta o Player.gd para saber se ele está vulnerável
+# Obtém o centro real da Zona (mesmo que o CollisionShape2D esteja deslocado da raiz da Area2D)
+func _get_zone_center(zone: Area2D) -> Vector2:
+	if zone == null:
+		return global_position
+	for child in zone.get_children():
+		if child is CollisionShape2D:
+			return child.global_position
+	return zone.global_position
+
+
 func _is_player_vulnerable() -> bool:
 	if player == null or player.current_lives <= 0:
 		return false
@@ -341,9 +359,7 @@ func _is_player_vulnerable() -> bool:
 	return true
 
 
-# Descobre em qual Zona (índice da lista) o Jogador está pisando agora
 func _get_player_zone_index() -> int:
-	# Prioriza verificar se o jogador já está tocando na zona atual da Nuvem
 	if current_zone_index >= 0 and current_zone_index < patrol_zones.size():
 		if patrol_zones[current_zone_index] != null and patrol_zones[current_zone_index].overlaps_body(player):
 			return current_zone_index
@@ -354,18 +370,15 @@ func _get_player_zone_index() -> int:
 	return -1
 
 
-# Descobre em qual Zona física a Nuvem está sobrevoando agora (mesmo durante perseguições)
 func _get_cloud_physical_zone_index() -> int:
-	# Se estiver patrulhando dentro da zona, a zona física é garantidamente a zona atual
 	if current_state == CloudState.PATROLLING_ZONE:
 		return current_zone_index
 
-	# Se estiver em trânsito/perseguição e tocar em duas zonas na divisa, pega a que o centro está mais perto dentre as sobrepostas
 	var best_overlap_index: int = -1
 	var min_overlap_dist: float = INF
 	for i in range(patrol_zones.size()):
 		if patrol_zones[i] != null and patrol_zones[i].overlaps_area(self):
-			var dist := global_position.distance_to(patrol_zones[i].global_position)
+			var dist := global_position.distance_to(_get_zone_center(patrol_zones[i]))
 			if dist < min_overlap_dist:
 				min_overlap_dist = dist
 				best_overlap_index = i
@@ -373,12 +386,11 @@ func _get_cloud_physical_zone_index() -> int:
 	if best_overlap_index != -1:
 		return best_overlap_index
 
-	# Caso ela esteja passando numa fresta entre duas zonas, pega a zona cujo centro é mais próximo
 	var closest_index: int = current_zone_index
 	var min_dist: float = INF
 	for i in range(patrol_zones.size()):
 		if patrol_zones[i] != null:
-			var dist := global_position.distance_to(patrol_zones[i].global_position)
+			var dist := global_position.distance_to(_get_zone_center(patrol_zones[i]))
 			if dist < min_dist:
 				min_dist = dist
 				closest_index = i
@@ -386,47 +398,39 @@ func _get_cloud_physical_zone_index() -> int:
 
 
 func _apply_debuff_on_contact() -> void:
-	# Confere novamente se o jogador pode receber a Bolha
 	if not _is_player_vulnerable():
 		return
 
 	if not player.has_method("activate_debuff"):
 		return
 
-	# Se não estava perseguindo, registra a zona física atual
 	if current_state != CloudState.CHASING:
 		var physical_zone := _get_cloud_physical_zone_index()
-
 		if physical_zone != -1:
 			chase_origin_zone_index = physical_zone
 
 		if current_state == CloudState.PATROLLING_ZONE:
 			stay_timer.paused = true
 
-	# Aplica a Bolha
 	player.activate_debuff()
-
 	print("Nuvem: Aplicou Bolha de Desinformação!")
-
-	# Encerra a perseguição e retorna à zona de origem
 	_end_chase_and_return_to_origin()
 
-# Função chamada pelo LevelController quando a fase acaba
+
 func start_death_sequence() -> void:
 	is_dying = true
-	stop_cloud() # Função que já existe e desliga físicas e colisões da nuvem
+	stop_cloud()
 	
 	if animation != null:
 		animation.play("idle")
 	
-	# Cria a animação de sumir (fade out) de 1.0 para 0.0 em 2 segundos
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 2.0)
-	
+
+
 # --- DEBUG TEMPORÁRIO PARA TESTES ---
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		# TECLA 5: Simula o fim da fase para a Nuvem
 		if event.keycode == KEY_5:
 			print("DEBUG: Simulando vitória na Nuvem...")
 			start_death_sequence()

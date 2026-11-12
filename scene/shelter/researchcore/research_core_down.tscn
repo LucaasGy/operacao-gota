@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://tnkbutpbf7ec"]
 
-[ext_resource type="Script" uid="uid://bq2nukpkiqwuk" path="res://scene/shelter/medicalroom/medical_room.gd" id="1_6vjyt"]
+[ext_resource type="Script" uid="uid://xv8d7oopt6o3" path="res://scene/shelter/researchcore/research_core.gd" id="1_6vjyt"]
 [ext_resource type="Texture2D" uid="uid://0sjw3v5u711r" path="res://sprites/shelters/researchcore/pisos_paredes_009.png" id="2_xpoge"]
 [ext_resource type="Texture2D" uid="uid://dvbctha1fpbmo" path="res://sprites/shelters/medicalroom/portas_paredes_001.png" id="3_la3cc"]
 [ext_resource type="Texture2D" uid="uid://b03jcch1fdolc" path="res://sprites/shelters/researchcore/search_room3.png" id="4_rqjj2"]

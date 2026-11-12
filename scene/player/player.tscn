@@ -394,7 +394,6 @@ one_shot = true
 one_shot = true
 
 [node name="VisionLight" type="PointLight2D" parent="." unique_id=114381273]
-position = Vector2(0, 1)
 blend_mode = 2
 texture = SubResource("GradientTexture2D_44saq")
 texture_scale = 3.0

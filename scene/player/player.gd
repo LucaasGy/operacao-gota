@@ -421,7 +421,6 @@ func _finish_damage_respawn() -> void:
 	animation.modulate.a = 1.0
 	global_position = checkpoint_position
 	velocity = Vector2.ZERO
-	is_in_safe_area = true
 	is_taking_damage = false
 	animation.play(anim_idle)
 	print("Jogador retornou ao checkpoint: ", checkpoint_position)

@@ -11,7 +11,6 @@
 size = Vector2(198, 231)
 
 [node name="Enemies" type="Area2D" unique_id=1040559705]
-position = Vector2(394, 280)
 script = ExtResource("1_pl6xy")
 phase_number = 2
 skins_por_fase = Array[SpriteFrames]([ExtResource("2_11shl"), ExtResource("2_fl0gm"), ExtResource("4_sk1nl"), ExtResource("5_2f01b"), ExtResource("6_kvu1o")])

@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://87uj2tnr8jtb"]
 
-[ext_resource type="Script" uid="uid://bq2nukpkiqwuk" path="res://scene/shelter/medicalroom/medical_room.gd" id="1_xow3x"]
+[ext_resource type="Script" uid="uid://xv8d7oopt6o3" path="res://scene/shelter/researchcore/research_core.gd" id="1_5bvj0"]
 [ext_resource type="Texture2D" uid="uid://0sjw3v5u711r" path="res://sprites/shelters/researchcore/pisos_paredes_009.png" id="2_hj07x"]
 [ext_resource type="Texture2D" uid="uid://dvbctha1fpbmo" path="res://sprites/shelters/medicalroom/portas_paredes_001.png" id="3_4s2aj"]
 [ext_resource type="Texture2D" uid="uid://b03jcch1fdolc" path="res://sprites/shelters/researchcore/search_room3.png" id="4_5bvj0"]
@@ -54,7 +54,7 @@ size = Vector2(51.67975, 86.13269)
 size = Vector2(239, 242)
 
 [node name="ResearchCoreLeft" type="Node2D" unique_id=205319487]
-script = ExtResource("1_xow3x")
+script = ExtResource("1_5bvj0")
 
 [node name="Structure" type="TileMapLayer" parent="." unique_id=1841003680]
 tile_map_data = PackedByteArray("AABdADMAAAAAAAAAAABiADMAAAAAAAAAAABdADgAAAAAAAAAAABiADgAAAAAAAAAAABnADMAAAAAAAAAAABnADgAAAAAAAAAAABdAC4AAAAAAAAAAABiAC4AAAAAAAAAAABnAC4AAAAAAAAAAABdACoACAAAAAAAAFBiACoACAAAAAAAAFBnACoACAAAAAAAAFBrAC4ACAAAAAAAADBrADMACAAAAAAAADBrADgACAAAAAAAADBdADwACAAAAAAAAGBnADwACAAAAAAAAGBZADgACAAAAAAAAABZAC4ACAAAAAAAAABpACoACAAAAAAAAFBbACoACAAAAAAAAFBpADwACAAAAAAAAGBbADwACAAAAAAAAGBiADwACAAAAAAAAGA=")

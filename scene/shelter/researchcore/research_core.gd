@@ -2,7 +2,7 @@ extends Node2D
 
 var is_depleted: bool = false
 
-@onready var safe_zone: Area2D = $AreaSafe
+@onready var safe_zone: Area2D = $SafeZone
 @onready var decorations: Node2D = $Decorations
 @onready var floor: TileMapLayer = $Structure
 
