@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://x4ujd08h4lnm"]
 
 [ext_resource type="Script" uid="uid://bq2nukpkiqwuk" path="res://scene/shelter/medicalroom/medical_room.gd" id="1_y4jbc"]
+[ext_resource type="Texture2D" uid="uid://na1a6sxov1it" path="res://sprites/shelters/researchcore/portas_paredes_001.png" id="2_lflc6"]
 [ext_resource type="Texture2D" uid="uid://bhruqvl7bkxkd" path="res://sprites/shelters/medicalroom/pisos_paredes_007.png" id="2_xhp7l"]
 [ext_resource type="Texture2D" uid="uid://dvbctha1fpbmo" path="res://sprites/shelters/medicalroom/portas_paredes_001.png" id="3_lflc6"]
 [ext_resource type="Texture2D" uid="uid://v4xvunybrtom" path="res://sprites/shelters/medicalroom/med_room2.png" id="4_tkywc"]
@@ -11,6 +12,14 @@
 [ext_resource type="Texture2D" uid="uid://cq0vt0hna7m35" path="res://sprites/shelters/medicalroom/cadeira_de_rodas.png" id="9_8hkfp"]
 [ext_resource type="Texture2D" uid="uid://cnvjsb468sykd" path="res://sprites/shelters/medicalroom/maquina_oxigenio.png" id="10_nckoj"]
 [ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="11_svr3j"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tkywc"]
+texture = ExtResource("2_lflc6")
+margins = Vector2i(2, 2)
+separation = Vector2i(0, 4)
+0:0/size_in_atlas = Vector2i(2, 2)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(-7, -7)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ptx6l"]
 texture = ExtResource("2_xhp7l")
@@ -32,6 +41,7 @@ separation = Vector2i(2, 7)
 physics_layer_0/collision_layer = 1
 sources/7 = SubResource("TileSetAtlasSource_ptx6l")
 sources/8 = SubResource("TileSetAtlasSource_5n5uj")
+sources/0 = SubResource("TileSetAtlasSource_tkywc")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bghhj"]
 size = Vector2(69.44446, 119.94946)
@@ -55,26 +65,26 @@ size = Vector2(78.703735, 111.20056)
 size = Vector2(71.07605, 104.17473)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
-size = Vector2(239, 242)
+size = Vector2(239, 163)
 
 [node name="MedicalRoomLeft" type="Node2D" unique_id=205319487]
 script = ExtResource("1_y4jbc")
 
 [node name="Structure" type="TileMapLayer" parent="." unique_id=1841003680]
-tile_map_data = PackedByteArray("AABdADMABwAAAAAAAABiADMABwAAAAAAAABdADgABwAAAAAAAABiADgABwAAAAAAAABnADMABwAAAAAAAABnADgABwAAAAAAAABdAC4ABwAAAAAAAABiAC4ABwAAAAAAAABnAC4ABwAAAAAAAABdACoACAAAAAAAAFBiACoACAAAAAAAAFBnACoACAAAAAAAAFBrAC4ACAAAAAAAADBrADMACAAAAAAAADBrADgACAAAAAAAADBdADwACAAAAAAAAGBiADwACAAAAAAAAGBnADwACAAAAAAAAGBZADgACAAAAAAAAABZAC4ACAAAAAAAAABpACoACAAAAAAAAFBbACoACAAAAAAAAFBpADwACAAAAAAAAGBbADwACAAAAAAAAGA=")
+tile_map_data = PackedByteArray("AABdADMABwAAAAAAAABiADMABwAAAAAAAABnADMABwAAAAAAAABdAC4ABwAAAAAAAABiAC4ABwAAAAAAAABnAC4ABwAAAAAAAABdACoACAAAAAAAAFBiACoACAAAAAAAAFBnACoACAAAAAAAAFBZACwAAAAAAAAAAABZADQAAAAAAAAAAABZACoAAAAAAAAAAABdADcACAAAAAAAAGBiADcACAAAAAAAAGBnADcACAAAAAAAAGBZADYAAAAAAAAAAABZAC0AAAAAAAAAAABZADMAAAAAAAAAAABrADAACAAAAAAAADBoACoACAAAAAAAAFBpACoACAAAAAAAAFBrAC4ACAAAAAAAADBrADMACAAAAAAAADBpADcACAAAAAAAAGA=")
 tile_set = SubResource("TileSet_44saq")
 
 [node name="Decorations" type="Node2D" parent="." unique_id=844032442]
 scale = Vector2(0.54, 0.54)
 
 [node name="Symbol" type="Sprite2D" parent="Decorations" unique_id=599040266]
-position = Vector2(2929.6294, 1350)
-scale = Vector2(0.685, 0.685)
+position = Vector2(2929.6294, 1335.185)
+scale = Vector2(0.43, 0.43)
 texture = ExtResource("4_tkywc")
 
 [node name="Bed" type="Sprite2D" parent="Decorations" unique_id=608437142]
-position = Vector2(3090.7407, 1683.3331)
-scale = Vector2(0.88, 0.88)
+position = Vector2(3105.5557, 1550.0001)
+scale = Vector2(0.755, 0.755)
 texture = ExtResource("5_lj6u2")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Bed" unique_id=808005061]
@@ -84,7 +94,7 @@ position = Vector2(-3.1569824, 1.0523682)
 shape = SubResource("RectangleShape2D_bghhj")
 
 [node name="Chair" type="Sprite2D" parent="Decorations" unique_id=2000154126]
-position = Vector2(2801.8518, 1350)
+position = Vector2(2796.2961, 1348.1483)
 rotation = -6.2831855
 skew = 0.040142573
 texture = ExtResource("6_b7t2c")
@@ -97,7 +107,7 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_jsphu")
 
 [node name="Chair2" type="Sprite2D" parent="Decorations" unique_id=1847394562]
-position = Vector2(2733.3333, 1350.0001)
+position = Vector2(2733.3335, 1346.2963)
 rotation = -6.2831855
 skew = -0.040142573
 texture = ExtResource("6_b7t2c")
@@ -110,8 +120,9 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_ony7f")
 
 [node name="Holder" type="Sprite2D" parent="Decorations" unique_id=954603659]
-position = Vector2(3016.6665, 1681.4814)
+position = Vector2(3044.4446, 1549.9999)
 rotation = -6.2831855
+scale = Vector2(0.885, 0.885)
 texture = ExtResource("7_o81yr")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Holder" unique_id=2090665978]
@@ -122,8 +133,9 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_54ioy")
 
 [node name="DrinkingFountain" type="Sprite2D" parent="Decorations" unique_id=1309984687]
-position = Vector2(2751.8518, 1679.6296)
+position = Vector2(2724.074, 1559.2594)
 rotation = -6.2831855
+scale = Vector2(0.755, 0.755)
 texture = ExtResource("8_sg6vd")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/DrinkingFountain" unique_id=1482743962]
@@ -135,7 +147,7 @@ shape = SubResource("RectangleShape2D_n38mx")
 
 [node name="Wheelchair" type="Sprite2D" parent="Decorations" unique_id=605337489]
 position = Vector2(3101.8518, 1353.7036)
-scale = Vector2(0.8, 0.8)
+scale = Vector2(0.755, 0.755)
 texture = ExtResource("9_8hkfp")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Wheelchair" unique_id=38451577]
@@ -145,8 +157,8 @@ scale = Vector2(1, 1.0000007)
 shape = SubResource("RectangleShape2D_4eenc")
 
 [node name="Machine" type="Sprite2D" parent="Decorations" unique_id=75741394]
-position = Vector2(3109.259, 1509.2592)
-scale = Vector2(0.765, 0.765)
+position = Vector2(2887.0366, 1559.2593)
+scale = Vector2(0.705, 0.705)
 texture = ExtResource("10_nckoj")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Machine" unique_id=226337842]
@@ -157,7 +169,7 @@ scale = Vector2(1, 0.9999998)
 shape = SubResource("RectangleShape2D_1iofb")
 
 [node name="Component" type="Sprite2D" parent="." unique_id=1999769624]
-position = Vector2(1575.0001, 823)
+position = Vector2(1575, 779.9999)
 rotation = -0.7853982
 scale = Vector2(0.175, 0.175)
 texture = ExtResource("11_svr3j")
@@ -166,5 +178,5 @@ texture = ExtResource("11_svr3j")
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]
-position = Vector2(1199.5, 682)
+position = Vector2(1199.5, 642.5)
 shape = SubResource("RectangleShape2D_44saq")
