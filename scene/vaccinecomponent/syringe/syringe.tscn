@@ -4,15 +4,16 @@
 [ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="2_40pkm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
-size = Vector2(69, 209)
+size = Vector2(13, 38)
 
 [node name="Syringe" type="Area2D" unique_id=1561989240]
 script = ExtResource("1_gh0ah")
 
 [node name="Visual" type="Sprite2D" parent="." unique_id=81587353]
 rotation = -0.7853982
+scale = Vector2(0.175, 0.175)
 texture = ExtResource("2_40pkm")
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=232448742]
-position = Vector2(5.5, 4.5)
+position = Vector2(0.5, 1)
 shape = SubResource("RectangleShape2D_44saq")
