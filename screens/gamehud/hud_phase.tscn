@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://l2urxjgy63bq"]
 
 [ext_resource type="Texture2D" uid="uid://brd52vm0l5iqv" path="res://sprites/HUDPhase/life/heart1.png" id="1_p88ho"]
-[ext_resource type="Script" path="res://HUDS/hud_phase.gd" id="1_xf8y4"]
+[ext_resource type="Script" uid="uid://dr0weuhhhfs3b" path="res://screens/gamehud/hud_phase.gd" id="1_xf8y4"]
 [ext_resource type="Texture2D" uid="uid://cmyxn2lwc75fm" path="res://sprites/HUDPhase/shield/shield1.png" id="2_imbtm"]
 [ext_resource type="Texture2D" uid="uid://b4bxpy8ca4w0m" path="res://sprites/HUDPhase/life/heart5.png" id="3_glq82"]
 [ext_resource type="Texture2D" uid="uid://duodv220nuo7a" path="res://sprites/HUDPhase/zhonya/zhonya3.png" id="3_noda6"]
