@@ -1,0 +1,169 @@
+[gd_scene format=3 uid="uid://dthebhibcch5k"]
+
+[ext_resource type="PackedScene" uid="uid://b80npenypduhn" path="res://scene/shelter/tent/containment_tent.tscn" id="1_djufp"]
+[ext_resource type="Script" uid="uid://clsdtleikbfn2" path="res://phase/levelcontroller.gd" id="1_u02vv"]
+[ext_resource type="PackedScene" uid="uid://ct58qyremew1f" path="res://scene/shelter/medicalroom/medical_room_down.tscn" id="2_u02vv"]
+[ext_resource type="PackedScene" uid="uid://dxcixs6r4itnr" path="res://scene/vaccinecomponent/syringe/syringe.tscn" id="2_wxp7a"]
+[ext_resource type="PackedScene" uid="uid://tnkbutpbf7ec" path="res://scene/shelter/researchcore/research_core_down.tscn" id="3_a6ul0"]
+[ext_resource type="PackedScene" uid="uid://lk32dxdqigyh" path="res://scene/vaccinecomponent/ampoules/ampoules.tscn" id="3_sxas0"]
+[ext_resource type="PackedScene" uid="uid://87uj2tnr8jtb" path="res://scene/shelter/researchcore/research_core_left.tscn" id="4_bylfy"]
+[ext_resource type="PackedScene" uid="uid://ch80vc7fs02y7" path="res://scene/shelter/researchcore/research_core_right.tscn" id="5_hsfxg"]
+[ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="6_fbwf2"]
+[ext_resource type="PackedScene" uid="uid://drcdksqnnn8ky" path="res://scene/enemies/enemies.tscn" id="6_wxp7a"]
+[ext_resource type="Texture2D" uid="uid://cl0oowjwi1vtn" path="res://sprites/vaccinecomponent/ampoules/ampola_rosa.png" id="7_d7cys"]
+[ext_resource type="PackedScene" uid="uid://cavpt6k456hos" path="res://scene/player/player.tscn" id="7_sxas0"]
+[ext_resource type="PackedScene" uid="uid://fy8p72bnrxlq" path="res://scene/disinformationcloud/disinformation_cloud.tscn" id="8_fbwf2"]
+[ext_resource type="PackedScene" uid="uid://l2urxjgy63bq" path="res://screens/gamehud/hud_phase.tscn" id="9_d7cys"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
+
+[sub_resource type="Curve2D" id="Curve2D_wxp7a"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bghhj"]
+
+[sub_resource type="Curve2D" id="Curve2D_sxas0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jsphu"]
+
+[sub_resource type="Curve2D" id="Curve2D_fbwf2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ony7f"]
+
+[sub_resource type="Curve2D" id="Curve2D_qwmq4"]
+
+[sub_resource type="Curve2D" id="Curve2D_t0l47"]
+
+[sub_resource type="Curve2D" id="Curve2D_d7cys"]
+
+[sub_resource type="Curve2D" id="Curve2D_yalpl"]
+
+[sub_resource type="Curve2D" id="Curve2D_74v33"]
+
+[node name="Phase1" type="Node2D" unique_id=1047525323 node_paths=PackedStringArray("player", "pathogens_container", "darkness_modulate", "disinformation_cloud")]
+script = ExtResource("1_u02vv")
+syringe_scene = ExtResource("2_wxp7a")
+ampoule_scene = ExtResource("3_sxas0")
+required_ampoules = 1
+player = NodePath("Player")
+pathogens_container = NodePath("PathogensContainer")
+darkness_modulate = NodePath("DarknessModulate")
+disinformation_cloud = NodePath("DisinformationCloud")
+
+[node name="DarknessModulate" type="CanvasModulate" parent="." unique_id=360205478]
+visible = false
+
+[node name="Map" type="Node2D" parent="." unique_id=344839232]
+visible = false
+
+[node name="Floor" type="TileMapLayer" parent="Map" unique_id=1277095089]
+
+[node name="Walls" type="TileMapLayer" parent="Map" unique_id=931959119]
+
+[node name="Shelters" type="Node2D" parent="." unique_id=1867680201]
+
+[node name="Tent" parent="Shelters" unique_id=297064451 instance=ExtResource("1_djufp")]
+visible = false
+
+[node name="MedicalRoomDown" parent="Shelters" unique_id=205319487 instance=ExtResource("2_u02vv")]
+position = Vector2(-259, -387)
+component_texture = ExtResource("6_fbwf2")
+
+[node name="MedicalRoomDown2" parent="Shelters" unique_id=1356397960 instance=ExtResource("2_u02vv")]
+position = Vector2(139, -521)
+component_to_give = "Ampoule_Pink"
+component_texture = ExtResource("7_d7cys")
+ampoule_scale = Vector2(0.1, 0.1)
+
+[node name="ResearchCoreDown" parent="Shelters" unique_id=1571064551 instance=ExtResource("3_a6ul0")]
+position = Vector2(112, 27)
+
+[node name="ResearchCoreLeft" parent="Shelters" unique_id=1057400479 instance=ExtResource("4_bylfy")]
+visible = false
+position = Vector2(-325, 48)
+
+[node name="ResearchCoreRight" parent="Shelters" unique_id=542752282 instance=ExtResource("5_hsfxg")]
+visible = false
+position = Vector2(152, -410)
+
+[node name="CloudZones" type="Node2D" parent="." unique_id=338348628]
+visible = false
+
+[node name="Zone1" type="Area2D" parent="CloudZones" unique_id=1653275178]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone1" unique_id=528969889]
+shape = SubResource("RectangleShape2D_44saq")
+
+[node name="Path2D" type="Path2D" parent="CloudZones/Zone1" unique_id=289473036]
+curve = SubResource("Curve2D_wxp7a")
+
+[node name="Zone2" type="Area2D" parent="CloudZones" unique_id=959470899]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone2" unique_id=2142345361]
+shape = SubResource("RectangleShape2D_bghhj")
+
+[node name="Path2D" type="Path2D" parent="CloudZones/Zone2" unique_id=812198365]
+curve = SubResource("Curve2D_sxas0")
+
+[node name="Zone3" type="Area2D" parent="CloudZones" unique_id=542068577]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone3" unique_id=1236355849]
+shape = SubResource("RectangleShape2D_jsphu")
+
+[node name="Path2D" type="Path2D" parent="CloudZones/Zone3" unique_id=1849089851]
+curve = SubResource("Curve2D_fbwf2")
+
+[node name="Zone4" type="Area2D" parent="CloudZones" unique_id=860273185]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone4" unique_id=1394441505]
+shape = SubResource("RectangleShape2D_ony7f")
+
+[node name="Path2D" type="Path2D" parent="CloudZones/Zone4" unique_id=635269003]
+curve = SubResource("Curve2D_qwmq4")
+
+[node name="PathogensContainer" type="Node2D" parent="." unique_id=1479141139]
+visible = false
+
+[node name="VirusRoute1" type="Path2D" parent="PathogensContainer" unique_id=1126614375]
+curve = SubResource("Curve2D_t0l47")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute1" unique_id=538988042]
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute1/PathFollow2D" unique_id=1040559705 instance=ExtResource("6_wxp7a")]
+
+[node name="VirusRoute2" type="Path2D" parent="PathogensContainer" unique_id=707474457]
+curve = SubResource("Curve2D_d7cys")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute2" unique_id=1635931650]
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute2/PathFollow2D" unique_id=199988164 instance=ExtResource("6_wxp7a")]
+
+[node name="VirusRoute3" type="Path2D" parent="PathogensContainer" unique_id=791968821]
+curve = SubResource("Curve2D_yalpl")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute3" unique_id=637447917]
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute3/PathFollow2D" unique_id=942752469 instance=ExtResource("6_wxp7a")]
+
+[node name="VirusRoute4" type="Path2D" parent="PathogensContainer" unique_id=1593224265]
+curve = SubResource("Curve2D_74v33")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute4" unique_id=2029345590]
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute4/PathFollow2D" unique_id=1212165948 instance=ExtResource("6_wxp7a")]
+
+[node name="Player" parent="." unique_id=1138086151 instance=ExtResource("7_sxas0")]
+visible = false
+
+[node name="DisinformationCloud" parent="." unique_id=1854213356 node_paths=PackedStringArray("patrol_zones", "player") instance=ExtResource("8_fbwf2")]
+visible = false
+patrol_zones = [NodePath("../CloudZones/Zone1"), NodePath("../CloudZones/Zone2"), NodePath("../CloudZones/Zone3"), NodePath("../CloudZones/Zone4")]
+player = NodePath("../Player")
+
+[node name="HUDPhase" parent="." unique_id=416947760 node_paths=PackedStringArray("player", "level_controller") instance=ExtResource("9_d7cys")]
+visible = false
+player = NodePath("../Player")
+level_controller = NodePath("..")
