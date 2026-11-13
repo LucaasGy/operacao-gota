@@ -59,15 +59,15 @@ func _ready():
 func _process(_delta):
 	if player == null: return
 	
-	# Lê os cronômetros internos do Player e formata para o HUD (arredondando para cima)
+	# Lê os cronômetros internos do Player e formata como inteiro
 	if buff_box.visible and player.epi_timer != null:
-		buff_label.text = str(ceil(player.epi_timer.time_left)) + "s"
+		buff_label.text = "%ds" % ceili(player.epi_timer.time_left)
 		
 	if debuff_box.visible and player.debuff_timer != null:
-		debuff_label.text = str(ceil(player.debuff_timer.time_left)) + "s"
+		debuff_label.text = "%ds" % ceili(player.debuff_timer.time_left)
 		
 	if grace_box.visible and player.grace_timer != null:
-		grace_label.text = str(ceil(player.grace_timer.time_left)) + "s"
+		grace_label.text = "%ds" % ceili(player.grace_timer.time_left)
 
 # --- FUNÇÕES DE ATUALIZAÇÃO VISUAL ---
 
