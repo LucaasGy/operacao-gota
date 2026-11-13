@@ -8,9 +8,10 @@
 [ext_resource type="SpriteFrames" uid="uid://cn3u3vjo2q14b" path="res://sprites/enemies/green_pathogen.tres" id="6_kvu1o"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pl6xy"]
-size = Vector2(198, 231)
+size = Vector2(163, 145)
 
 [node name="Enemies" type="Area2D" unique_id=1040559705]
+z_index = 1
 script = ExtResource("1_pl6xy")
 phase_number = 2
 skins_por_fase = Array[SpriteFrames]([ExtResource("2_11shl"), ExtResource("2_fl0gm"), ExtResource("4_sk1nl"), ExtResource("5_2f01b"), ExtResource("6_kvu1o")])
@@ -20,10 +21,10 @@ accessibility_colors = Array[Color]([Color(0.9098039, 0.011764706, 0.2784314, 1)
 position = Vector2(0, 1)
 scale = Vector2(1.026738, 1.0275229)
 sprite_frames = ExtResource("6_kvu1o")
-animation = &"left"
+animation = &"down"
 
 [node name="AccessibilitySymbol" type="Line2D" parent="Animation" unique_id=2094923927]
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=737630116]
-position = Vector2(0, 0.5)
+position = Vector2(0.5, 0.5)
 shape = SubResource("RectangleShape2D_pl6xy")

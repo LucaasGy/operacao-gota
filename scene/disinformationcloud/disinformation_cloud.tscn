@@ -333,6 +333,7 @@ animations = [{
 radius = 71.063354
 
 [node name="DisinformationCloud" type="Area2D" unique_id=1854213356]
+z_index = 2
 script = ExtResource("1_vc0l7")
 
 [node name="Animation" type="AnimatedSprite2D" parent="." unique_id=1381022724]
