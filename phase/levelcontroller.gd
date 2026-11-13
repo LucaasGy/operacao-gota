@@ -45,7 +45,6 @@ func _ready():
 		return
 
 	if darkness_modulate != null:
-		darkness_modulate.color = Color(0.05, 0.05, 0.08) # Define a cor de breu
 		darkness_modulate.visible = false
 
 	time_left = phase_time_limit
