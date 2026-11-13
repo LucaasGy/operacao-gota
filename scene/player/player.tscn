@@ -354,20 +354,23 @@ animations = [{
 "speed": 10.0
 }]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_bghhj"]
-radius = 19.0
-height = 64.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8yg4a"]
+size = Vector2(33.571457, 57.14289)
 
 [sub_resource type="Gradient" id="Gradient_cm2cf"]
-colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_44saq"]
 gradient = SubResource("Gradient_cm2cf")
+width = 256
+height = 256
+use_hdr = true
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
 [node name="Player" type="CharacterBody2D" unique_id=1138086151]
+scale = Vector2(0.7, 0.7)
 script = ExtResource("1_cm2cf")
 
 [node name="Animation" type="AnimatedSprite2D" parent="." unique_id=757646789]
@@ -376,12 +379,13 @@ texture_filter = 2
 material = SubResource("ShaderMaterial_f5r2w")
 position = Vector2(1, 1)
 sprite_frames = SubResource("SpriteFrames_44saq")
-animation = &"death"
-frame = 6
-frame_progress = 1.0
+animation = &"idle"
+frame_progress = 0.40839565
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1934888640]
-shape = SubResource("CapsuleShape2D_bghhj")
+position = Vector2(8.940697e-08, 1.4285715)
+scale = Vector2(0.99999905, 0.99999905)
+shape = SubResource("RectangleShape2D_8yg4a")
 
 [node name="TimerEPI" type="Timer" parent="." unique_id=627340792]
 wait_time = 3.0
@@ -394,6 +398,6 @@ one_shot = true
 one_shot = true
 
 [node name="VisionLight" type="PointLight2D" parent="." unique_id=114381273]
-blend_mode = 2
+scale = Vector2(0.7, 0.7)
 texture = SubResource("GradientTexture2D_44saq")
 texture_scale = 3.0
