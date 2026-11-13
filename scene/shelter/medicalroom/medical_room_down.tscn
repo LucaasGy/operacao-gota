@@ -14,11 +14,10 @@
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ptx6l"]
 texture = ExtResource("2_uhqmm")
-margins = Vector2i(3, 2)
-separation = Vector2i(1, 1)
-0:0/size_in_atlas = Vector2i(5, 5)
+margins = Vector2i(3, 3)
+separation = Vector2i(49, 1)
+0:0/size_in_atlas = Vector2i(2, 5)
 0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, -1)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5n5uj"]
 texture = ExtResource("3_pfxkg")
@@ -27,7 +26,7 @@ separation = Vector2i(2, 7)
 0:0/size_in_atlas = Vector2i(2, 4)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(-6, 0)
-0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.241173, -42.53659, 22.931992, -42.71645, 23.111847, 42.536587, -11.241173, 42.536587)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.241173, -42.53659, 23.06868, -42.54648, 23.06868, 42.546486, -11.099075, 42.981743)
 
 [sub_resource type="TileSet" id="TileSet_44saq"]
 physics_layer_0/collision_layer = 1
@@ -38,10 +37,10 @@ sources/8 = SubResource("TileSetAtlasSource_5n5uj")
 size = Vector2(69.44446, 119.94946)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jsphu"]
-size = Vector2(49.561096, 74.13379)
+size = Vector2(49.631134, 71.81702)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ony7f"]
-size = Vector2(49.11389, 74.13373)
+size = Vector2(49.11389, 71.81723)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_54ioy"]
 size = Vector2(49.776825, 100.080475)
@@ -85,29 +84,31 @@ position = Vector2(-3.1569824, 1.0523682)
 shape = SubResource("RectangleShape2D_bghhj")
 
 [node name="Chair" type="Sprite2D" parent="Decorations" unique_id=2000154126]
-position = Vector2(2781.4814, 1342.5925)
+position = Vector2(2768.518, 1331.4816)
 rotation = -6.2831855
+scale = Vector2(0.8, 0.8)
 skew = 0.040142573
 texture = ExtResource("6_guy1j")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chair" unique_id=1942675241]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Chair/StaticBody2D" unique_id=53263464]
-position = Vector2(-0.70581055, 0)
-scale = Vector2(0.99999976, 1)
+position = Vector2(-0.73999023, -1.1583252)
+scale = Vector2(0.9999998, 1.0000002)
 shape = SubResource("RectangleShape2D_jsphu")
 
 [node name="Chair2" type="Sprite2D" parent="Decorations" unique_id=1847394562]
-position = Vector2(2724.0737, 1342.5927)
+position = Vector2(2718.5188, 1331.4816)
 rotation = -6.2831855
+scale = Vector2(0.8, 0.8)
 skew = -0.040142573
 texture = ExtResource("6_guy1j")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Chair2" unique_id=820695931]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Chair2/StaticBody2D" unique_id=2095270205]
-position = Vector2(-0.48217773, -0.00012207031)
-scale = Vector2(0.99999976, 1)
+position = Vector2(-0.4819336, -1.1585693)
+scale = Vector2(0.9999998, 1.0000001)
 shape = SubResource("RectangleShape2D_ony7f")
 
 [node name="Holder" type="Sprite2D" parent="Decorations" unique_id=954603659]
@@ -148,8 +149,8 @@ scale = Vector2(1, 1.0000007)
 shape = SubResource("RectangleShape2D_4eenc")
 
 [node name="Machine" type="Sprite2D" parent="Decorations" unique_id=75741394]
-position = Vector2(2738.8884, 1457.4072)
-scale = Vector2(0.7, 0.7)
+position = Vector2(2766.6667, 1568.5184)
+scale = Vector2(0.52, 0.52)
 texture = ExtResource("10_e2100")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Machine" unique_id=226337842]
@@ -166,6 +167,7 @@ scale = Vector2(0.175, 0.175)
 texture = ExtResource("11_5pj1v")
 
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
+visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]

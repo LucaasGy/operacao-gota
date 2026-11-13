@@ -12,13 +12,13 @@
 [ext_resource type="Texture2D" uid="uid://cnvjsb468sykd" path="res://sprites/shelters/medicalroom/maquina_oxigenio.png" id="10_fv2wq"]
 [ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="11_x6i70"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ptx6l"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cvwnw"]
 texture = ExtResource("2_e1254")
-margins = Vector2i(3, 2)
-separation = Vector2i(2, 1)
-0:0/size_in_atlas = Vector2i(5, 5)
+margins = Vector2i(0, 5)
+separation = Vector2i(2, 0)
+texture_region_size = Vector2i(19, 17)
+0:0/size_in_atlas = Vector2i(4, 5)
 0:0/0 = 0
-0:0/0/texture_origin = Vector2i(1, 0)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5n5uj"]
 texture = ExtResource("3_ij1qr")
@@ -31,8 +31,8 @@ separation = Vector2i(2, 7)
 
 [sub_resource type="TileSet" id="TileSet_44saq"]
 physics_layer_0/collision_layer = 1
-sources/7 = SubResource("TileSetAtlasSource_ptx6l")
 sources/8 = SubResource("TileSetAtlasSource_5n5uj")
+sources/1 = SubResource("TileSetAtlasSource_cvwnw")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bghhj"]
 size = Vector2(69.44446, 119.94946)
@@ -62,7 +62,7 @@ size = Vector2(246, 163)
 script = ExtResource("1_cvwnw")
 
 [node name="Structure" type="TileMapLayer" parent="." unique_id=1841003680]
-tile_map_data = PackedByteArray("AABdADMABwAAAAAAAABiADMABwAAAAAAAABnADMABwAAAAAAAABdAC4ABwAAAAAAAABiAC4ABwAAAAAAAABnAC4ABwAAAAAAAABdACoACAAAAAAAAFBnACoACAAAAAAAAFBrAC4ACAAAAAAAADBrADMACAAAAAAAADBZAC4ACAAAAAAAAABpACoACAAAAAAAAFBbACoACAAAAAAAAFBZADMACAAAAAAAAABbADcACAAAAAAAAGBgADcACAAAAAAAAGBlADcACAAAAAAAAGBpADcACAAAAAAAAGA=")
+tile_map_data = PackedByteArray("AABiADMAAQAAAAAAAABnADMAAQAAAAAAAABiAC4AAQAAAAAAAABnAC4AAQAAAAAAAABdACoACAAAAAAAAFBnACoACAAAAAAAAFBrAC4ACAAAAAAAADBrADMACAAAAAAAADBZAC4ACAAAAAAAAABpACoACAAAAAAAAFBbACoACAAAAAAAAFBZADMACAAAAAAAAABbADcACAAAAAAAAGBgADcACAAAAAAAAGBlADcACAAAAAAAAGBpADcACAAAAAAAAGBdADMAAQAAAAAAAABdAC4AAQAAAAAAAAA=")
 tile_set = SubResource("TileSet_44saq")
 
 [node name="Decorations" type="Node2D" parent="." unique_id=844032442]
@@ -85,8 +85,9 @@ position = Vector2(-3.1569824, 1.0523682)
 shape = SubResource("RectangleShape2D_bghhj")
 
 [node name="Chair" type="Sprite2D" parent="Decorations" unique_id=2000154126]
-position = Vector2(2781.4814, 1344.4445)
+position = Vector2(2761.111, 1329.6295)
 rotation = 6.2831855
+scale = Vector2(0.8, 0.8)
 skew = 0.040142573
 texture = ExtResource("6_hytre")
 
@@ -98,8 +99,9 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_jsphu")
 
 [node name="Chair2" type="Sprite2D" parent="Decorations" unique_id=1847394562]
-position = Vector2(2722.2224, 1344.4445)
+position = Vector2(2714.8147, 1329.6295)
 rotation = -6.2831855
+scale = Vector2(0.8, 0.8)
 skew = -0.040142573
 texture = ExtResource("6_hytre")
 
@@ -124,7 +126,7 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_54ioy")
 
 [node name="DrinkingFountain" type="Sprite2D" parent="Decorations" unique_id=1309984687]
-position = Vector2(2720.3699, 1562.963)
+position = Vector2(2712.9626, 1566.6665)
 rotation = -6.2831855
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("8_fqvbs")
@@ -137,7 +139,7 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_n38mx")
 
 [node name="Wheelchair" type="Sprite2D" parent="Decorations" unique_id=605337489]
-position = Vector2(3103.704, 1350)
+position = Vector2(3112.9631, 1346.2964)
 scale = Vector2(0.755, 0.755)
 texture = ExtResource("9_jvpis")
 
@@ -148,7 +150,7 @@ scale = Vector2(1, 1.0000007)
 shape = SubResource("RectangleShape2D_4eenc")
 
 [node name="Machine" type="Sprite2D" parent="Decorations" unique_id=75741394]
-position = Vector2(2725.9255, 1457.4072)
+position = Vector2(2718.518, 1457.4073)
 scale = Vector2(0.705, 0.705)
 texture = ExtResource("10_fv2wq")
 
@@ -166,6 +168,7 @@ scale = Vector2(0.175, 0.175)
 texture = ExtResource("11_x6i70")
 
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
+visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]

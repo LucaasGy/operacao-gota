@@ -11,7 +11,6 @@
 [ext_resource type="Texture2D" uid="uid://d2l12x54gqioc" path="res://sprites/shelters/researchcore/moveis_equipamentos_012.png" id="8_jwqm4"]
 [ext_resource type="Texture2D" uid="uid://d4ifl2twlqofs" path="res://sprites/shelters/researchcore/objetos_utilitarios_004.png" id="9_jm21a"]
 [ext_resource type="Texture2D" uid="uid://cuqdtxu0ys6wn" path="res://sprites/shelters/researchcore/estante.png" id="10_b5um2"]
-[ext_resource type="Texture2D" uid="uid://x0cdjredjknh" path="res://sprites/shelters/researchcore/moveis_equipamentos_001.png" id="11_5bvj0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_igwa4"]
 texture = ExtResource("2_hj07x")
@@ -21,10 +20,13 @@ margins = Vector2i(1, 4)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6x7s3"]
 texture = ExtResource("3_lgrae")
-margins = Vector2i(2, 3)
+margins = Vector2i(2, 6)
+separation = Vector2i(0, 1)
+texture_region_size = Vector2i(16, 17)
 0:0/size_in_atlas = Vector2i(2, 2)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(-8, 8)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8.093643, -24.191002, 24.460785, -23.831284, 23.921219, 8.003712, -8, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5n5uj"]
 texture = ExtResource("3_4s2aj")
@@ -55,9 +57,6 @@ size = Vector2(63.30806, 82.71092)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1iofb"]
 size = Vector2(258.13452, 426.48718)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jsphu"]
-size = Vector2(52.720734, 87.86981)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
 size = Vector2(239, 162)
@@ -106,9 +105,9 @@ scale = Vector2(0.145, 0.145)
 texture = ExtResource("6_6x7s3")
 
 [node name="Table" type="Sprite2D" parent="Decorations" unique_id=1847394562]
-position = Vector2(2922.2222, 1457.4073)
+position = Vector2(2907.4072, 1437.0371)
 rotation = -6.2831855
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.14, 0.14)
 texture = ExtResource("7_n0qq6")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Table" unique_id=820695931]
@@ -143,7 +142,7 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_n38mx")
 
 [node name="Plant" type="Sprite2D" parent="Decorations" unique_id=605337489]
-position = Vector2(3012.9631, 1488.8889)
+position = Vector2(2974.074, 1457.4073)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("9_jm21a")
 
@@ -155,7 +154,7 @@ scale = Vector2(1.0000006, 1.0000007)
 shape = SubResource("RectangleShape2D_4eenc")
 
 [node name="Bookcase" type="Sprite2D" parent="Decorations" unique_id=75741394]
-position = Vector2(2896.2961, 1570.3702)
+position = Vector2(3118.5183, 1453.7039)
 scale = Vector2(0.135, 0.135)
 texture = ExtResource("10_b5um2")
 
@@ -165,18 +164,8 @@ texture = ExtResource("10_b5um2")
 position = Vector2(0.0012302399, -11.223922)
 shape = SubResource("RectangleShape2D_1iofb")
 
-[node name="Cabinet" type="Sprite2D" parent="Decorations" unique_id=546789249]
-position = Vector2(2957.4075, 1572.2222)
-scale = Vector2(0.62, 0.62)
-texture = ExtResource("11_5bvj0")
-
-[node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Cabinet" unique_id=2108630242]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Decorations/Cabinet/StaticBody2D" unique_id=942640089]
-position = Vector2(0.5209961, -0.8676758)
-shape = SubResource("RectangleShape2D_jsphu")
-
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
+visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]

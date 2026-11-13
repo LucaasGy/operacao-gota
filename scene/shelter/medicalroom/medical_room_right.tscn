@@ -20,14 +20,14 @@ separation = Vector2i(0, 6)
 0:0/size_in_atlas = Vector2i(2, 2)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(-7, 8)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8.633217, -26.619093, 23.381638, -26.798952, 23.381638, 10.971382, -8.81308, 10.971382)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ptx6l"]
 texture = ExtResource("2_e1254")
-margins = Vector2i(3, 2)
-separation = Vector2i(1, 1)
-0:0/size_in_atlas = Vector2i(5, 5)
+margins = Vector2i(2, 3)
+separation = Vector2i(50, 1)
+0:0/size_in_atlas = Vector2i(2, 5)
 0:0/0 = 0
-0:0/0/texture_origin = Vector2i(2, 0)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5n5uj"]
 texture = ExtResource("3_ij1qr")
@@ -95,8 +95,9 @@ position = Vector2(-3.1569824, 1.0523682)
 shape = SubResource("RectangleShape2D_bghhj")
 
 [node name="Chair" type="Sprite2D" parent="Decorations" unique_id=2000154126]
-position = Vector2(2779.6294, 1344.4445)
+position = Vector2(2764.8145, 1331.4814)
 rotation = -6.2831855
+scale = Vector2(0.8, 0.8)
 skew = 0.040142573
 texture = ExtResource("6_hytre")
 
@@ -108,8 +109,9 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_jsphu")
 
 [node name="Chair2" type="Sprite2D" parent="Decorations" unique_id=1847394562]
-position = Vector2(2720.37, 1344.4445)
+position = Vector2(2718.5183, 1331.4814)
 rotation = -6.2831855
+scale = Vector2(0.8, 0.8)
 skew = -0.040142573
 texture = ExtResource("6_hytre")
 
@@ -176,6 +178,7 @@ scale = Vector2(0.175, 0.175)
 texture = ExtResource("11_x6i70")
 
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
+visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]

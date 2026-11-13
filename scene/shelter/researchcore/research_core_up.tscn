@@ -97,9 +97,9 @@ scale = Vector2(0.145, 0.145)
 texture = ExtResource("6_2rrhb")
 
 [node name="Table" type="Sprite2D" parent="Decorations" unique_id=1847394562]
-position = Vector2(2918.5186, 1457.4072)
+position = Vector2(2924.074, 1470.3704)
 rotation = -6.2831855
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.14, 0.14)
 texture = ExtResource("7_j58qv")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="Decorations/Table" unique_id=820695931]
@@ -134,7 +134,7 @@ scale = Vector2(0.99999976, 1)
 shape = SubResource("RectangleShape2D_n38mx")
 
 [node name="Plant" type="Sprite2D" parent="Decorations" unique_id=605337489]
-position = Vector2(3009.2588, 1492.5925)
+position = Vector2(2987.0369, 1485.185)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("9_wgnch")
 
@@ -169,6 +169,7 @@ scale = Vector2(0.9999998, 0.9999998)
 shape = SubResource("RectangleShape2D_jsphu")
 
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
+visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]
