@@ -1,10 +1,13 @@
 extends Control
 
-const SCENE_MAIN_MENU := "res://scenes/ui/main_menu.tscn"
-const SCENE_BRIEFING := "res://scenes/ui/stage_briefing.tscn"
+const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
+const SCENE_BRIEFING := "res://screens/gamestagebriefing/stage_briefing.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
-# Ajuste pos_rel (x, y entre 0.0 e 1.0) caso queira alinhar algum medalhão exatamente no centro de cada sala da sua imagem
+const TEX_CONCLUIDA: Texture2D = preload("res://sprites/gamemenu/completed.png")
+const TEX_ATUAL: Texture2D = preload("res://sprites/gamemenu/syringe2.png")
+const TEX_BLOQUEADA: Texture2D = preload("res://sprites/gamemenu/locked.png")
+
 const ALAS_MAPA := [
 	{
 		"id": "bcg",
@@ -13,7 +16,7 @@ const ALAS_MAPA := [
 		"nome": "Recepção",
 		"vacina": "Tuberculose",
 		"cor": Color("#EC407A"), # Rosa
-		"pos_rel": Vector2(0.13, 0.65)
+		"pos_rel": Vector2(0.14, 0.66)
 	},
 	{
 		"id": "febre_amarela",
@@ -22,7 +25,7 @@ const ALAS_MAPA := [
 		"nome": "Pediatria",
 		"vacina": "Febre Amarela",
 		"cor": Color("#FFCA28"), # Amarelo
-		"pos_rel": Vector2(0.32, 0.36)
+		"pos_rel": Vector2(0.32, 0.42)
 	},
 	{
 		"id": "hepatite_b",
@@ -31,7 +34,7 @@ const ALAS_MAPA := [
 		"nome": "Bloco Operatório",
 		"vacina": "Hepatite B",
 		"cor": Color("#E53935"), # Vermelho
-		"pos_rel": Vector2(0.51, 0.60)
+		"pos_rel": Vector2(0.50, 0.62)
 	},
 	{
 		"id": "triplice_viral",
@@ -40,7 +43,7 @@ const ALAS_MAPA := [
 		"nome": "Laboratório",
 		"vacina": "Tríplice Viral",
 		"cor": Color("#2196F3"), # Azul
-		"pos_rel": Vector2(0.70, 0.34)
+		"pos_rel": Vector2(0.68, 0.38)
 	},
 	{
 		"id": "covid19",
@@ -49,7 +52,7 @@ const ALAS_MAPA := [
 		"nome": "UTI Central",
 		"vacina": "COVID-19",
 		"cor": Color("#43A047"), # Verde
-		"pos_rel": Vector2(0.87, 0.54)
+		"pos_rel": Vector2(0.86, 0.56)
 	}
 ]
 
@@ -110,23 +113,23 @@ func _desenhar_mapa() -> void:
 	if area.x <= 0 or area.y <= 0:
 		return
 	
-	var raio_no := 54.0 # Medalhões grandes (108x108 px)
+	var raio_no := 44.0 # Diâmetro 88px
 	var centros: Array[Vector2] = []
 	for dados in ALAS_MAPA:
 		centros.append(Vector2(area.x * dados["pos_rel"].x, area.y * dados["pos_rel"].y))
 	
-	# 1. Linhas tracejadas conectando os medalhões sobre a planta baixa desfocada
+	# 1. Trilha tracejada fina e elegante entre os pontos
 	for i in range(centros.size() - 1):
 		var estado_prox := _obter_estado_ala(i + 1)
-		var cor_trilha := Color("#78909C")
+		var cor_trilha := Color(0.85, 0.90, 0.95, 0.55)
 		if estado_prox == "concluida":
-			cor_trilha = Color("#00C853")
+			cor_trilha = Color("#00E676")
 		elif estado_prox == "disponivel":
-			cor_trilha = Color("#1976D2")
+			cor_trilha = Color("#4FC3F7")
 		
 		_criar_linha_tracejada(centros[i], centros[i + 1], cor_trilha)
 	
-	# 2. Medalhões de seleção de fase
+	# 2. Medalhões com sprites customizados (sem emojis)
 	var total_concluidas := 0
 	for i in range(ALAS_MAPA.size()):
 		var dados: Dictionary = ALAS_MAPA[i]
@@ -135,9 +138,9 @@ func _desenhar_mapa() -> void:
 			total_concluidas += 1
 		var centro := centros[i]
 		
-		# Aura pulsante externa na fase atual
+		# Aura pulsante apenas na fase atual disponível
 		if estado == "disponivel":
-			var raio_aura := raio_no + 16.0
+			var raio_aura := raio_no + 14.0
 			var aura := Panel.new()
 			aura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			aura.size = Vector2(raio_aura * 2.0, raio_aura * 2.0)
@@ -146,170 +149,126 @@ func _desenhar_mapa() -> void:
 			
 			var style_aura := StyleBoxFlat.new()
 			style_aura.set_corner_radius_all(int(raio_aura))
-			style_aura.bg_color = Color(0.129, 0.588, 0.953, 0.22)
-			style_aura.border_width_left = 4
-			style_aura.border_width_top = 4
-			style_aura.border_width_right = 4
-			style_aura.border_width_bottom = 4
-			style_aura.border_color = Color(0.129, 0.588, 0.953, 0.72)
+			style_aura.bg_color = Color(0.129, 0.588, 0.953, 0.25)
+			style_aura.border_width_left = 3
+			style_aura.border_width_top = 3
+			style_aura.border_width_right = 3
+			style_aura.border_width_bottom = 3
+			style_aura.border_color = Color(0.506, 0.831, 0.980, 0.9)
 			aura.add_theme_stylebox_override("panel", style_aura)
 			nodes_canvas.add_child(aura)
 			
 			pulse_tween = create_tween().set_loops()
-			pulse_tween.tween_property(aura, "scale", Vector2(1.15, 1.15), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			pulse_tween.tween_property(aura, "scale", Vector2(1.16, 1.16), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			pulse_tween.tween_property(aura, "scale", Vector2(0.98, 0.98), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		
-		# Anel decorativo externo do medalhão
-		var raio_anel := raio_no + 6.0
-		var anel := Panel.new()
-		anel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		anel.size = Vector2(raio_anel * 2.0, raio_anel * 2.0)
-		anel.position = centro - Vector2(raio_anel, raio_anel)
-		var style_anel := StyleBoxFlat.new()
-		style_anel.set_corner_radius_all(int(raio_anel))
-		style_anel.bg_color = Color(1, 1, 1, 0.95)
-		style_anel.border_width_left = 3
-		style_anel.border_width_top = 3
-		style_anel.border_width_right = 3
-		style_anel.border_width_bottom = 3
-		if estado == "concluida":
-			style_anel.border_color = Color("#00E676")
-		elif estado == "disponivel":
-			style_anel.border_color = Color("#81D4FA")
-		else:
-			style_anel.border_color = Color("#B0BEC5")
-		anel.add_theme_stylebox_override("panel", style_anel)
-		nodes_canvas.add_child(anel)
-		
-		# Botão circular principal (108x108)
+		# Botão circular 100% redondo
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(raio_no * 2.0, raio_no * 2.0)
 		btn.size = Vector2(raio_no * 2.0, raio_no * 2.0)
 		btn.position = centro - Vector2(raio_no, raio_no)
 		btn.pivot_offset = Vector2(raio_no, raio_no)
-		btn.add_theme_font_size_override("font_size", 44)
+		btn.focus_mode = Control.FOCUS_NONE
 		
 		var style_circ := StyleBoxFlat.new()
 		style_circ.set_corner_radius_all(int(raio_no))
-		style_circ.border_width_left = 5
-		style_circ.border_width_top = 5
-		style_circ.border_width_right = 5
-		style_circ.border_width_bottom = 9
-		style_circ.shadow_color = Color(0, 0, 0, 0.24)
-		style_circ.shadow_size = 9
-		style_circ.shadow_offset = Vector2(0, 4)
+		style_circ.border_width_left = 4
+		style_circ.border_width_top = 4
+		style_circ.border_width_right = 4
+		style_circ.border_width_bottom = 7
+		style_circ.shadow_color = Color(0.04, 0.08, 0.16, 0.45)
+		style_circ.shadow_size = 12
+		style_circ.shadow_offset = Vector2(0, 5)
+		
+		# Sprite centralizado dentro do medalhão
+		var icone_rect := TextureRect.new()
+		icone_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icone_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icone_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var margem_icone := 16.0
+		icone_rect.position = Vector2(margem_icone, margem_icone - 2.0)
+		icone_rect.size = Vector2(raio_no * 2.0 - margem_icone * 2.0, raio_no * 2.0 - margem_icone * 2.0)
 		
 		if estado == "concluida":
-			btn.text = "🛡️"
-			btn.add_theme_color_override("font_color", Color("#1976D2"))
-			btn.add_theme_color_override("font_hover_color", Color("#1976D2"))
-			btn.add_theme_color_override("font_focus_color", Color("#1976D2"))
-			btn.add_theme_color_override("font_pressed_color", Color("#1976D2"))
-			
-			style_circ.bg_color = Color(1, 1, 1, 1)
-			style_circ.border_color = Color("#00C853")
+			icone_rect.texture = TEX_CONCLUIDA
+			style_circ.bg_color = Color(0.94, 0.99, 0.96, 0.96)
+			style_circ.border_color = Color("#00E676")
 			
 			var style_hov := style_circ.duplicate()
-			style_hov.bg_color = Color(0.92, 1.0, 0.95, 1)
+			style_hov.bg_color = Color(0.84, 0.98, 0.90, 1.0)
 			btn.add_theme_stylebox_override("normal", style_circ)
 			btn.add_theme_stylebox_override("hover", style_hov)
-			btn.add_theme_stylebox_override("focus", style_hov)
 			btn.add_theme_stylebox_override("pressed", style_hov)
 			btn.pressed.connect(_iniciar_transicao_briefing.bind(i))
 			_conectar_zoom_hover(btn)
 			
 		elif estado == "disponivel":
-			btn.text = "💉"
-			btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-			btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-			btn.add_theme_color_override("font_focus_color", Color(1, 1, 1, 1))
-			btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
-			
+			icone_rect.texture = TEX_ATUAL
 			style_circ.bg_color = Color("#1976D2")
-			style_circ.border_color = Color("#0D47A1")
+			style_circ.border_color = Color("#81D4FA")
 			
 			var style_hov := style_circ.duplicate()
 			style_hov.bg_color = Color("#2196F3")
 			btn.add_theme_stylebox_override("normal", style_circ)
 			btn.add_theme_stylebox_override("hover", style_hov)
-			btn.add_theme_stylebox_override("focus", style_hov)
 			btn.add_theme_stylebox_override("pressed", style_hov)
 			btn.pressed.connect(_iniciar_transicao_briefing.bind(i))
 			_conectar_zoom_hover(btn)
 			
 		else:
-			btn.text = "🔒"
+			icone_rect.texture = TEX_BLOQUEADA
 			btn.disabled = true
-			btn.add_theme_color_override("font_disabled_color", Color("#546E7A"))
 			
-			style_circ.bg_color = Color("#ECEFF1")
-			style_circ.border_color = Color("#90A4AE")
+			style_circ.bg_color = Color(0.15, 0.20, 0.26, 0.90)
+			style_circ.border_color = Color("#607D8B")
 			btn.add_theme_stylebox_override("disabled", style_circ)
 		
+		btn.add_child(icone_rect)
 		nodes_canvas.add_child(btn)
 		
-		# Badge numérico no topo do medalhão ("FASE 01"..."FASE 05")
-		var num_badge := PanelContainer.new()
-		num_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style_num := StyleBoxFlat.new()
-		style_num.set_corner_radius_all(12)
-		style_num.content_margin_left = 9
-		style_num.content_margin_right = 9
-		style_num.content_margin_top = 2
-		style_num.content_margin_bottom = 2
-		style_num.border_width_left = 2
-		style_num.border_width_top = 2
-		style_num.border_width_right = 2
-		style_num.border_width_bottom = 2
-		style_num.border_color = Color(1, 1, 1, 1)
-		style_num.bg_color = dados["cor"] if estado != "bloqueada" else Color("#607D8B")
-		num_badge.add_theme_stylebox_override("panel", style_num)
-		
-		var lbl_num := Label.new()
-		lbl_num.text = "FASE " + dados["numero"]
-		lbl_num.add_theme_font_size_override("font_size", 11)
-		lbl_num.add_theme_color_override("font_color", Color(1, 1, 1, 1) if dados["id"] != "febre_amarela" or estado == "bloqueada" else Color("#222222"))
-		num_badge.add_child(lbl_num)
-		nodes_canvas.add_child(num_badge)
-		num_badge.reset_size()
-		num_badge.position = Vector2(centro.x - num_badge.size.x * 0.5, centro.y - raio_no - 14.0)
-		
-		# Etiqueta detalhada abaixo do medalhão
+		# Etiqueta unificada abaixo do medalhão (FASE + Setor + Vacina)
 		var tag_panel := PanelContainer.new()
 		var style_tag := StyleBoxFlat.new()
-		style_tag.bg_color = Color(1, 1, 1, 0.98)
-		style_tag.border_width_left = 7
+		style_tag.bg_color = Color(1, 1, 1, 0.96) if estado != "bloqueada" else Color(0.15, 0.20, 0.26, 0.92)
+		style_tag.border_width_left = 6
 		style_tag.border_width_top = 2
 		style_tag.border_width_right = 2
 		style_tag.border_width_bottom = 4
-		style_tag.border_color = dados["cor"] if estado != "bloqueada" else Color("#90A4AE")
+		style_tag.border_color = dados["cor"] if estado != "bloqueada" else Color("#607D8B")
 		style_tag.set_corner_radius_all(10)
 		style_tag.content_margin_left = 12
 		style_tag.content_margin_top = 6
 		style_tag.content_margin_right = 14
 		style_tag.content_margin_bottom = 6
-		style_tag.shadow_color = Color(0, 0, 0, 0.16)
-		style_tag.shadow_size = 6
-		style_tag.shadow_offset = Vector2(0, 3)
+		style_tag.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
+		style_tag.shadow_size = 10
+		style_tag.shadow_offset = Vector2(0, 4)
 		tag_panel.add_theme_stylebox_override("panel", style_tag)
 		
 		var tag_vbox := VBoxContainer.new()
-		tag_vbox.add_theme_constant_override("separation", 2)
+		tag_vbox.add_theme_constant_override("separation", 1)
 		tag_panel.add_child(tag_vbox)
+		
+		var lbl_fase := Label.new()
+		lbl_fase.text = "FASE " + dados["numero"] + " • " + dados["andar"]
+		lbl_fase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl_fase.add_theme_font_size_override("font_size", 10)
+		lbl_fase.add_theme_color_override("font_color", Color("#546E7A") if estado != "bloqueada" else Color("#90A4AE"))
+		tag_vbox.add_child(lbl_fase)
 		
 		var lbl_nome := Label.new()
 		lbl_nome.text = dados["nome"]
 		lbl_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl_nome.add_theme_font_size_override("font_size", 16)
-		lbl_nome.add_theme_color_override("font_color", Color("#1C262E"))
+		lbl_nome.add_theme_font_size_override("font_size", 15)
+		lbl_nome.add_theme_color_override("font_color", Color("#1C262E") if estado != "bloqueada" else Color("#ECEFF1"))
 		tag_vbox.add_child(lbl_nome)
 		
 		var lbl_sub := Label.new()
 		lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl_sub.add_theme_font_size_override("font_size", 13)
+		lbl_sub.add_theme_font_size_override("font_size", 12)
 		if estado == "bloqueada":
-			lbl_sub.text = dados["andar"] + " • Bloqueado"
-			lbl_sub.add_theme_color_override("font_color", Color("#78909C"))
+			lbl_sub.text = "Bloqueado"
+			lbl_sub.add_theme_color_override("font_color", Color("#90A4AE"))
 		elif estado == "concluida":
 			lbl_sub.text = "✓ " + dados["vacina"]
 			lbl_sub.add_theme_color_override("font_color", Color("#008947"))
@@ -320,14 +279,56 @@ func _desenhar_mapa() -> void:
 		
 		nodes_canvas.add_child(tag_panel)
 		tag_panel.reset_size()
-		tag_panel.position = Vector2(centro.x - tag_panel.size.x * 0.5, centro.y + raio_no + 14.0)
+		tag_panel.position = Vector2(centro.x - tag_panel.size.x * 0.5, centro.y + raio_no + 10.0)
 	
-	legend_label.text = "🛡️ Concluída (%d/%d)   •   💉 Atual   •   🔒 Bloqueada" % [total_concluidas, ALAS_MAPA.size()]
+	_atualizar_legenda_superior(total_concluidas)
+
+func _atualizar_legenda_superior(total_concluidas: int) -> void:
+	var parent_legend := legend_label.get_parent()
+	legend_label.visible = false
+	
+	# Evita duplicar a legenda customizada ao redimensionar a janela
+	var antiga := parent_legend.get_node_or_null("CustomLegendHBox")
+	if antiga:
+		antiga.queue_free()
+	
+	var hbox := HBoxContainer.new()
+	hbox.name = "CustomLegendHBox"
+	hbox.add_theme_constant_override("separation", 10)
+	parent_legend.add_child(hbox)
+	
+	var itens := [
+		{"tex": TEX_CONCLUIDA, "texto": "Concluída (%d/%d)" % [total_concluidas, ALAS_MAPA.size()]},
+		{"tex": TEX_ATUAL, "texto": "Atual"},
+		{"tex": TEX_BLOQUEADA, "texto": "Bloqueada"}
+	]
+	
+	for idx in range(itens.size()):
+		var item: Dictionary = itens[idx]
+		var icon := TextureRect.new()
+		icon.texture = item["tex"]
+		icon.custom_minimum_size = Vector2(20, 20)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hbox.add_child(icon)
+		
+		var lbl := Label.new()
+		lbl.text = item["texto"]
+		lbl.add_theme_font_size_override("font_size", 14)
+		lbl.add_theme_color_override("font_color", Color("#1C262E"))
+		hbox.add_child(lbl)
+		
+		if idx < itens.size() - 1:
+			var sep := Label.new()
+			sep.text = "•"
+			sep.add_theme_font_size_override("font_size", 14)
+			sep.add_theme_color_override("font_color", Color("#78909C"))
+			hbox.add_child(sep)
 
 func _conectar_zoom_hover(btn: Button) -> void:
 	btn.mouse_entered.connect(func():
 		var tw := create_tween()
-		tw.tween_property(btn, "scale", Vector2(1.08, 1.08), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(btn, "scale", Vector2(1.09, 1.09), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	)
 	btn.mouse_exited.connect(func():
 		var tw := create_tween()
@@ -337,8 +338,8 @@ func _conectar_zoom_hover(btn: Button) -> void:
 func _criar_linha_tracejada(inicio: Vector2, fim: Vector2, cor: Color) -> void:
 	var distancia := inicio.distance_to(fim)
 	var direcao := (fim - inicio).normalized()
-	var tamanho_traco := 13.0
-	var espaco := 10.0
+	var tamanho_traco := 11.0
+	var espaco := 9.0
 	var passo := tamanho_traco + espaco
 	var atual := 0.0
 	
@@ -347,18 +348,18 @@ func _criar_linha_tracejada(inicio: Vector2, fim: Vector2, cor: Color) -> void:
 		var p2 := inicio + direcao * minf(atual + tamanho_traco, distancia)
 		
 		var sombra := Line2D.new()
-		sombra.add_point(p1 + Vector2(0, 3))
-		sombra.add_point(p2 + Vector2(0, 3))
-		sombra.width = 6.5
+		sombra.add_point(p1 + Vector2(0, 2))
+		sombra.add_point(p2 + Vector2(0, 2))
+		sombra.width = 5.0
 		sombra.begin_cap_mode = Line2D.LINE_CAP_ROUND
 		sombra.end_cap_mode = Line2D.LINE_CAP_ROUND
-		sombra.default_color = Color(0, 0, 0, 0.18)
+		sombra.default_color = Color(0.0, 0.0, 0.0, 0.35)
 		nodes_canvas.add_child(sombra)
 		
 		var seg := Line2D.new()
 		seg.add_point(p1)
 		seg.add_point(p2)
-		seg.width = 5.5
+		seg.width = 4.0
 		seg.begin_cap_mode = Line2D.LINE_CAP_ROUND
 		seg.end_cap_mode = Line2D.LINE_CAP_ROUND
 		seg.default_color = cor

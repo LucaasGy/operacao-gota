@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://eyje6kje7k2"]
 
-[ext_resource type="Script" uid="uid://b848pg2qvlb3r" path="res://screens/game_stage_select/stage_select.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/game menu/backgroundjogo.png" id="2_bg"]
-[ext_resource type="Texture2D" uid="uid://6yll1alu7i87" path="res://sprites/game menu/mapa_hospital_planta.png" id="3_planta"]
+[ext_resource type="Script" uid="uid://b848pg2qvlb3r" path="res://screens/gamestageselect/stage_select.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/gamemenu/backgroundjogo.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://6yll1alu7i87" path="res://sprites/gamemenu/mapa_hospital_planta.png" id="3_planta"]
 
 [sub_resource type="Gradient" id="Gradient_smoke"]
 offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
@@ -71,19 +71,19 @@ shadow_size = 7
 shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_map_board"]
-bg_color = Color(0.96, 0.97, 0.98, 0.95)
+bg_color = Color(0.14, 0.18, 0.24, 0.96)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 7
-border_color = Color(0.470588, 0.564706, 0.611765, 1)
+border_color = Color(0.329412, 0.431373, 0.478431, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-shadow_color = Color(0.08, 0.12, 0.22, 0.24)
-shadow_size = 16
-shadow_offset = Vector2(0, 8)
+shadow_color = Color(0.04, 0.06, 0.12, 0.45)
+shadow_size = 20
+shadow_offset = Vector2(0, 10)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_card"]
 content_margin_left = 26.0
@@ -157,7 +157,7 @@ grow_vertical = 2
 color = Color(0.92549, 0.937255, 0.945098, 1)
 
 [node name="Background" type="TextureRect" parent="." unique_id=109817322]
-modulate = Color(1, 1, 1, 0.52)
+modulate = Color(0.2784314, 0.2784314, 0.2784314, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -256,7 +256,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_map_board")
 
 [node name="PlantaHospitalBg" type="TextureRect" parent="MainMargin/MainVBox/MapBoard" unique_id=235119637]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.627451)
+modulate = Color(0.735357, 0.735357, 0.735357, 0.627451)
 layout_mode = 2
 texture = ExtResource("3_planta")
 expand_mode = 1

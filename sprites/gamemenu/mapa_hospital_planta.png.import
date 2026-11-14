@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6yll1alu7i87"
-path="res://.godot/imported/mapa_hospital_planta.png-a3fa9c1d53a74b2024fc34b70e945bad.ctex"
+path="res://.godot/imported/mapa_hospital_planta.png-c04b972def8e295bb8405e82b2b35683.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/game menu/mapa_hospital_planta.png"
-dest_files=["res://.godot/imported/mapa_hospital_planta.png-a3fa9c1d53a74b2024fc34b70e945bad.ctex"]
+source_file="res://sprites/gamemenu/mapa_hospital_planta.png"
+dest_files=["res://.godot/imported/mapa_hospital_planta.png-c04b972def8e295bb8405e82b2b35683.ctex"]
 
 [params]
 
