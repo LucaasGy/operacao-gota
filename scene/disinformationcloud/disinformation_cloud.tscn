@@ -333,7 +333,7 @@ animations = [{
 radius = 35.22783
 
 [node name="DisinformationCloud" type="Area2D" unique_id=1854213356]
-z_index = 2
+z_index = 3
 script = ExtResource("1_vc0l7")
 patrol_speed = 160.0
 chase_speed = 205.0
@@ -344,7 +344,7 @@ position = Vector2(-3, -11)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_1k68d")
 animation = &"up"
-frame_progress = 0.008613785
+frame_progress = 0.7823144
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1443158843]
 shape = SubResource("CircleShape2D_vc0l7")
