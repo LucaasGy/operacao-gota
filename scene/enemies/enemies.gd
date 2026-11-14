@@ -10,7 +10,7 @@ enum DebuffBehavior {
 
 # --- CONFIGURAÇÕES NO INSPECTOR ---
 @export_group("Patrulha")
-@export var base_speed: float = 120.0
+@export var base_speed: float = 130.0
 @export var closed_loop: bool = true # true = circuito fechado | false = vai e volta (ping-pong)
 
 @export_group("Efeitos da Bolha de Desinformação")
@@ -35,11 +35,11 @@ enum DebuffBehavior {
 
 # Escala individual de cada fase (Index 0 = Fase 1...)
 var scale_by_phase: Array[Vector2] = [
-	Vector2(0.955, 1.004), # Fase 1 - Rosa
-	Vector2(0.98, 0.998), # Fase 2 - Amarelo
-	Vector2(0.924, 0.95), # Fase 3 - Vermelho
-	Vector2(0.935, 0.987), # Fase 4 - Azul
-	Vector2(1.027, 1.028)  # Fase 5 - Verde
+	Vector2(0.279, 0.293), # Fase 1 - Rosa
+	Vector2(0.286, 0.291), # Fase 2 - Amarelo
+	Vector2(0.270, 0.277), # Fase 3 - Vermelho
+	Vector2(0.273, 0.288), # Fase 4 - Azul
+	Vector2(0.300, 0.300)  # Fase 5 - Verde
 ]
 
 # --- VARIÁVEIS DE ESTADO ---
@@ -70,6 +70,7 @@ func _ready():
 		path_follow = get_parent() as PathFollow2D
 		path_follow.loop = closed_loop
 		path_follow.rotates = false # Impede o sprite de ficar de cabeça para baixo nas curvas
+		path_follow.rotation = 0.0
 	
 	# A fase 1 fica na posição 0 da lista, fase 2 na posição 1, etc.
 	var skin_index = phase_number - 1
@@ -121,10 +122,10 @@ func _physics_process(delta: float):
 			direction = 1
 			
 	# --- LÓGICA DE ANIMAÇÃO ---
-	# Calcula para onde o vírus se moveu neste frame
+	# Calcula para onde o vírus realmente andou na tela
 	var move_dir = global_position - last_position
 	
-	if move_dir.length() > 0.1: # Evita mudar a animação se estiver praticamente parado
+	if move_dir.length() > 0.1:
 		if abs(move_dir.x) > abs(move_dir.y):
 			animation.play("right" if move_dir.x > 0 else "left")
 		else:
