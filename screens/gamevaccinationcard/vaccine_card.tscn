@@ -5,7 +5,7 @@
 
 [sub_resource type="Gradient" id="Gradient_smoke"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
-colors = PackedColorArray(0.231373, 0, 0.52549, 0, 0.231373, 0, 0.52549, 0.85, 0.231373, 0, 0.52549, 0.75, 0.231373, 0, 0.52549, 0)
+colors = PackedColorArray(0.231373, 0, 0.52549, 0, 0.231373, 0, 0.52549, 0.1, 0.231373, 0, 0.52549, 0.25, 0.231373, 0, 0.52549, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_smoke"]
 gradient = SubResource("Gradient_smoke")
