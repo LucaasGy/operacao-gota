@@ -1,0 +1,340 @@
+[gd_scene format=3 uid="uid://eyje6kje7k2"]
+
+[ext_resource type="Script" uid="uid://b848pg2qvlb3r" path="res://screens/game_stage_select/stage_select.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/game menu/backgroundjogo.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://6yll1alu7i87" path="res://sprites/game menu/mapa_hospital_planta.png" id="3_planta"]
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(0.231373, 0, 0.52549, 0, 0.231373, 0, 0.52549, 0.42, 0.231373, 0, 0.52549, 0.32, 0.231373, 0, 0.52549, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_smoke"]
+gradient = SubResource("Gradient_smoke")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(640, 30, 1)
+direction = Vector3(0, -1, 0)
+spread = 20.0
+initial_velocity_min = 18.0
+initial_velocity_max = 40.0
+gravity = Vector3(0, -8, 0)
+scale_min = 16.0
+scale_max = 36.0
+color_ramp = SubResource("GradientTexture1D_smoke")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_legend_pill"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_normal"]
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.898039, 0.223529, 0.207843, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.16)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_hover"]
+bg_color = Color(1, 0.94, 0.94, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.898039, 0.223529, 0.207843, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.898039, 0.223529, 0.207843, 0.25)
+shadow_size = 7
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_map_board"]
+bg_color = Color(0.96, 0.97, 0.98, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.08, 0.12, 0.22, 0.24)
+shadow_size = 16
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_card"]
+content_margin_left = 26.0
+content_margin_top = 22.0
+content_margin_right = 26.0
+content_margin_bottom = 22.0
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
+bg_color = Color(0.811765, 0.847059, 0.862745, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
+bg_color = Color(0, 0.901961, 0.462745, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version_bg"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="StageSelectScreen" type="Control" unique_id=1858678873]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="FallbackHospitalBg" type="ColorRect" parent="." unique_id=1553268265]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.92549, 0.937255, 0.945098, 1)
+
+[node name="Background" type="TextureRect" parent="." unique_id=109817322]
+modulate = Color(1, 1, 1, 0.52)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PurpleSmokeParticles" type="GPUParticles2D" parent="." unique_id=776088139]
+position = Vector2(640, 720)
+amount = 22
+lifetime = 8.0
+preprocess = 3.0
+process_material = SubResource("ParticleProcessMaterial_smoke")
+
+[node name="MainMargin" type="MarginContainer" parent="." unique_id=1819848474]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 56
+
+[node name="MainVBox" type="VBoxContainer" parent="MainMargin" unique_id=328895543]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopBarHBox" type="HBoxContainer" parent="MainMargin/MainVBox" unique_id=1692404042]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleVBox" type="VBoxContainer" parent="MainMargin/MainVBox/TopBarHBox" unique_id=1723542469]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="MainMargin/MainVBox/TopBarHBox/TitleVBox" unique_id=903767907]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.22, 0.42, 0.25)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 34
+text = "MAPA DE INFILTRAÇÃO"
+
+[node name="SubtitleLabel" type="Label" parent="MainMargin/MainVBox/TopBarHBox/TitleVBox" unique_id=264004891]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.25, 0.32, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "COMPLEXO HOSPITALAR CENTRAL // SELECIONE UM SETOR LIBERADO"
+
+[node name="LegendPanel" type="PanelContainer" parent="MainMargin/MainVBox/TopBarHBox" unique_id=947187691]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_legend_pill")
+
+[node name="LegendLabel" type="Label" parent="MainMargin/MainVBox/TopBarHBox/LegendPanel" unique_id=1373580233]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 15
+text = "🛡️ Concluída (0/5)   •   💉 Atual   •   🔒 Bloqueada"
+
+[node name="BackButton" type="Button" parent="MainMargin/MainVBox/TopBarHBox" unique_id=257063355]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(146, 50)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_colors/font_focus_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_colors/font_pressed_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_colors/font_hover_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_back_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_back_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_back_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_back_hover")
+text = "VOLTAR"
+
+[node name="MapBoard" type="PanelContainer" parent="MainMargin/MainVBox" unique_id=351463129]
+clip_children = 2
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_map_board")
+
+[node name="PlantaHospitalBg" type="TextureRect" parent="MainMargin/MainVBox/MapBoard" unique_id=235119637]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.627451)
+layout_mode = 2
+texture = ExtResource("3_planta")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NodesCanvas" type="Control" parent="MainMargin/MainVBox/MapBoard" unique_id=501315072]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+
+[node name="LoadingOverlay" type="ColorRect" parent="." unique_id=515490948]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.16, 0.22, 0.78)
+
+[node name="LoadingCenter" type="CenterContainer" parent="LoadingOverlay" unique_id=961054805]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LoadingCard" type="PanelContainer" parent="LoadingOverlay/LoadingCenter" unique_id=619109254]
+custom_minimum_size = Vector2(460, 165)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_loading_card")
+
+[node name="LoadingVBox" type="VBoxContainer" parent="LoadingOverlay/LoadingCenter/LoadingCard" unique_id=679254721]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LoadingTitleLabel" type="Label" parent="LoadingOverlay/LoadingCenter/LoadingCard/LoadingVBox" unique_id=351572678]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 20
+text = "INFILTRANDO NO SETOR..."
+horizontal_alignment = 1
+
+[node name="LoadingProgressBar" type="ProgressBar" parent="LoadingOverlay/LoadingCenter/LoadingCard/LoadingVBox" unique_id=1329527542]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
+show_percentage = false
+
+[node name="LoadingSubLabel" type="Label" parent="LoadingOverlay/LoadingCenter/LoadingCard/LoadingVBox" unique_id=230825198]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.329412, 0.431373, 0.478431, 1)
+theme_override_font_sizes/font_size = 15
+text = "Carregando briefing e protocolo de vacinação..."
+horizontal_alignment = 1
+
+[node name="VersionLabel" type="Label" parent="." unique_id=1510794175]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -54.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_version_bg")
+text = "v0.1.0"
+horizontal_alignment = 1
+vertical_alignment = 1
