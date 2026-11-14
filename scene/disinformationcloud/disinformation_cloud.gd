@@ -65,7 +65,6 @@ var last_position: Vector2
 @onready var stay_timer: Timer = $TimerStay
 @onready var animation: AnimatedSprite2D = $Animation
 
-
 func _ready() -> void:
 	if animation != null:
 		animation.play("idle")
@@ -91,7 +90,6 @@ func _ready() -> void:
 		push_warning("Nuvem: Nenhuma Zona foi adicionada na lista 'patrol_zones'!")
 	
 	last_position = global_position
-
 
 func _physics_process(delta: float) -> void:
 	if patrol_zones.is_empty():
@@ -153,7 +151,6 @@ func _load_zone_route(zone_index: int, reset_progress: bool) -> void:
 		route_dir = 1
 		route_pause_timer = route_pause_duration
 
-
 # Retorna a coordenada global exata do ponto atual na rota (ou centro da zona se não houver Path2D)
 func _get_target_route_position() -> Vector2:
 	if current_route_path != null and current_route_length > 0.0:
@@ -176,7 +173,6 @@ func _start_zone_patrol(roll_new_time: bool) -> void:
 	else:
 		stay_timer.paused = false
 		print("Nuvem: Retomou rota na Zona ", current_zone_index + 1, ". Tempo restante: ", snapped(stay_timer.time_left, 0.1), "s.")
-
 
 # Move a Nuvem ao longo do Path2D da zona, parando sempre que chega no início ou no fim da rota
 func _process_patrol_in_zone(delta: float) -> void:
@@ -202,7 +198,6 @@ func _process_patrol_in_zone(delta: float) -> void:
 		route_dir = 1
 
 	global_position = _get_target_route_position()
-
 
 # Roda automaticamente quando o cronômetro de permanência da zona chega a zero
 func _on_stay_timer_timeout() -> void:
@@ -235,7 +230,6 @@ func _on_stay_timer_timeout() -> void:
 	current_state = CloudState.MOVING_TO_NEXT_ZONE
 	print("Nuvem: Tempo esgotado! Viajando para a Zona ", current_zone_index + 1)
 
-
 # Move a Nuvem em linha reta (atravessando paredes) até o ponto de entrada/retorno da rota da zona alvo
 func _process_move_to_zone_route(delta: float, is_returning_from_chase: bool) -> void:
 	var target_point: Vector2 = _get_target_route_position()
@@ -247,7 +241,6 @@ func _process_move_to_zone_route(delta: float, is_returning_from_chase: bool) ->
 			_start_zone_patrol(reset_timer_on_return)
 		else:
 			_start_zone_patrol(true)
-
 
 # ==============================================================================
 # BLOCO 2: DETECÇÃO DE ZONA, PERSEGUIÇÃO E PUNIÇÃO POR IMPACIÊNCIA
@@ -298,7 +291,6 @@ func _check_player_detection() -> void:
 			stay_timer.paused = true
 		current_state = CloudState.CHASING
 
-
 func _process_chase(delta: float) -> void:
 	if player == null:
 		return
@@ -308,12 +300,10 @@ func _process_chase(delta: float) -> void:
 		chase_speed * delta
 	)
 
-
 func stop_cloud() -> void:
 	stay_timer.stop()
 	set_physics_process(false)
 	set_deferred("monitoring", false)
-
 
 func _on_body_entered(body: Node2D) -> void:
 	if body != player or not _is_player_vulnerable():
@@ -321,13 +311,11 @@ func _on_body_entered(body: Node2D) -> void:
 
 	_apply_debuff_on_contact()
 
-
 func _end_chase_and_return_to_origin() -> void:
 	current_zone_index = chase_origin_zone_index
 	reset_timer_on_return = stay_timer.is_stopped() or (stay_timer.time_left <= 0.0)
 	_load_zone_route(current_zone_index, reset_timer_on_return)
 	current_state = CloudState.RETURNING_TO_ZONE
-
 
 func _on_player_lives_changed(lives_left: int) -> void:
 	if lives_left <= 0:
@@ -348,7 +336,6 @@ func _on_player_lives_changed(lives_left: int) -> void:
 	current_state = CloudState.RETURNING_TO_ZONE
 	print("Nuvem: Jogador perdeu vida! Retornando para a rota da Zona ", current_zone_index + 1)
 
-
 # ==============================================================================
 # BLOCO 3: FUNÇÕES AUXILIARES DE CONSULTA
 # ==============================================================================
@@ -368,7 +355,6 @@ func _get_zone_center(zone: Area2D) -> Vector2:
 			return child.to_global((min_p + max_p) * 0.5)
 	return zone.global_position
 
-
 func _is_player_vulnerable() -> bool:
 	if player == null or player.current_lives <= 0:
 		return false
@@ -377,7 +363,6 @@ func _is_player_vulnerable() -> bool:
 	if player.has_method("can_be_detected_by_cloud"):
 		return player.can_be_detected_by_cloud()
 	return true
-
 
 func _get_player_zone_index() -> int:
 	if current_zone_index >= 0 and current_zone_index < patrol_zones.size():
@@ -388,7 +373,6 @@ func _get_player_zone_index() -> int:
 		if patrol_zones[i] != null and patrol_zones[i].overlaps_body(player):
 			return i
 	return -1
-
 
 func _get_cloud_physical_zone_index() -> int:
 	if current_state == CloudState.PATROLLING_ZONE:
@@ -416,7 +400,6 @@ func _get_cloud_physical_zone_index() -> int:
 				closest_index = i
 	return closest_index
 
-
 func _apply_debuff_on_contact() -> void:
 	if not _is_player_vulnerable():
 		return
@@ -436,7 +419,6 @@ func _apply_debuff_on_contact() -> void:
 	print("Nuvem: Aplicou Bolha de Desinformação!")
 	_end_chase_and_return_to_origin()
 
-
 func start_death_sequence() -> void:
 	stop_cloud()
 	
@@ -445,7 +427,6 @@ func start_death_sequence() -> void:
 	
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 2.0)
-
 
 # --- DEBUG TEMPORÁRIO PARA TESTES ---
 func _unhandled_input(event: InputEvent) -> void:

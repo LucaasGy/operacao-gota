@@ -235,7 +235,6 @@ func _configure_accessibility_symbol() -> void:
 	accessibility_symbol.width = outline_width
 	
 	# --- LÓGICA DE COR ---
-	# Se você cadastrou a cor no painel, ele usa ela. Senão, usa a branca padrão.
 	if skin_index < accessibility_colors.size():
 		accessibility_symbol.default_color = accessibility_colors[skin_index]
 	else:
