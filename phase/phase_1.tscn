@@ -55,7 +55,7 @@ margins = Vector2i(7, 8)
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fnxgs"]
 texture = ExtResource("7_3743y")
 margins = Vector2i(2, 8)
-texture_region_size = Vector2i(17, 16)
+texture_region_size = Vector2i(17, 17)
 1:2/size_in_atlas = Vector2i(2, 2)
 1:2/0 = 0
 
@@ -233,21 +233,29 @@ texture_region_size = Vector2i(18, 17)
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_nld2a")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
-
 [sub_resource type="Curve2D" id="Curve2D_wxp7a"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bghhj"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -288.46057, 103, 0, 0, 0, 0, -361.5634, 101, 0, 0, 0, 0, -357.55777, -151, 0, 0, 0, 0, -457.6986, -155, 0, 0, 0, 0, -460.70282, 22, 0, 0, 0, 0, -692.0282, 25, 0, 0, 0, 0, -691.0268, 295, 0, 0, 0, 0, -280.44928, 295, 0, 0, 0, 0, -116.21832, 282, -45.31774, 22.627, 45.31774, -22.627, 30.988708, 230, 0, 0, 0, 0, 28.9859, 26, 0, 0, 0, 0, -33.10144, 24, 0, 0, 0, 0, -32.100037, -155, 0, 0, 0, 0, -229.3775, -153, 0, 0, 0, 0, -227.37463, 100, 0, 0, 0, 0, -288.46057, 103)
+}
+point_count = 16
 
 [sub_resource type="Curve2D" id="Curve2D_sxas0"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jsphu"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1428, 390, 0, 0, 0, 0, 1341, 386, 0, 0, 0, 0, 1341, 99, 0, 0, 0, 0, 1178, 99, 0, 0, 0, 0, 1180, 292, 0, 0, 0, 0, 1072, 294, 0, 0, 0, 0, 1067, 464, -58.461517, 42.517467, 58.461517, -42.517467, 1433, 484, 0, 0, 0, 0, 1860, 526, 0, 0, 0, 0, 1859, 273, 0, 0, 0, 0, 1586, 269, 0, 0, 0, 0, 1586, 73, 0, 0, 0, 0, 1464, 75, 0, 0, 0, 0, 1467, 392, 0, 0, 0, 0, 1428, 390)
+}
+point_count = 15
 
 [sub_resource type="Curve2D" id="Curve2D_fbwf2"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ony7f"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 484, 840, 0, 0, 0, 0, 481, 622, 0, 0, 0, 0, 345, 620, 0, 0, 0, 0, 340, 842, 0, 0, 0, 0, 60, 840, 0, 0, 0, 0, 57, 1012, 0, 0, 0, 0, 765, 1015, 0, 0, 0, 0, 762, 847, 0, 0, 0, 0, 832, 848, 0, 0, 0, 0, 837, 696, 0, 0, 0, 0, 715, 698, 0, 0, 0, 0, 715, 621, 0, 0, 0, 0, 627, 621, 0, 0, 0, 0, 628, 841, 0, 0, 0, 0, 484, 840)
+}
+point_count = 15
 
 [sub_resource type="Curve2D" id="Curve2D_qwmq4"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1444, 873, 0, 0, 0, 0, 1115, 871, 0, 0, 0, 0, 1114, 1028, 0, 0, 0, 0, 1862, 1034, 0, 0, 0, 0, 1860, 969, 0, 0, 0, 0, 1549, 967, 0, 0, 0, 0, 1550, 701, 0, 0, 0, 0, 1856, 702, 0, 0, 0, 0, 1857, 607, 0, 0, 0, 0, 1117, 604, 0, 0, 0, 0, 1113, 806, 0, 0, 0, 0, 1444, 806, 0, 0, 0, 0, 1444, 873)
+}
+point_count = 13
 
 [sub_resource type="Curve2D" id="Curve2D_t0l47"]
 
@@ -345,39 +353,46 @@ position = Vector2(189, 53)
 position = Vector2(-1421, -88)
 
 [node name="CloudZones" type="Node2D" parent="." unique_id=338348628]
-position = Vector2(-358, 73)
 
 [node name="Zone1" type="Area2D" parent="CloudZones" unique_id=1653275178]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone1" unique_id=528969889]
-shape = SubResource("RectangleShape2D_44saq")
+visible = false
+position = Vector2(800, 238)
+collision_layer = 0
 
 [node name="Path2D" type="Path2D" parent="CloudZones/Zone1" unique_id=289473036]
+position = Vector2(0.054870605, 0)
+scale = Vector2(0.9985935, 1)
 curve = SubResource("Curve2D_wxp7a")
 
-[node name="Zone2" type="Area2D" parent="CloudZones" unique_id=959470899]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone1" unique_id=1390375340]
+polygon = PackedVector2Array(-489, -80, -488, -203, -488, -7, -767, -5, -767, 342, 164, 343, 162, -4, 23, -7, 21, -206, -488, -204)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone2" unique_id=2142345361]
-shape = SubResource("RectangleShape2D_bghhj")
+[node name="Zone2" type="Area2D" parent="CloudZones" unique_id=959470899]
+visible = false
 
 [node name="Path2D" type="Path2D" parent="CloudZones/Zone2" unique_id=812198365]
 curve = SubResource("Curve2D_sxas0")
 
-[node name="Zone3" type="Area2D" parent="CloudZones" unique_id=542068577]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone2" unique_id=2081710344]
+polygon = PackedVector2Array(1046, 234, 964, 234, 1137, 235, 1137, 33, 1608, 37, 1609, 232, 1887, 232, 1887, 578, 965, 580, 963, 234, 1136, 236)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone3" unique_id=1236355849]
-shape = SubResource("RectangleShape2D_jsphu")
+[node name="Zone4" type="Area2D" parent="CloudZones" unique_id=542068577]
+visible = false
 
-[node name="Path2D" type="Path2D" parent="CloudZones/Zone3" unique_id=1849089851]
+[node name="Path2D" type="Path2D" parent="CloudZones/Zone4" unique_id=1849089851]
 curve = SubResource("Curve2D_fbwf2")
 
-[node name="Zone4" type="Area2D" parent="CloudZones" unique_id=860273185]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone4" unique_id=410297385]
+polygon = PackedVector2Array(962, 581, 313, 584, 311, 812, 31, 811, 32, 1049, 829, 1047, 831, 886, 895, 885, 894, 809, 961, 809, 962, 581, 647, 582, 420, 584, 493, 584, 313, 583, 414, 584)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudZones/Zone4" unique_id=1394441505]
-shape = SubResource("RectangleShape2D_ony7f")
+[node name="Zone3" type="Area2D" parent="CloudZones" unique_id=860273185]
+visible = false
 
-[node name="Path2D" type="Path2D" parent="CloudZones/Zone4" unique_id=635269003]
+[node name="Path2D" type="Path2D" parent="CloudZones/Zone3" unique_id=635269003]
 curve = SubResource("Curve2D_qwmq4")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone3" unique_id=2085411262]
+polygon = PackedVector2Array(1227, 581, 966, 581, 1886, 579, 1885, 721, 1611, 722, 1611, 952, 1886, 952, 1886, 1047, 1088, 1045, 1088, 886, 1024, 886, 1024, 809, 963, 810, 964, 581, 1469, 580)
 
 [node name="PathogensContainer" type="Node2D" parent="." unique_id=1479141139]
 position = Vector2(-298, 376)
@@ -424,5 +439,6 @@ patrol_zones = [NodePath("../CloudZones/Zone1"), NodePath("../CloudZones/Zone2")
 player = NodePath("../Player")
 
 [node name="HUDPhase" parent="." unique_id=416947760 node_paths=PackedStringArray("player", "level_controller") instance=ExtResource("9_d7cys")]
+visible = false
 player = NodePath("../Player")
 level_controller = NodePath("..")

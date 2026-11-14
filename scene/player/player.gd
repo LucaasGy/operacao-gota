@@ -11,16 +11,14 @@ extends CharacterBody2D
 @export var anim_death: StringName = &"death"
 
 # --- CONFIGURAÇÕES.constantes ---
+@export_group("Status Jogador")
 # Jogador
 @export var speed: float = 200.0
-
 # Vidas
 @export var max_lives: int = 3
-
 # Escudo EPI
 @export var max_epi_charges: int = 3
 @export var epi_duration: float = 3.0
-
 # Bolha de Desinformação
 @export var debuff_duration: float = 7.0
 @export var grace_duration: float = 2.0

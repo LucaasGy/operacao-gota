@@ -8,11 +8,18 @@ enum CloudState {
 	RETURNING_TO_ZONE     # Voltando fisicamente para a rota da zona após perder o aggro
 }
 
+enum ZoneCycleMode {
+	LOOP,      # Z1 -> Z2 -> ... -> Zn -> Z1
+	PING_PONG  # Z1 -> Z2 -> ... -> Zn -> ... -> Z2 -> Z1
+}
+
 # --- CONFIGURAÇÕES NO INSPECTOR ---
 @export_group("Controle de Zonas")
 # Lista as Area2D das Zonas (Z1, Z2, Z3...) na cena da fase.
-# IMPORTANTE: Coloque um nó Path2D como filho de cada Area2D de Zona para desenhar a rota dela!
 @export var patrol_zones: Array[Area2D] = []
+
+# Define qual ciclo de troca de zonas seguir
+@export var zone_cycle_mode: ZoneCycleMode = ZoneCycleMode.LOOP
 
 # Índice da zona onde a Nuvem vai começar (0 = Z1, 1 = Z2, 2 = Z3...)
 @export var start_zone_index: int = 0
@@ -21,7 +28,7 @@ enum CloudState {
 @export_enum("Crescente (Z1 -> Zn):1", "Decrescente (Zn -> Z1):-1") var start_zone_step: int = 1
 
 # Opções de tempo (em segundos) que a Nuvem pode sortear ao chegar em uma zona
-@export var stay_duration_options: Array[float] = [3.0, 5.0, 7.0]
+@export var stay_duration_options: Array[float] = [7.0, 10.0, 13.0]
 
 @export_group("Movimentação e Patrulha")
 @export var patrol_speed: float = 110.0          # Velocidade normal na rota e no retorno
@@ -42,6 +49,7 @@ var chase_origin_zone_index: int = 0  # Guarda em qual zona a perseguição come
 # Controle de progresso na rota (Path2D) da zona atual
 var current_route_path: Path2D = null
 var current_route_length: float = 0.0
+
 var route_progress: float = 0.0       # Distância percorrida em pixels ao longo da rota atual
 var route_dir: int = 1                # 1 = indo (início -> fim), -1 = voltando (fim -> início)
 var route_pause_timer: float = 0.0    # Cronômetro regressivo para a pausa nas pontas da rota
@@ -51,7 +59,6 @@ var reset_timer_on_return: bool = false # true = sorteia novo tempo ao voltar (m
 var was_player_in_safe_area: bool = false # Usado para detectar o exato momento em que o jogador sai de um abrigo
 
 # --- CONTROLE DE ANIMAÇÃO ---
-var is_dying: bool = false
 var last_position: Vector2
 
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
@@ -87,7 +94,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_dying or patrol_zones.is_empty():
+	if patrol_zones.is_empty():
 		return
 
 	# 1. VERIFICAÇÃO DE SEGURANÇA E DETECÇÃO DO JOGADOR
@@ -144,7 +151,7 @@ func _load_zone_route(zone_index: int, reset_progress: bool) -> void:
 	if reset_progress:
 		route_progress = 0.0
 		route_dir = 1
-		route_pause_timer = 0.0
+		route_pause_timer = route_pause_duration
 
 
 # Retorna a coordenada global exata do ponto atual na rota (ou centro da zona se não houver Path2D)
@@ -159,7 +166,6 @@ func _get_target_route_position() -> Vector2:
 # Inicia a patrulha quando a Nuvem chega na rota da zona
 func _start_zone_patrol(roll_new_time: bool) -> void:
 	current_state = CloudState.PATROLLING_ZONE
-	route_pause_timer = 0.0
 	_load_zone_route(current_zone_index, roll_new_time)
 
 	if roll_new_time or stay_timer.is_stopped() or stay_timer.time_left <= 0.0:
@@ -185,12 +191,11 @@ func _process_patrol_in_zone(delta: float) -> void:
 	# Avança ao longo da curva da rota
 	route_progress += patrol_speed * route_dir * delta
 
-	# Chegou no FINAL da rota: trava no fim, inicia pausa e inverte para voltar
+	# Chegou no FINAL da rota: inverte a direção IMEDIATAMENTE (sem pausa)
 	if route_progress >= current_route_length:
 		route_progress = current_route_length
-		route_pause_timer = route_pause_duration
 		route_dir = -1
-	# Chegou no INÍCIO da rota: trava no início, inicia pausa e inverte para ir
+	# Chegou no INÍCIO da rota (Ponto 0): inicia a pausa e inverte para ir
 	elif route_progress <= 0.0:
 		route_progress = 0.0
 		route_pause_timer = route_pause_duration
@@ -208,18 +213,24 @@ func _on_stay_timer_timeout() -> void:
 		_start_zone_patrol(true)
 		return
 
-	# Calcula a próxima zona respeitando o efeito pêndulo: Z1 -> Z2 -> Z3 -> Z2 -> Z1
-	var next_index: int = current_zone_index + zone_step_direction
+	var next_index: int = current_zone_index
 
-	if next_index >= patrol_zones.size():
-		zone_step_direction = -1
-		next_index = current_zone_index + zone_step_direction
-	elif next_index < 0:
-		zone_step_direction = 1
-		next_index = current_zone_index + zone_step_direction
+	match zone_cycle_mode:
+		ZoneCycleMode.LOOP:
+			# Cicla continuamente: Z1 -> Z2 -> ... -> Zn -> Z1 (ou no sentido inverso se start_zone_step = -1)
+			next_index = posmod(current_zone_index + zone_step_direction, patrol_zones.size())
+
+		ZoneCycleMode.PING_PONG:
+			# Efeito pêndulo: Z1 -> Z2 -> ... -> Zn -> ... -> Z2 -> Z1
+			next_index = current_zone_index + zone_step_direction
+			if next_index >= patrol_zones.size():
+				zone_step_direction = -1
+				next_index = current_zone_index + zone_step_direction
+			elif next_index < 0:
+				zone_step_direction = 1
+				next_index = current_zone_index + zone_step_direction
 
 	current_zone_index = next_index
-	# Prepara a rota da próxima zona no ponto inicial (0.0) para a Nuvem viajar em linha reta até lá
 	_load_zone_route(current_zone_index, true)
 	current_state = CloudState.MOVING_TO_NEXT_ZONE
 	print("Nuvem: Tempo esgotado! Viajando para a Zona ", current_zone_index + 1)
@@ -277,11 +288,14 @@ func _check_player_detection() -> void:
 		current_state = CloudState.CHASING
 		return
 
-	# Início Normal de Perseguição: Jogador vulnerável está na zona ocupada pela Nuvem
-	if current_state == CloudState.PATROLLING_ZONE and player_zone == current_zone_index:
-		print("Nuvem: Jogador detectado na Zona ", current_zone_index + 1, "! Iniciando perseguição.")
-		chase_origin_zone_index = current_zone_index
-		stay_timer.paused = true
+	# Início Normal de Perseguição: Jogador vulnerável está na mesma zona física da Nuvem
+	# Funciona tanto patrulhando quanto viajando entre zonas ou retornando
+	if player_zone != -1 and player_zone == cloud_physical_zone:
+		print("Nuvem: Jogador detectado na Zona ", player_zone + 1, "! Iniciando perseguição.")
+		current_zone_index = player_zone
+		chase_origin_zone_index = player_zone
+		if current_state == CloudState.PATROLLING_ZONE:
+			stay_timer.paused = true
 		current_state = CloudState.CHASING
 
 
@@ -339,13 +353,19 @@ func _on_player_lives_changed(lives_left: int) -> void:
 # BLOCO 3: FUNÇÕES AUXILIARES DE CONSULTA
 # ==============================================================================
 
-# Obtém o centro real da Zona (mesmo que o CollisionShape2D esteja deslocado da raiz da Area2D)
 func _get_zone_center(zone: Area2D) -> Vector2:
 	if zone == null:
 		return global_position
 	for child in zone.get_children():
 		if child is CollisionShape2D:
 			return child.global_position
+		elif child is CollisionPolygon2D and child.polygon.size() > 0:
+			var min_p: Vector2 = child.polygon[0]
+			var max_p: Vector2 = child.polygon[0]
+			for p in child.polygon:
+				min_p = min_p.min(p)
+				max_p = max_p.max(p)
+			return child.to_global((min_p + max_p) * 0.5)
 	return zone.global_position
 
 
@@ -418,7 +438,6 @@ func _apply_debuff_on_contact() -> void:
 
 
 func start_death_sequence() -> void:
-	is_dying = true
 	stop_cloud()
 	
 	if animation != null:
