@@ -13,7 +13,7 @@ const BRIEFING_DB := {
 		"nome": "Vacina: Tuberculose",
 		"patogeno_curto": "Mycobacterium tuberculosis",
 		"cor": Color("#EC407A"), # Rosa
-		"cena_fase": "res://screens/game_stage_01/stage_01_bcg.tscn",
+		"cena_fase": "res://phase/phase_1.tscn",
 		"componentes": [
 			{"nome": "1x Cepa Atenuada (M. bovis)", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_rosa.png"},
 			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
@@ -47,7 +47,7 @@ const BRIEFING_DB := {
 		"nome": "Vacina: Febre Amarela",
 		"patogeno_curto": "Vírus Amarílico (Arbovírus)",
 		"cor": Color("#FFCA28"), # Amarelo
-		"cena_fase": "res://screens/game_stage_02/stage_02_febre_amarela.tscn",
+		"cena_fase": "res://phase/phase_2.tscn",
 		"componentes": [
 			{"nome": "2x Cepa Viral Atenuada 17DD", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_dourada.png"},
 			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
@@ -81,7 +81,7 @@ const BRIEFING_DB := {
 		"nome": "Vacina: Hepatite B",
 		"patogeno_curto": "Vírus da Hepatite B (HBV)",
 		"cor": Color("#E53935"), # Vermelho
-		"cena_fase": "res://screens/game_stage_03/stage_03_hepatite_b.tscn",
+		"cena_fase": "res://phase/phase_3.tscn",
 		"componentes": [
 			{"nome": "3x Antígeno Recombinante HBsAg", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_vermelha.png"},
 			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
@@ -115,7 +115,7 @@ const BRIEFING_DB := {
 		"nome": "Vacina: Tríplice Viral",
 		"patogeno_curto": "Vírus do Sarampo, Caxumba e Rubéola",
 		"cor": Color("#2196F3"), # Azul
-		"cena_fase": "res://screens/game_stage_04/stage_04_triplice_viral.tscn",
+		"cena_fase": "res://phase/phase_4.tscn",
 		"componentes": [
 			{"nome": "1x Antígeno Viral Sarampo", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
 			{"nome": "1x Antígeno Viral Caxumba", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
@@ -151,7 +151,7 @@ const BRIEFING_DB := {
 		"nome": "Vacina: COVID-19",
 		"patogeno_curto": "Coronavírus SARS-CoV-2",
 		"cor": Color("#43A047"), # Verde
-		"cena_fase": "res://screens/game_stage_05/stage_05_covid19.tscn",
+		"cena_fase": "res://phase/phase_5.tscn",
 		"componentes": [
 			{"nome": "3x Sequência RNA Mensageiro (mRNA)", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
 			{"nome": "2x Nanopartícula Lipídica Protetora", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
@@ -240,7 +240,6 @@ func _preencher_resumo_lateral() -> void:
 	pathogen_name_label.text = dados_ala["patogeno_curto"]
 	subtitle_label.text = "%s — %s // LEITURA OBRIGATÓRIA DO PROTOCOLO" % [dados_ala["fase_num"], dados_ala["setor"]]
 	
-	# Monta cada componente com slot de sprite (36x36) + nome ao lado
 	for child in components_list_vbox.get_children():
 		child.queue_free()
 	
@@ -248,7 +247,6 @@ func _preencher_resumo_lateral() -> void:
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 10)
 		
-		# Moldura do slot de sprite (38x38)
 		var slot_frame := PanelContainer.new()
 		slot_frame.custom_minimum_size = Vector2(38, 38)
 		slot_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -273,7 +271,6 @@ func _preencher_resumo_lateral() -> void:
 		if ResourceLoader.exists(caminho_icone):
 			tex_rect.texture = load(caminho_icone)
 		else:
-			# Placeholder visual discreto enquanto você ainda não adicionou o sprite
 			var placeholder := ColorRect.new()
 			placeholder.color = Color(dados_ala["cor"].r, dados_ala["cor"].g, dados_ala["cor"].b, 0.25)
 			tex_rect.add_child(placeholder)
@@ -305,7 +302,6 @@ func _construir_abas_obrigatorias() -> void:
 		btn.custom_minimum_size = Vector2(0, 46)
 		btn.add_theme_font_size_override("font_size", 15)
 		
-		# Cor do texto estritamente fixa em TODOS os estados (nunca muda ao clicar)
 		btn.add_theme_color_override("font_color", TAB_FONT_COLOR)
 		btn.add_theme_color_override("font_hover_color", TAB_FONT_COLOR)
 		btn.add_theme_color_override("font_focus_color", TAB_FONT_COLOR)
@@ -349,15 +345,12 @@ func _atualizar_visual_abas_e_regra_de_ouro() -> void:
 		style.border_width_bottom = 4
 		
 		if i == aba_ativa_idx:
-			# Aba ativa selecionada (fundo azul-claro clínico, mantendo texto escuro fixo)
 			style.bg_color = Color("#BBDEFB")
 			style.border_color = Color("#1976D2")
 		elif lida:
-			# Aba já lida anteriormente (fundo verde-claro clínico)
 			style.bg_color = Color("#E8F5E9")
 			style.border_color = Color("#00C853")
 		else:
-			# Aba ainda não lida (fundo cinza-claro neutro)
 			style.bg_color = Color("#ECEFF1")
 			style.border_color = Color("#90A4AE")
 		
@@ -372,7 +365,6 @@ func _atualizar_visual_abas_e_regra_de_ouro() -> void:
 	
 	read_progress_label.text = "LEITURA OBRIGATÓRIA: %d / %d" % [total_lidas, botoes_abas.size()]
 	
-	# REGRA DE OURO: Só acende e libera "ENTRAR NA ALA" quando todas as 4 abas forem lidas
 	if total_lidas == botoes_abas.size():
 		enter_wing_button.disabled = false
 		enter_wing_button.text = "ENTRAR NA ALA  ▶"

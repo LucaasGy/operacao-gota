@@ -1,7 +1,7 @@
 extends Control
 
-const SCENE_STAGE_SELECT := "res://scenes/ui/stage_select.tscn"
-const SCENE_VACCINE_CARD := "res://scenes/ui/vaccine_card.tscn"
+const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
+const SCENE_VACCINE_CARD := "res://screens/gamevaccinationcard/vaccine_card.tscn"
 const SCENE_TUTORIAL := "res://scenes/ui/tutorial.tscn"
 const SCENE_OPTIONS := "res://scenes/ui/options_menu.tscn"
 const SCENE_CREDITS := "res://scenes/ui/credits.tscn"
