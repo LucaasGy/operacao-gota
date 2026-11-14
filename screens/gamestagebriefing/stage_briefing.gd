@@ -1,6 +1,6 @@
 extends Control
 
-const SCENE_STAGE_SELECT := "res://screens/game_stage_select/stage_select.tscn"
+const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 # Cor fixa para o texto de TODAS as abas (nunca muda ao clicar ou passar o mouse)
@@ -15,9 +15,8 @@ const BRIEFING_DB := {
 		"cor": Color("#EC407A"), # Rosa
 		"cena_fase": "res://screens/game_stage_01/stage_01_bcg.tscn",
 		"componentes": [
-			{"nome": "Cepa Atenuada (M. bovis)", "icone": "res://sprites/componentes/bcg_cepa.png"},
-			{"nome": "Solução Diluente Estéril", "icone": "res://sprites/componentes/bcg_diluente.png"},
-			{"nome": "Frasco Âmbar Termoprotetor", "icone": "res://sprites/componentes/bcg_frasco.png"}
+			{"nome": "1x Cepa Atenuada (M. bovis)", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_rosa.png"},
+			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
 		],
 		"abas": [
 			{
@@ -50,9 +49,8 @@ const BRIEFING_DB := {
 		"cor": Color("#FFCA28"), # Amarelo
 		"cena_fase": "res://screens/game_stage_02/stage_02_febre_amarela.tscn",
 		"componentes": [
-			{"nome": "Cepa Viral Atenuada 17DD", "icone": "res://sprites/componentes/fa_cepa.png"},
-			{"nome": "Estabilizante Vacinal", "icone": "res://sprites/componentes/fa_estabilizante.png"},
-			{"nome": "Ampola de Reconstituição", "icone": "res://sprites/componentes/fa_ampola.png"}
+			{"nome": "2x Cepa Viral Atenuada 17DD", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_dourada.png"},
+			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
 		],
 		"abas": [
 			{
@@ -85,9 +83,8 @@ const BRIEFING_DB := {
 		"cor": Color("#E53935"), # Vermelho
 		"cena_fase": "res://screens/game_stage_03/stage_03_hepatite_b.tscn",
 		"componentes": [
-			{"nome": "Antígeno Recombinante HBsAg", "icone": "res://sprites/componentes/hb_antigeno.png"},
-			{"nome": "Adjuvante Hidróxido de Alumínio", "icone": "res://sprites/componentes/hb_adjuvante.png"},
-			{"nome": "Solução Tampão Fosfato", "icone": "res://sprites/componentes/hb_tampao.png"}
+			{"nome": "3x Antígeno Recombinante HBsAg", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_vermelha.png"},
+			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
 		],
 		"abas": [
 			{
@@ -120,9 +117,10 @@ const BRIEFING_DB := {
 		"cor": Color("#2196F3"), # Azul
 		"cena_fase": "res://screens/game_stage_04/stage_04_triplice_viral.tscn",
 		"componentes": [
-			{"nome": "Antígeno Viral Sarampo", "icone": "res://sprites/componentes/tv_sarampo.png"},
-			{"nome": "Antígeno Viral Caxumba", "icone": "res://sprites/componentes/tv_caxumba.png"},
-			{"nome": "Antígeno Viral Rubéola", "icone": "res://sprites/componentes/tv_rubeola.png"}
+			{"nome": "1x Antígeno Viral Sarampo", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
+			{"nome": "1x Antígeno Viral Caxumba", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
+			{"nome": "1x Antígeno Viral Rubéola", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
+			{"nome": "1x Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
 		],
 		"abas": [
 			{
@@ -155,9 +153,9 @@ const BRIEFING_DB := {
 		"cor": Color("#43A047"), # Verde
 		"cena_fase": "res://screens/game_stage_05/stage_05_covid19.tscn",
 		"componentes": [
-			{"nome": "Sequência RNA Mensageiro (mRNA)", "icone": "res://sprites/componentes/cov_mrna.png"},
-			{"nome": "Nanopartícula Lipídica Protetora", "icone": "res://sprites/componentes/cov_lipidica.png"},
-			{"nome": "Solução Criopreservante", "icone": "res://sprites/componentes/cov_crio.png"}
+			{"nome": "3x Sequência RNA Mensageiro (mRNA)", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
+			{"nome": "2x Nanopartícula Lipídica Protetora", "icone": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
+			{"nome": "Seringa Estéril", "icone": "res://sprites/vaccinecomponent/syringe/syringe1.png"},
 		],
 		"abas": [
 			{

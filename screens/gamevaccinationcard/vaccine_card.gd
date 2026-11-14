@@ -1,6 +1,6 @@
 extends Control
 
-const SCENE_MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 const VACINAS_DB := [

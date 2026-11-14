@@ -188,6 +188,7 @@ grow_vertical = 2
 color = Color(0.92549, 0.937255, 0.945098, 1)
 
 [node name="Background" type="TextureRect" parent="." unique_id=700749849]
+modulate = Color(0.5370987, 0.5370987, 0.5370987, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
