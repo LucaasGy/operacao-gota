@@ -1,5 +1,8 @@
 extends Node2D
 
+# --- Referencia ao pause menu ---
+@export var pause_menu: CanvasLayer
+
 # --- SINAIS PARA O HUD ---
 signal time_updated(time_left: float)
 signal objectives_updated(delivered_syringes: int, required_syringes: int, delivered_ampoules: int, required_ampoules: int)
@@ -182,15 +185,17 @@ func _unhandled_input(event: InputEvent):
 			_on_player_component_dropped("Ampoule_Green", pos)
 
 func toggle_pause():
-	if not timer_active: return
+	if not timer_active:
+		return
 	
-	var is_now_paused = not get_tree().paused
-	get_tree().paused = is_now_paused
-	
-	if is_now_paused:
-		print("Fase: Jogo PAUSADO.")
+	if pause_menu != null:
+		if pause_menu.root_control.visible:
+			pause_menu.retomar_jogo()
+		else:
+			pause_menu.pausar_jogo()
 	else:
-		print("Fase: Jogo RETOMADO.")
+		# Fallback caso o PauseMenu ainda não tenha sido arrastado no Inspector
+		get_tree().paused = not get_tree().paused
 
 func verify_final(msg: String) -> void:
 	if not timer_active:

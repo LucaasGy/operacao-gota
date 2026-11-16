@@ -5,6 +5,8 @@ const SCENE_VACCINE_CARD := "res://screens/gamevaccinationcard/vaccine_card.tscn
 const SCENE_TUTORIAL := "res://scenes/ui/tutorial.tscn"
 const SCENE_OPTIONS := "res://scenes/ui/options_menu.tscn"
 const SCENE_CREDITS := "res://scenes/ui/credits.tscn"
+const SCENE_PROLOGUE_MODAL := preload("res://screens/gameprologue/prologue_modal.tscn")
+const SAVE_PATH := "user://caderneta_gota.cfg"
 
 @onready var game_logo: TextureRect = %GameLogo
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
@@ -43,7 +45,18 @@ func _animar_logo() -> void:
 	tween.tween_property(game_logo, "scale", Vector2(1.0, 1.0), 1.8)
 
 func _on_play_pressed() -> void:
-	_trocar_tela(SCENE_STAGE_SELECT)
+	var config := ConfigFile.new()
+	var pular := false
+	if config.load(SAVE_PATH) == OK:
+		pular = config.get_value("config", "pular_prologo", false)
+	
+	if pular:
+		get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
+	else:
+		# Evita instanciar duas vezes se clicar rápido
+		if get_node_or_null("PrologueModal") == null:
+			var modal := SCENE_PROLOGUE_MODAL.instantiate()
+			add_child(modal)
 
 func _on_vaccine_card_pressed() -> void:
 	_trocar_tela(SCENE_VACCINE_CARD)
