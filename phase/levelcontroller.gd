@@ -1,5 +1,9 @@
 extends Node2D
 
+# --- Tela de vitoria ---
+@export var victory_screen: CanvasLayer
+@export var wing_id: String = "bcg"
+
 # --- Referencia ao pause menu ---
 @export var pause_menu: CanvasLayer
 
@@ -155,6 +159,11 @@ func _on_level_won():
 		disinformation_cloud.start_death_sequence()
 	
 	await get_tree().create_timer(2.0).timeout
+	if victory_screen != null:
+		var total_entregues := delivered_syringes + delivered_ampoules
+		var total_necessarios := required_syringes + required_ampoules
+		var vidas : int = player.current_lives if player != null else 3
+		victory_screen.exibir_vitoria(wing_id, total_entregues, total_necessarios, time_left, vidas, 3)
 	print("Animação dos inimigos concluída! Subindo tela de vitória.")
 	
 func _on_phase_time_up() -> void:
@@ -167,6 +176,9 @@ func _unhandled_input(event: InputEvent):
 		
 	# --- DEBUG TEMPORÁRIO PARA TESTES ---
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_5:
+			delivered_ampoules += 1
+			delivered_syringes += 1
 		if event.keycode == KEY_6:
 			print("DEBUG: Dropando Seringa...")
 			var pos = player.global_position if player != null else Vector2(400, 300)

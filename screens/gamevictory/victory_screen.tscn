@@ -1,0 +1,402 @@
+[gd_scene format=3 uid="uid://8x60t1d8upti"]
+
+[ext_resource type="Script" uid="uid://6ryc1we3e783" path="res://screens/gamevictory/victory_screen.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_card"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.976471, 0.992157, 0.984314, 0.99)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0, 0.784314, 0.32549, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.04, 0.14, 0.1, 0.45)
+shadow_size = 24
+shadow_offset = Vector2(0, 10)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_bar"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0, 0.784314, 0.32549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.411765, 0.941176, 0.682353, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_card"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 6
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stat_pill"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.917647, 0.964706, 0.996078, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.505882, 0.831373, 0.980392, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_normal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0, 0.901961, 0.462745, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0, 0.65, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_hover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.18, 0.96, 0.56, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0, 0.65, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blue_normal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.890196, 0.94902, 0.992157, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blue_hover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.733333, 0.870588, 0.984314, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.91, 0.96, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="VictoryScreen" type="CanvasLayer" unique_id=169695820]
+process_mode = 3
+layer = 25
+script = ExtResource("1_script")
+
+[node name="RootControl" type="Control" parent="." unique_id=1380491601]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LightOverlay" type="ColorRect" parent="RootControl" unique_id=2022001599]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.88, 0.96, 0.94, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl" unique_id=467135082]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalCard" type="PanelContainer" parent="RootControl/CenterContainer" unique_id=1289624543]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_card")
+
+[node name="MainVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard" unique_id=1596104865]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=1614084613]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header_bar")
+
+[node name="HeaderVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel" unique_id=1459936068]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="StatusTagLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel/HeaderVBox" unique_id=391446383]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 1, 0.95, 1)
+theme_override_font_sizes/font_size = 13
+text = "PROTOCOLO DE CONTENÇÃO BEM-SUCEDIDO"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel/HeaderVBox" unique_id=354540779]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "IMUNIZAÇÃO CONCLUÍDA!"
+horizontal_alignment = 1
+
+[node name="PhaseInfoPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=86616338]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_info_card")
+
+[node name="InfoVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/PhaseInfoPanel" unique_id=1711187655]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VaccineLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/PhaseInfoPanel/InfoVBox" unique_id=918049368]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 20
+text = "Vacina: BCG"
+
+[node name="ComponentsLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/PhaseInfoPanel/InfoVBox" unique_id=1336202498]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 16
+text = "Componentes recuperados: 2/2"
+
+[node name="WingClearedLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/PhaseInfoPanel/InfoVBox" unique_id=444470569]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.537255, 0.278431, 1)
+theme_override_font_sizes/font_size = 16
+text = "✓ Ala concluída — Registro liberado na Caderneta de Vacinação."
+
+[node name="StatsHBox" type="HBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=5250660]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TimeStatPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox" unique_id=42339614]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat_pill")
+
+[node name="TimeVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox/TimeStatPanel" unique_id=932540075]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TimeCaption" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox/TimeStatPanel/TimeVBox" unique_id=944998128]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.33, 0.43, 0.48, 1)
+theme_override_font_sizes/font_size = 13
+text = "TEMPO RESTANTE"
+horizontal_alignment = 1
+
+[node name="TimeValueLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox/TimeStatPanel/TimeVBox" unique_id=1659097239]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 22
+text = "01:45"
+horizontal_alignment = 1
+
+[node name="LivesStatPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox" unique_id=1950799296]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat_pill")
+
+[node name="LivesVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox/LivesStatPanel" unique_id=1631890210]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="LivesCaption" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox/LivesStatPanel/LivesVBox" unique_id=2085738476]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.33, 0.43, 0.48, 1)
+theme_override_font_sizes/font_size = 13
+text = "VIDAS RESTANTES"
+horizontal_alignment = 1
+
+[node name="LivesValueLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/StatsHBox/LivesStatPanel/LivesVBox" unique_id=797978571]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.537255, 0.278431, 1)
+theme_override_font_sizes/font_size = 22
+text = "3 / 3"
+horizontal_alignment = 1
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=605935098]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NextWingButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox" unique_id=625065126]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_primary_hover")
+text = "PRÓXIMA ALA  ▶"
+
+[node name="NotebookButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox" unique_id=253416666]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_hover_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_blue_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_blue_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_blue_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_blue_hover")
+text = "ACESSAR CADERNETA"
+
+[node name="RetryButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox" unique_id=767711767]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "TENTE NOVAMENTE"
+
+[node name="BottomNavHBox" type="HBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox" unique_id=1206668357]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StageSelectButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox/BottomNavHBox" unique_id=835374943]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "VOLTAR À SELEÇÃO"
+
+[node name="MainMenuButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox/BottomNavHBox" unique_id=1874682290]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "VOLTAR AO MENU PRINCIPAL"
