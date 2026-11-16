@@ -3,6 +3,15 @@ extends Control
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
+const ACOES_MAPEAVEIS := [
+	{"id": "up", "rotulo": "Mover Cima", "candidatas": ["up", "move_up", "ui_up"], "padrao": KEY_W},
+	{"id": "down", "rotulo": "Mover Baixo", "candidatas": ["down", "move_down", "ui_down"], "padrao": KEY_S},
+	{"id": "left", "rotulo": "Mover Esquerda", "candidatas": ["left", "move_left", "ui_left"], "padrao": KEY_A},
+	{"id": "right", "rotulo": "Mover Direita", "candidatas": ["right", "move_right", "ui_right"], "padrao": KEY_D},
+	{"id": "epi", "rotulo": "Ativar Escudo EPI", "candidatas": ["epi"], "padrao": KEY_SPACE},
+	{"id": "pause", "rotulo": "Pausar Jogo", "candidatas": ["pause", "ui_cancel"], "padrao": KEY_ESCAPE}
+]	
+
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var master_slider: HSlider = %MasterSlider
 @onready var master_percent_label: Label = %MasterPercentLabel
@@ -15,15 +24,21 @@ const SAVE_PATH := "user://caderneta_gota.cfg"
 @onready var vsync_toggle: CheckButton = %VsyncToggle
 @onready var prologue_toggle: CheckButton = %PrologueToggle
 @onready var accessibility_toggle: CheckButton = %AccessibilityToggle
+@onready var keybinds_grid: GridContainer = %KeybindsGrid
+@onready var reset_keys_button: Button = %ResetKeysButton
 @onready var reset_progress_button: Button = %ResetProgressButton
 
 var confirmando_reset: bool = false
+var acao_aguardando_tecla: String = ""
+var botoes_teclas: Dictionary = {}
+var teclas_atuais: Dictionary = {}
 
 func _ready() -> void:
 	get_tree().paused = false
 	
 	_estilizar_switches_azuis()
 	_carregar_configuracoes()
+	_construir_grade_teclas()
 	
 	master_slider.value_changed.connect(_on_master_changed)
 	music_slider.value_changed.connect(_on_music_changed)
@@ -32,6 +47,7 @@ func _ready() -> void:
 	vsync_toggle.toggled.connect(_on_vsync_toggled)
 	prologue_toggle.toggled.connect(_on_prologue_toggled)
 	accessibility_toggle.toggled.connect(_on_accessibility_toggled)
+	reset_keys_button.pressed.connect(_on_reset_keys_pressed)
 	reset_progress_button.pressed.connect(_on_reset_progress_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
 	
@@ -94,8 +110,9 @@ func _carregar_configuracoes() -> void:
 	var vsync_ativo := (DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED)
 	var pular_prologo := false
 	var alto_contraste := false
+	var tem_save := (config.load(SAVE_PATH) == OK)
 	
-	if config.load(SAVE_PATH) == OK:
+	if tem_save:
 		vol_master = config.get_value("audio", "master", 1.0)
 		vol_music = config.get_value("audio", "music", 1.0)
 		vol_sfx = config.get_value("audio", "sfx", 1.0)
@@ -115,6 +132,130 @@ func _carregar_configuracoes() -> void:
 	vsync_toggle.button_pressed = vsync_ativo
 	prologue_toggle.button_pressed = not pular_prologo
 	accessibility_toggle.button_pressed = alto_contraste
+	
+	for acao in ACOES_MAPEAVEIS:
+		var id: String = acao["id"]
+		var keycode: Key = acao["padrao"]
+		if tem_save and config.has_section_key("controles", id):
+			keycode = config.get_value("controles", id, keycode)
+			_aplicar_tecla_no_input_map(acao["candidatas"], keycode)
+		else:
+			keycode = _ler_tecla_atual_do_input_map(acao["candidatas"], keycode)
+		teclas_atuais[id] = keycode
+
+func _construir_grade_teclas() -> void:
+	for child in keybinds_grid.get_children():
+		child.queue_free()
+	botoes_teclas.clear()
+	
+	for acao in ACOES_MAPEAVEIS:
+		var id: String = acao["id"]
+		var linha := HBoxContainer.new()
+		linha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		linha.add_theme_constant_override("separation", 10)
+		
+		var lbl := Label.new()
+		lbl.text = acao["rotulo"]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 15)
+		lbl.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
+		
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(145, 36)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_size_override("font_size", 14)
+		btn.add_theme_color_override("font_color", Color("#0D47A1"))
+		btn.add_theme_color_override("font_hover_color", Color("#0D47A1"))
+		btn.add_theme_color_override("font_pressed_color", Color("#0D47A1"))
+		btn.add_theme_color_override("font_focus_color", Color("#0D47A1"))
+		
+		var style_key := StyleBoxFlat.new()
+		style_key.bg_color = Color("#E3F2FD")
+		style_key.border_width_left = 2
+		style_key.border_width_top = 2
+		style_key.border_width_right = 2
+		style_key.border_width_bottom = 4
+		style_key.border_color = Color("#1976D2")
+		style_key.set_corner_radius_all(8)
+		
+		var style_key_hov := style_key.duplicate()
+		style_key_hov.bg_color = Color("#BBDEFB")
+		
+		btn.add_theme_stylebox_override("normal", style_key)
+		btn.add_theme_stylebox_override("hover", style_key_hov)
+		btn.add_theme_stylebox_override("pressed", style_key_hov)
+		btn.add_theme_stylebox_override("focus", style_key_hov)
+		
+		btn.text = OS.get_keycode_string(teclas_atuais[id])
+		btn.pressed.connect(_iniciar_captura_tecla.bind(id))
+		
+		linha.add_child(lbl)
+		linha.add_child(btn)
+		keybinds_grid.add_child(linha)
+		botoes_teclas[id] = btn
+
+func _iniciar_captura_tecla(acao_id: String) -> void:
+	if acao_aguardando_tecla != "" and botoes_teclas.has(acao_aguardando_tecla):
+		var btn_ant: Button = botoes_teclas[acao_aguardando_tecla]
+		btn_ant.text = OS.get_keycode_string(teclas_atuais[acao_aguardando_tecla])
+	
+	acao_aguardando_tecla = acao_id
+	var btn_atual: Button = botoes_teclas[acao_id]
+	btn_atual.text = "Pressione..."
+
+func _input(event: InputEvent) -> void:
+	if acao_aguardando_tecla == "":
+		return
+	
+	if event is InputEventKey and event.pressed and not event.echo:
+		get_viewport().set_input_as_handled()
+		var nova_tecla: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		
+		if nova_tecla != KEY_ESCAPE or acao_aguardando_tecla == "pause":
+			teclas_atuais[acao_aguardando_tecla] = nova_tecla
+			for acao in ACOES_MAPEAVEIS:
+				if acao["id"] == acao_aguardando_tecla:
+					_aplicar_tecla_no_input_map(acao["candidatas"], nova_tecla)
+					break
+			_salvar_chave("controles", acao_aguardando_tecla, nova_tecla)
+		
+		var btn: Button = botoes_teclas[acao_aguardando_tecla]
+		btn.text = OS.get_keycode_string(teclas_atuais[acao_aguardando_tecla])
+		acao_aguardando_tecla = ""
+
+func _ler_tecla_atual_do_input_map(candidatas: Array, fallback: Key) -> Key:
+	for nome_acao: String in candidatas:
+		if InputMap.has_action(nome_acao):
+			for ev in InputMap.action_get_events(nome_acao):
+				if ev is InputEventKey:
+					var k: Key = ev.physical_keycode if ev.physical_keycode != KEY_NONE else ev.keycode
+					if k != KEY_NONE:
+						return k
+	return fallback
+
+func _aplicar_tecla_no_input_map(candidatas: Array, nova_tecla: Key) -> void:
+	for nome_acao: String in candidatas:
+		if InputMap.has_action(nome_acao):
+			# Remove apenas eventos de teclado antigos, preservando controles/gamepad
+			var eventos := InputMap.action_get_events(nome_acao)
+			for ev in eventos:
+				if ev is InputEventKey:
+					InputMap.action_erase_event(nome_acao, ev)
+			
+			var novo_ev := InputEventKey.new()
+			novo_ev.physical_keycode = nova_tecla
+			InputMap.action_add_event(nome_acao, novo_ev)
+
+func _on_reset_keys_pressed() -> void:
+	acao_aguardando_tecla = ""
+	for acao in ACOES_MAPEAVEIS:
+		var id: String = acao["id"]
+		var padrao: Key = acao["padrao"]
+		teclas_atuais[id] = padrao
+		_aplicar_tecla_no_input_map(acao["candidatas"], padrao)
+		_salvar_chave("controles", id, padrao)
+		if botoes_teclas.has(id):
+			botoes_teclas[id].text = OS.get_keycode_string(padrao)
 
 func _on_master_changed(valor: float) -> void:
 	_aplicar_bus_volume("Master", valor, master_percent_label)

@@ -3,7 +3,7 @@ extends Control
 const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SCENE_VACCINE_CARD := "res://screens/gamevaccinationcard/vaccine_card.tscn"
 const SCENE_TUTORIAL := "res://scenes/ui/tutorial.tscn"
-const SCENE_OPTIONS := "res://scenes/ui/options_menu.tscn"
+const SCENE_OPTIONS := "res://screens/gameoptions/options_menu.tscn"
 const SCENE_CREDITS := "res://scenes/ui/credits.tscn"
 const SCENE_PROLOGUE_MODAL := preload("res://screens/gameprologue/prologue_modal.tscn")
 const SAVE_PATH := "user://caderneta_gota.cfg"
