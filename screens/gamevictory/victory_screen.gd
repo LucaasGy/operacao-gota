@@ -7,11 +7,41 @@ const SCENE_NOTEBOOK := "res://screens/gamevaccinecard/vaccine_card.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 const ALAS_ORDEM := [
-	{"id": "bcg", "vacina": "BCG (Tuberculose)", "setor": "Recepção", "cor": Color("#EC407A")},
-	{"id": "febre_amarela", "vacina": "Febre Amarela", "setor": "Pediatria", "cor": Color("#FFCA28")},
-	{"id": "hepatite_b", "vacina": "Hepatite B", "setor": "Bloco Operatório", "cor": Color("#E53935")},
-	{"id": "triplice_viral", "vacina": "Tríplice Viral", "setor": "Laboratório", "cor": Color("#2196F3")},
-	{"id": "covid19", "vacina": "COVID-19", "setor": "UTI Central", "cor": Color("#43A047")}
+	{
+		"id": "bcg",
+		"vacina": "BCG (Tuberculose)",
+		"setor": "Recepção",
+		"cor": Color("#EC407A"),
+		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_rosa.png"
+	},
+	{
+		"id": "febre_amarela",
+		"vacina": "Febre Amarela",
+		"setor": "Pediatria",
+		"cor": Color("#FFCA28"),
+		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_dourada.png"
+	},
+	{
+		"id": "hepatite_b",
+		"vacina": "Hepatite B",
+		"setor": "Bloco Operatório",
+		"cor": Color("#E53935"),
+		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_vermelha.png"
+	},
+	{
+		"id": "triplice_viral",
+		"vacina": "Tríplice Viral",
+		"setor": "Laboratório",
+		"cor": Color("#2196F3"),
+		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_azul.png"
+	},
+	{
+		"id": "covid19",
+		"vacina": "COVID-19",
+		"setor": "UTI Central",
+		"cor": Color("#43A047"),
+		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_verde.png"
+	}
 ]
 
 @onready var root_control: Control = %RootControl
@@ -20,6 +50,8 @@ const ALAS_ORDEM := [
 @onready var vaccine_label: Label = %VaccineLabel
 @onready var components_label: Label = %ComponentsLabel
 @onready var wing_cleared_label: Label = %WingClearedLabel
+@onready var vaccine_sprite_slot: PanelContainer = %VaccineSpriteSlot
+@onready var vaccine_sprite_rect: TextureRect = %VaccineSpriteRect
 @onready var time_value_label: Label = %TimeValueLabel
 @onready var lives_value_label: Label = %LivesValueLabel
 @onready var next_wing_button: Button = %NextWingButton
@@ -48,7 +80,6 @@ func exibir_vitoria(
 	ala_atual_id = ala_id
 	_registrar_vitoria_no_save(ala_id)
 	
-	# Localiza dados da ala atual e da próxima
 	var idx_atual := 0
 	for i in range(ALAS_ORDEM.size()):
 		if ALAS_ORDEM[i]["id"] == ala_id:
@@ -60,9 +91,18 @@ func exibir_vitoria(
 	components_label.text = "Componentes recuperados: %d/%d" % [componentes_entregues, componentes_totais]
 	wing_cleared_label.text = "✓ Ala concluída (%s)" % dados_atual["setor"]
 	
+	var cor_ala: Color = dados_atual["cor"]
 	var style_info := phase_info_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if style_info:
-		style_info.border_color = dados_atual["cor"]
+		style_info.border_color = cor_ala
+	
+	var style_slot := vaccine_sprite_slot.get_theme_stylebox("panel") as StyleBoxFlat
+	if style_slot:
+		style_slot.border_color = cor_ala
+	
+	var caminho_sprite: String = dados_atual["sprite_vacina"]
+	if ResourceLoader.exists(caminho_sprite):
+		vaccine_sprite_rect.texture = load(caminho_sprite)
 	
 	var minutos := int(tempo_restante) / 60
 	var segundos := int(tempo_restante) % 60
