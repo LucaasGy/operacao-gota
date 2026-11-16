@@ -1,5 +1,8 @@
 extends Node2D
 
+# --- Tela de derrota --- 
+@export var game_over_screen: CanvasLayer
+
 # --- Tela de vitoria ---
 @export var victory_screen: CanvasLayer
 @export var wing_id: String = "bcg"
@@ -150,6 +153,8 @@ func _on_player_debuff_state_changed(is_active: bool) -> void:
 
 func _on_player_game_over():
 	verify_final("Fase: Fim de jogo! Exibir tela de derrota.")
+	if game_over_screen != null:
+		game_over_screen.exibir_derrota("vidas", wing_id)
 
 func _on_level_won():
 	verify_final("Fase: VITÓRIA! Iniciando limpeza dos inimigos...")
@@ -168,6 +173,8 @@ func _on_level_won():
 	
 func _on_phase_time_up() -> void:
 	verify_final("Fase: O tempo esgotou! GAME OVER por cronômetro.")
+	if game_over_screen != null:
+		game_over_screen.exibir_derrota("tempo", wing_id)
 
 # --- SISTEMA DE PAUSE E DEBUG ---
 func _unhandled_input(event: InputEvent):

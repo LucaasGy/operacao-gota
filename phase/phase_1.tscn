@@ -28,7 +28,8 @@
 [ext_resource type="Texture2D" uid="uid://dyv0ygqkxkd0r" path="res://sprites/phases/decorations/objetos_utilitarios_007.png" id="15_rk8qq"]
 [ext_resource type="Texture2D" uid="uid://dm4fw3bxplnn8" path="res://sprites/phases/decorations/cama1.png" id="16_3yxq5"]
 [ext_resource type="PackedScene" uid="uid://dap4us3m3nu01" path="res://screens/gamepause/pause_menu.tscn" id="28_u3sl7"]
-[ext_resource type="PackedScene" uid="uid://8x60t1d8upti" path="res://screens/gamevictory/victory_screen.tscn" id="29_fnxgs"]
+[ext_resource type="PackedScene" uid="uid://bdkmd5gn5nvns" path="res://screens/gamevictory/victory_screen.tscn" id="29_fnxgs"]
+[ext_resource type="PackedScene" uid="uid://fwwpwnq3o04o" path="res://screens/gameover/game_over_screen.tscn" id="30_g31qk"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_fjdsd"]
 tile_data = PackedInt32Array(0, 1, 0, 327680, 1, 0, 655360, 1, 0, 983040, 1, 0, 5, 1, 0, 327685, 1, 0, 655365, 1, 0, 983045, 1, 0, 10, 1, 0, 327690, 1, 0, 655370, 1, 0, 983050, 1, 0, 15, 1, 0, 327695, 1, 0, 655375, 1, 0, 983055, 1, 0, 20, 1, 0, 327700, 1, 0, 655380, 1, 0, 983060, 1, 0, 25, 1, 0, 327705, 1, 0, 655385, 1, 0, 983065, 1, 0, 30, 1, 0, 327710, 1, 0, 655390, 1, 0, 983070, 1, 0, 35, 1, 0, 327715, 1, 0, 655395, 1, 0, 983075, 1, 0, 40, 1, 0, 327720, 1, 0, 655400, 1, 0, 983080, 1, 0, 45, 1, 0, 327725, 1, 0, 655405, 1, 0, 983085, 1, 0, 50, 1, 0, 327730, 1, 0, 655410, 1, 0, 983090, 1, 0, 55, 1, 0, 327735, 1, 0, 655415, 1, 0, 983095, 1, 0, 60, 1, 0, 327740, 1, 0, 655420, 1, 0, 983100, 1, 0, 65, 1, 0, 327745, 1, 0, 655425, 1, 0, 983105, 1, 0, 70, 1, 0, 327750, 1, 0, 655430, 1, 0, 983110, 1, 0, 75, 1, 0, 327755, 1, 0, 655435, 1, 0, 983115, 1, 0, 80, 1, 0, 327760, 1, 0, 655440, 1, 0, 983120, 1, 0, 85, 1, 0, 327765, 1, 0, 655445, 1, 0, 983125, 1, 0, 90, 1, 0, 327770, 1, 0, 655450, 1, 0, 983130, 1, 0, 95, 1, 0, 327775, 1, 0, 655455, 1, 0, 983135, 1, 0, 100, 1, 0, 327780, 1, 0, 655460, 1, 0, 983140, 1, 0, 105, 1, 0, 327785, 1, 0, 655465, 1, 0, 983145, 1, 0, 110, 1, 0, 327790, 1, 0, 655470, 1, 0, 983150, 1, 0, 115, 1, 0, 327795, 1, 0, 655475, 1, 0, 983155, 1, 0)
@@ -301,9 +302,10 @@ _data = {
 }
 point_count = 5
 
-[node name="Phase1" type="Node2D" unique_id=1047525323 node_paths=PackedStringArray("victory_screen", "pause_menu", "player", "pathogens_container", "darkness_modulate", "disinformation_cloud")]
+[node name="Phase1" type="Node2D" unique_id=1047525323 node_paths=PackedStringArray("game_over_screen", "victory_screen", "pause_menu", "player", "pathogens_container", "darkness_modulate", "disinformation_cloud")]
 position = Vector2(0, 22)
 script = ExtResource("1_u02vv")
+game_over_screen = NodePath("GameOverScreen")
 victory_screen = NodePath("VictoryScreen")
 pause_menu = NodePath("PauseMenu")
 syringe_scene = ExtResource("2_wxp7a")
@@ -521,3 +523,5 @@ level_controller = NodePath("..")
 [node name="PauseMenu" parent="." unique_id=671215535 instance=ExtResource("28_u3sl7")]
 
 [node name="VictoryScreen" parent="." unique_id=169695820 instance=ExtResource("29_fnxgs")]
+
+[node name="GameOverScreen" parent="." unique_id=703686334 instance=ExtResource("30_g31qk")]

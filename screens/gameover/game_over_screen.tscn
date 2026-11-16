@@ -1,0 +1,299 @@
+[gd_scene format=3 uid="uid://fwwpwnq3o04o"]
+
+[ext_resource type="Script" uid="uid://c1swbnc2o86kv" path="res://screens/gameover/game_over_screen.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_card"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.11, 0.08, 0.16, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.666667, 0, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.02, 0.01, 0.05, 0.65)
+shadow_size = 28
+shadow_offset = Vector2(0, 12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_bar"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.231373, 0, 0.52549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.666667, 0, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reason_box"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.16, 0.13, 0.22, 0.96)
+border_width_left = 6
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.898039, 0.223529, 0.207843, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip_box"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.968627, 0.980392, 0.992157, 0.98)
+border_width_left = 6
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_retry_normal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0, 0.901961, 0.462745, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0, 0.65, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_retry_hover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.18, 0.96, 0.56, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0, 0.65, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 16.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+bg_color = Color(1, 1, 1, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 16.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+bg_color = Color(0.89, 0.95, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="GameOverScreen" type="CanvasLayer" unique_id=703686334]
+process_mode = 3
+layer = 25
+script = ExtResource("1_script")
+
+[node name="RootControl" type="Control" parent="." unique_id=1039600302]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CollapseOverlay" type="ColorRect" parent="RootControl" unique_id=1537696515]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.231373, 0, 0.52549, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl" unique_id=547883840]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalCard" type="PanelContainer" parent="RootControl/CenterContainer" unique_id=1522020965]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_card")
+
+[node name="MainVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard" unique_id=324537629]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=1715780639]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header_bar")
+
+[node name="HeaderVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel" unique_id=1528203143]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel/HeaderVBox" unique_id=732082142]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "CONTAMINAÇÃO CRÍTICA!"
+horizontal_alignment = 1
+
+[node name="ReasonPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=1955088502]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_reason_box")
+
+[node name="ReasonVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/ReasonPanel" unique_id=1653137285]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SectorFailureLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/ReasonPanel/ReasonVBox" unique_id=165055195]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 14
+text = "Setor: Recepção — Vacina BCG"
+
+[node name="ReasonDescriptionLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/ReasonPanel/ReasonVBox" unique_id=613242984]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "Todas as suas cargas de vida foram esgotadas pelos patógenos da ala."
+autowrap_mode = 2
+
+[node name="TipPanel" type="PanelContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=903797031]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip_box")
+
+[node name="TipVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/TipPanel" unique_id=1119908332]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TipHeaderLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/TipPanel/TipVBox" unique_id=1833502682]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 14
+text = "DICA TÁTICA DE CAMPO"
+
+[node name="DynamicTipLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/TipPanel/TipVBox" unique_id=1325489116]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.21, 0.26, 1)
+theme_override_font_sizes/font_size = 16
+text = "Lembre-se: O EPI protege contra patógenos, mas não bloqueia a Nuvem de Desinformação."
+autowrap_mode = 2
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox" unique_id=483239104]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RetryButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox" unique_id=52424987]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_retry_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_retry_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_retry_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_retry_hover")
+text = "TENTAR NOVAMENTE"
+
+[node name="BottomNavHBox" type="HBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox" unique_id=2129022901]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StageSelectButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox/BottomNavHBox" unique_id=1288901468]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "VOLTAR À SELEÇÃO DE FASES"
+
+[node name="MainMenuButton" type="Button" parent="RootControl/CenterContainer/ModalCard/MainVBox/ButtonsVBox/BottomNavHBox" unique_id=2119208224]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_focus_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "VOLTAR AO MENU"
