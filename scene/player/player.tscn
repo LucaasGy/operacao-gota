@@ -379,12 +379,11 @@ texture_filter = 2
 material = SubResource("ShaderMaterial_f5r2w")
 position = Vector2(1, 1)
 sprite_frames = SubResource("SpriteFrames_44saq")
-animation = &"idle"
-frame_progress = 0.40839565
+animation = &"run_left"
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1934888640]
-position = Vector2(8.940697e-08, 1.4285715)
-scale = Vector2(0.99999905, 0.99999905)
+position = Vector2(8.940696e-08, 1.4285712)
+scale = Vector2(0.9999989, 0.9999989)
 shape = SubResource("RectangleShape2D_8yg4a")
 
 [node name="TimerEPI" type="Timer" parent="." unique_id=627340792]

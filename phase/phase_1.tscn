@@ -359,7 +359,7 @@ tile_set = SubResource("TileSet_4eenc")
 
 [node name="Bed" type="TileMapLayer" parent="Map/Decorations" unique_id=2108274319]
 scale = Vector2(0.575, 0.575)
-tile_map_data = PackedByteArray("AACGACsAAAAAAAAAAAAHAG4AAAAAAAAAAAC/ACkAAAAAAAAAAAAHACoAAAAAAAAAAAA3AEUAAAAAAAAAAAChAE4AAAAAAAAAAACGACMAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AACGACsAAAAAAAAAAAC/ACkAAAAAAAAAAAAHACoAAAAAAAAAAAA3AEUAAAAAAAAAAAChAE4AAAAAAAAAAACGACMAAAAAAAAAAAANAG0AAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_1iofb")
 
 [node name="Shelters" type="Node2D" parent="." unique_id=1867680201]

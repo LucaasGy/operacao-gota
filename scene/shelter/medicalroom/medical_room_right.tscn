@@ -36,7 +36,7 @@ separation = Vector2i(0, 7)
 0:0/size_in_atlas = Vector2i(2, 4)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(-5, 0)
-0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.241173, -42.53659, 22.931992, -42.71645, 23.111847, 42.536587, -11.241173, 42.536587)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-10.881447, -42.32885, 20.457138, -42.98174, 20.457138, 42.546486, -10.881447, 42.981743)
 
 [sub_resource type="TileSet" id="TileSet_44saq"]
 physics_layer_0/collision_layer = 1

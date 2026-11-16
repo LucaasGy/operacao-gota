@@ -14,7 +14,7 @@
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_igwa4"]
 texture = ExtResource("2_uiuye")
-margins = Vector2i(0, 4)
+margins = Vector2i(0, 8)
 separation = Vector2i(1, 0)
 0:0/size_in_atlas = Vector2i(5, 5)
 0:0/0 = 0
@@ -22,21 +22,22 @@ separation = Vector2i(1, 0)
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tuxti"]
 texture = ExtResource("3_0ybh3")
 margins = Vector2i(2, 0)
-separation = Vector2i(1, 2)
+separation = Vector2i(1, 3)
 texture_region_size = Vector2i(17, 17)
 0:0/size_in_atlas = Vector2i(2, 2)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(-7, -7)
-0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-10.07209, -10.16202, 23.921219, -10.16202, 24.101074, 23.83128, -9.892227, 23.83128)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-10.07209, -10.16202, 23.921219, -10.16202, 23.921219, 24.550716, -9.892227, 24.730572)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5n5uj"]
 texture = ExtResource("3_in4rt")
-margins = Vector2i(0, 2)
-separation = Vector2i(2, 7)
+margins = Vector2i(0, 6)
+separation = Vector2i(5, 7)
+texture_region_size = Vector2i(15, 16)
 0:0/size_in_atlas = Vector2i(2, 4)
 0:0/0 = 0
-0:0/0/texture_origin = Vector2i(-7, 1)
-0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.241173, -42.53659, 22.931992, -42.71645, 23.111847, 42.536587, -11.241173, 42.536587)
+0:0/0/texture_origin = Vector2i(-22, 0)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(5.3975983, -42.988068, 38.939865, -42.602524, 38.939865, 42.602528, 6.168686, 42.988064)
 
 [sub_resource type="TileSet" id="TileSet_44saq"]
 physics_layer_0/collision_layer = 1
@@ -60,13 +61,13 @@ size = Vector2(63.30806, 82.71092)
 size = Vector2(47.727844, 87.819305)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
-size = Vector2(239, 158)
+size = Vector2(240, 158)
 
 [node name="ResearchCoreRight" type="Node2D" unique_id=205319487]
 script = ExtResource("1_fm5k8")
 
 [node name="Structure" type="TileMapLayer" parent="." unique_id=1841003680]
-tile_map_data = PackedByteArray("AABdADMAAAAAAAAAAABiADMAAAAAAAAAAABnADMAAAAAAAAAAABdAC4AAAAAAAAAAABiAC4AAAAAAAAAAABnAC4AAAAAAAAAAABZAC4ACAAAAAAAAABZADMACAAAAAAAAABrAC0AAQAAAAAAADBrADUAAQAAAAAAADBrADQAAQAAAAAAADBrAC4AAQAAAAAAADBbADcACAAAAAAAAGBgADcACAAAAAAAAGBpADcACAAAAAAAAGBlADcACAAAAAAAAGBbACoACAAAAAAAAFBgACoACAAAAAAAAFBlACoACAAAAAAAAFBpACoACAAAAAAAAFBrACsAAQAAAAAAADBrADYAAQAAAAAAADBrADcAAQAAAAAAADA=")
+tile_map_data = PackedByteArray("AABdADMAAAAAAAAAAABiADMAAAAAAAAAAABnADMAAAAAAAAAAABdAC4AAAAAAAAAAABiAC4AAAAAAAAAAABnAC4AAAAAAAAAAABrAC0AAQAAAAAAADBrADUAAQAAAAAAADBrADQAAQAAAAAAADBrAC4AAQAAAAAAADBrACsAAQAAAAAAADBrADYAAQAAAAAAADBrADcAAQAAAAAAADBbADgACAAAAAAAAGBgADgACAAAAAAAAGBlADgACAAAAAAAAGBpADgACAAAAAAAAGBbACkACAAAAAAAAFBgACkACAAAAAAAAFBpACkACAAAAAAAAFBkACkACAAAAAAAAFBYADMACAAAAAAAAABYAC4ACAAAAAAAAAA=")
 tile_set = SubResource("TileSet_44saq")
 
 [node name="Decorations" type="Node2D" parent="." unique_id=844032442]
@@ -170,5 +171,5 @@ visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]
-position = Vector2(1199.5, 642)
+position = Vector2(1200, 642)
 shape = SubResource("RectangleShape2D_44saq")
