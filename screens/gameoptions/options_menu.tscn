@@ -1,0 +1,529 @@
+[gd_scene format=3 uid="uid://d0pt10n5scrn1"]
+
+[ext_resource type="Script" path="res://screens/gameoptions/options_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/gamemenu/backgroundjogo.png" id="2_bg"]
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(0.231373, 0, 0.52549, 0, 0.231373, 0, 0.52549, 0.12, 0.231373, 0, 0.52549, 0.24, 0.231373, 0, 0.52549, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_smoke"]
+gradient = SubResource("Gradient_smoke")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(640, 30, 1)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+initial_velocity_min = 25.0
+initial_velocity_max = 55.0
+gravity = Vector3(0, -12, 0)
+scale_min = 18.0
+scale_max = 42.0
+color_ramp = SubResource("GradientTexture1D_smoke")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main_card"]
+content_margin_left = 30.0
+content_margin_top = 22.0
+content_margin_right = 30.0
+content_margin_bottom = 22.0
+bg_color = Color(0.976471, 0.984314, 0.992157, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.05, 0.08, 0.16, 0.42)
+shadow_size = 24
+shadow_offset = Vector2(0, 10)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_bar"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.0980392, 0.462745, 0.823529, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.505882, 0.831373, 0.980392, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_section_box"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 5
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.0980392, 0.462745, 0.823529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.84, 0.89, 0.94, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.66, 0.74, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0980392, 0.462745, 0.823529, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.05, 0.28, 0.63, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill_hl"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.13, 0.59, 0.95, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.05, 0.28, 0.63, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Gradient" id="Gradient_grabber"]
+offsets = PackedFloat32Array(0.62, 0.75, 0.85)
+colors = PackedColorArray(0.0980392, 0.462745, 0.823529, 1, 0.0509804, 0.278431, 0.631373, 1, 0.0509804, 0.278431, 0.631373, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_grabber"]
+gradient = SubResource("Gradient_grabber")
+width = 22
+height = 22
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.470588, 0.564706, 0.611765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.91, 0.91, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.898039, 0.223529, 0.207843, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_normal"]
+content_margin_left = 22.0
+content_margin_top = 11.0
+content_margin_right = 22.0
+content_margin_bottom = 11.0
+bg_color = Color(0, 0.901961, 0.462745, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0, 0.65, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_hover"]
+content_margin_left = 22.0
+content_margin_top = 11.0
+content_margin_right = 22.0
+content_margin_bottom = 11.0
+bg_color = Color(0.18, 0.96, 0.56, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0, 0.65, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="OptionsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="FallbackBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.92549, 0.937255, 0.945098, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+modulate = Color(0.55, 0.55, 0.58, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PurpleSmokeParticles" type="GPUParticles2D" parent="."]
+position = Vector2(640, 720)
+amount = 22
+lifetime = 7.0
+preprocess = 3.0
+process_material = SubResource("ParticleProcessMaterial_smoke")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalCard" type="PanelContainer" parent="CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(740, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_main_card")
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/ModalCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderPanel" type="PanelContainer" parent="CenterContainer/ModalCard/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header_bar")
+
+[node name="HeaderHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/HeaderPanel"]
+layout_mode = 2
+
+[node name="HeaderVBox" type="VBoxContainer" parent="CenterContainer/ModalCard/MainVBox/HeaderPanel/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/HeaderPanel/HeaderHBox/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "OPÇÕES"
+
+[node name="AudioSection" type="PanelContainer" parent="CenterContainer/ModalCard/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_section_box")
+
+[node name="AudioVBox" type="VBoxContainer" parent="CenterContainer/ModalCard/MainVBox/AudioSection"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AudioSectionTitle" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 17
+text = "ÁUDIO"
+
+[node name="MasterHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MasterLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/MasterHBox"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Volume Geral"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/MasterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_icons/grabber = SubResource("GradientTexture2D_grabber")
+theme_override_icons/grabber_highlight = SubResource("GradientTexture2D_grabber")
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_track")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hl")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MasterPercentLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/MasterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 16
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MusicLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/MusicHBox"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Música de Fundo"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/MusicHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_icons/grabber = SubResource("GradientTexture2D_grabber")
+theme_override_icons/grabber_highlight = SubResource("GradientTexture2D_grabber")
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_track")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hl")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MusicPercentLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/MusicHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 16
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SfxLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/SfxHBox"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Efeitos / Drones"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/SfxHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_icons/grabber = SubResource("GradientTexture2D_grabber")
+theme_override_icons/grabber_highlight = SubResource("GradientTexture2D_grabber")
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_track")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hl")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxPercentLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/AudioSection/AudioVBox/SfxHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 16
+text = "100%"
+horizontal_alignment = 2
+
+[node name="DisplaySection" type="PanelContainer" parent="CenterContainer/ModalCard/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_section_box")
+
+[node name="DisplayVBox" type="VBoxContainer" parent="CenterContainer/ModalCard/MainVBox/DisplaySection"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DisplaySectionTitle" type="Label" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 17
+text = "VÍDEO E ACESSIBILIDADE"
+
+[node name="FullscreenHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox"]
+layout_mode = 2
+
+[node name="FullscreenLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/FullscreenHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Modo Tela Cheia"
+
+[node name="FullscreenToggle" type="CheckButton" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/FullscreenHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ativado"
+
+[node name="VsyncHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox"]
+layout_mode = 2
+
+[node name="VsyncLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/VsyncHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Sincronização Vertical (V-Sync)"
+
+[node name="VsyncToggle" type="CheckButton" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/VsyncHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 15
+button_pressed = true
+text = "Ativado"
+
+[node name="PrologueHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox"]
+layout_mode = 2
+
+[node name="PrologueLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/PrologueHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Exibir Prólogo ao iniciar partida"
+
+[node name="PrologueToggle" type="CheckButton" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/PrologueHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 15
+button_pressed = true
+text = "Ativado"
+
+[node name="AccessibilityHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox"]
+layout_mode = 2
+
+[node name="AccessibilityLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/AccessibilityHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+text = "Acessibilidade (Alto Contraste e Leitura)"
+
+[node name="AccessibilityToggle" type="CheckButton" parent="CenterContainer/ModalCard/MainVBox/DisplaySection/DisplayVBox/AccessibilityHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ativado"
+
+[node name="FooterHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResetProgressButton" type="Button" parent="CenterContainer/ModalCard/MainVBox/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_colors/font_pressed_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_colors/font_hover_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_colors/font_focus_color = Color(0.898039, 0.223529, 0.207843, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_danger_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_danger_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_danger_hover")
+text = "RESETAR PROGRESSO"
+
+[node name="Spacer" type="Control" parent="CenterContainer/ModalCard/MainVBox/FooterHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" type="Button" parent="CenterContainer/ModalCard/MainVBox/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_save_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_save_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_save_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_save_hover")
+text = "SALVAR E VOLTAR"
