@@ -109,7 +109,6 @@ func _ready():
 	
 	# Começa com a luz desligada e só acende quando o sinal da Bolha for true
 	vision_light.enabled = false
-	debuff_state_changed.connect(func(is_active: bool): vision_light.enabled = is_active)
 
 func _physics_process(delta):
 	# Trava a movimentação enquanto estiver piscando de dano ou morto
@@ -244,7 +243,28 @@ func activate_debuff():
 	debuff_state_changed.emit(true)
 	grace_state_changed.emit(false)
 
+	# --- EFEITO AMONG US (Fechando a visão) ---
+	vision_light.enabled = true
+	vision_light.texture_scale = 15.0 # Começa gigante, cobrindo o mapa
+	
+	var tween = create_tween()
+	# Faz a luz encolher rapidamente (0.5s) até o tamanho da bolha (scale 3.0)
+	tween.tween_property(vision_light, "texture_scale", 3.0, 0.5).set_trans(Tween.TRANS_SINE)
+
 	print("Bolha de Desinformação ativada!")
+	
+# Função visual do fim do debuff
+func _play_debuff_end_animation():
+	var tween = create_tween()
+	# Faz a luz explodir (alargar) em 0.5s
+	tween.tween_property(vision_light, "texture_scale", 15.0, 0.5).set_trans(Tween.TRANS_SINE)
+	
+	# Quando o alargamento terminar (exatos 0.5s depois):
+	tween.tween_callback(func():
+		vision_light.enabled = false # Apaga o clarão
+		vision_light.texture_scale = 3.0 # Reseta o tamanho pra próxima vez
+		debuff_state_changed.emit(false) # Avisa a fase para clarear o mapa
+	)
 
 # Função para paralisar player (fim de jogo)
 func stop_player(play_death_anim: bool = false) -> void:
@@ -270,7 +290,7 @@ func stop_player(play_death_anim: bool = false) -> void:
 func deactivate_debuff():
 	is_debuffed = false
 	
-	debuff_state_changed.emit(false)
+	_play_debuff_end_animation() # Chama a abertura da luz
 
 	print("Bolha de Desinformação encerrada!")
 
@@ -289,8 +309,9 @@ func remove_debuff_at_research_center():
 
 	is_debuffed = false
 	is_in_grace_period = false
-
-	debuff_state_changed.emit(false)
+	
+	_play_debuff_end_animation() # Chama a abertura da luz
+	
 	grace_state_changed.emit(false)
 
 	print("Bolha removida pelo Núcleo de Pesquisa!")
