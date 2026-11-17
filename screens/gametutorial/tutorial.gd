@@ -19,83 +19,83 @@ const SPRITES_TUTORIAL := {
 
 const TOPICOS_TUTORIAL := [
 	{
-		"aba": "1. Missão e Transporte",
+		"aba": "1. Missão Básica",
 		"cor": Color("#1976D2"),
 		"cards": [
 			{
-				"titulo": "OBJETIVO E CONDIÇÕES DE VITÓRIA / DERROTA",
+				"titulo": "OBJETIVO DA FASE",
 				"cor": Color("#1976D2"),
 				"sprite_key": "coleta",
 				"badge": "01",
-				"texto": "• [b]Vitória na Ala:[/b] Colete todos os componentes da vacina (seringa e ampolas) nas Salas Médicas e entregue-os na [color=#008947][b]Tenda de Contenção[/b][/color].\n• [b]Derrota (Game Over):[/b] Perder todas as vidas ao colidir com Vírus/Bactérias ou deixar o cronômetro zerar.\n• [b]Atenção ao Relógio:[/b] O cronômetro permanece ativo durante toda a partida, inclusive dentro das áreas seguras."
+				"texto": "Colete a seringa e as ampolas nas [color=#1976D2][b]Salas Médicas[/b][/color] e leve tudo para a [color=#B0B0B0][b]Tenda de Contenção[/b][/color] antes que o tempo acabe. Se você perder suas 3 vidas ou o cronômetro zerar, é Game Over."
 			},
 			{
-				"titulo": "TRANSPORTE DE 1 COMPONENTE POR VEZ",
+				"titulo": "INVENTÁRIO LIMITADO",
 				"cor": Color("#008947"),
 				"sprite_key": "tenda",
 				"badge": "1x",
-				"texto": "Você pode carregar [b]apenas 1 componente por vez[/b]. Ao recolher um item em uma Sala Médica, leve-o imediatamente até a Tenda de Contenção para entregá-lo antes de buscar o próximo."
+				"texto": "Você é ágil, mas só pode carregar [b]1 componente por vez[/b]. Pegou um item? Corra direto para a [color=#B0B0B0][b]Tenda de Contenção[/b][/color] para entregá-lo antes de buscar o próximo."
 			},
 			{
-				"titulo": "CHECKPOINTS DINÂMICOS E QUEDA DE ITEM",
+				"titulo": "QUEDAS E CHECKPOINTS",
 				"cor": Color("#F57C00"),
 				"sprite_key": "checkpoint",
 				"badge": "CP",
-				"texto": "• [b]Sem item:[/b] O checkpoint ativo é a [b]Tenda de Contenção[/b].\n• [b]Carregando item:[/b] A [b]Sala Médica[/b] onde você pegou o componente torna-se seu checkpoint temporário.\n• [b]Perda de vida:[/b] Ao colidir com um patógeno carregando um item, ele cai no local da colisão e você retorna àquela Sala Médica para buscá-lo."
+				"texto": "Se um Vírus te pegar enquanto carrega um item, [b]ele cai no chão[/b] no mesmo lugar. Você renasce na última [color=#1976D2][b]Sala Médica[/b][/color] que visitou (ou na [color=#B0B0B0][b]Tenda[/b][/color], se estiver de mãos vazias) para tentar de novo."
 			}
 		]
 	},
 	{
-		"aba": "2. Vírus e Nuvem Roxa",
+		"aba": "2. Ameaças",
 		"cor": Color("#E53935"),
 		"cards": [
 			{
-				"titulo": "INIMIGOS FÍSICOS: VÍRUS E BACTÉRIAS",
+				"titulo": "VÍRUS E BACTÉRIAS",
 				"cor": Color("#E53935"),
 				"sprite_key": "virus",
 				"badge": "-1♥",
-				"texto": "• [b]Padrão Normal:[/b] Seguem rotas fixas pelos corredores, não enxergam nem perseguem o jogador.\n• [b]Sob Desinformação:[/b] Quando você sofre o debuff da Nuvem Roxa, os patógenos alteram seu comportamento (invertendo rotas, mudando velocidade ou caminhos).\n• [b]Dano:[/b] Encostar em um patógeno sem escudo retira [color=#E53935][b]1 vida[/b][/color]."
+				"texto": "Patrulham os corredores e tiram [color=#E53935][b]1 vida[/b][/color] ao encostar. Normalmente seguem rotas fixas, mas ficam imprevisíveis e mudam de direção se você estiver sob o efeito da Nuvem."
 			},
 			{
-				"titulo": "PERSEGUIDOR: NUVEM DE DESINFORMAÇÃO",
+				"titulo": "NUVEM DE DESINFORMAÇÃO",
 				"cor": Color("#7B1FA2"),
 				"sprite_key": "nuvem",
 				"badge": "!",
-				"texto": "Drones patrulham zonas do hospital por um tempo sorteado. Se você entrar na zona ocupada pela Nuvem, ela inicia uma [color=#7B1FA2][b]perseguição[/b][/color] até encostar em você ou até você entrar em um abrigo. Sair de um abrigo enquanto a Nuvem ainda estiver na mesma zona dispara uma nova perseguição imediata."
+				"texto": "Ela vaga pelas zonas do hospital. Se a Nuvem te ver, vai iniciar uma [color=#7B1FA2][b]perseguição implacável[/b][/color]! A única forma de despistá-la é correndo para dentro de qualquer abrigo."
 			},
 			{
-				"titulo": "DEBUFF: BOLHA DE DESINFORMAÇÃO (7 SEGUNDOS)",
+				"titulo": "DEBUFF: VISÃO ESCURA",
 				"cor": Color("#8E24AA"),
 				"sprite_key": "debuff",
 				"badge": "7s",
-				"texto": "• [b]Efeitos:[/b] Reduz seu campo de visão e altera o padrão de movimento dos Vírus/Bactérias por [b]7 segundos[/b] (período em que a Nuvem não volta a persegui-lo).\n• [b]Cura e Graça:[/b] Se o efeito acabar naturalmente fora de abrigos, você ganha [b]2 segundos[/b] de imunidade à detecção. Entrar em um Núcleo de Pesquisa cura o debuff na hora."
+				"texto": "Se a Nuvem te alcançar, o mapa escurece e os patógenos aceleram por [b]8 segundos[/b]. Sobreviva no escuro até a luz voltar ou corra para um [color=#008947][b]Núcleo de Pesquisa[/b][/color] para se curar na hora."
 			}
 		]
 	},
 	{
-		"aba": "3. EPI e Áreas Seguras",
+		"aba": "3. Defesa e Abrigos",
 		"cor": Color("#008947"),
 		"cards": [
 			{
-				"titulo": "ESCUDO DE EPI (3 CARGAS LIMITADAS)",
+				"titulo": "ESCUDO EPI (3 CARGAS)",
 				"cor": Color("#008947"),
 				"sprite_key": "epi",
 				"badge": "3s",
-				"texto": "• Cada ativação concede [color=#008947][b]3 segundos de proteção[/b][/color] contra dano letal de Vírus e Bactérias.\n• [b]Importante:[/b] O Escudo de EPI [color=#E53935][b]não bloqueia[/b][/color] o contato com a Nuvem de Desinformação nem interrompe a perseguição dos drones."
+				"texto": "Ative para ganhar [b]3 segundos de imunidade[/b] contra os Vírus para cruzar corredores perigosos. [b]Atenção:[/b] O escudo [b]NÃO[/b] impede a Nuvem de te ver ou te perseguir."
 			},
 			{
-				"titulo": "NÚCLEOS DE PESQUISA (FACT-CHECKING)",
-				"cor": Color("#00838F"),
-				"sprite_key": "nucleo",
-				"badge": "1x",
-				"texto": "Bibliotecas e arquivos médicos intactos. Ao entrar em um Núcleo de Pesquisa, a Nuvem perde o aggro e o debuff da [b]Bolha de Desinformação é removido instantaneamente[/b]. Cada Núcleo pode ser usado [b]apenas 1 vez por fase[/b]."
-			},
-			{
-				"titulo": "SALAS MÉDICAS ISOLADAS (SAFE ROOMS)",
+				"titulo": "SALAS MÉDICAS (SAFE ROOMS)",
 				"cor": Color("#1976D2"),
 				"sprite_key": "sala_medica",
 				"badge": "∞",
-				"texto": "Departamentos selados (uso ilimitado) onde ficam os componentes das vacinas. Nem Vírus nem Nuvens entram nesses locais, e entrar neles faz a Nuvem encerrar a perseguição."
+				"texto": "São abrigos 100% seguros com uso ilimitado. Guardam os componentes da vacina e fazem a Nuvem desistir imediatamente da perseguição assim que você entra."
+			},
+			{
+				"titulo": "NÚCLEOS DE PESQUISA",
+				"cor": Color("#00838F"),
+				"sprite_key": "nucleo",
+				"badge": "1x",
+				"texto": "Entrar aqui limpa instantaneamente a tela escura da Nuvem e corta a perseguição. Porém, use com estratégia: cada [color=#008947][b]núcleo[/b][/color] só pode ser usado [b]1 vez por fase[/b]."
 			}
 		]
 	},
@@ -335,11 +335,11 @@ func _gerar_cards_controles_atuais() -> Array:
 	
 	return [
 		{
-			"titulo": "MOVIMENTAÇÃO PELO HOSPITAL",
-			"cor": Color("#1976D2"),
+			"titulo": "MOVIMENTAÇÃO",
+			"cor": Color("#37474F"),
 			"sprite_key": "player",
 			"badge": "✥",
-			"texto": "• [b]Mover Cima:[/b] %s   |   [b]Mover Baixo:[/b] %s\n• [b]Mover Esquerda:[/b] %s   |   [b]Mover Direita:[/b] %s" % [
+			"texto": "Use estas teclas para correr furtivamente pelos corredores do hospital.\n• [b]Mover Cima:[/b] %s   |   [b]Mover Baixo:[/b] %s\n• [b]Mover Esquerda:[/b] %s   |   [b]Mover Direita:[/b] %s" % [
 				obter_teclas.call("up", [KEY_W, KEY_UP]),
 				obter_teclas.call("down", [KEY_S, KEY_DOWN]),
 				obter_teclas.call("left", [KEY_A, KEY_LEFT]),
@@ -347,21 +347,22 @@ func _gerar_cards_controles_atuais() -> Array:
 			]
 		},
 		{
-			"titulo": "AÇÕES TÁTICAS E PAUSA",
+			"titulo": "ATIVAR ESCUDO EPI",
 			"cor": Color("#008947"),
 			"sprite_key": "epi",
 			"badge": "EPI",
-			"texto": "• [b]Ativar Escudo de EPI (3s):[/b] %s\n• [b]Pausar Partida:[/b] %s\n[i]Você pode personalizar até duas teclas simultâneas para cada ação na tela de Opções.[/i]" % [
-				obter_teclas.call("epi", [KEY_SPACE, KEY_E]),
-				obter_teclas.call("pause", [KEY_ESCAPE, KEY_P])
+			"texto": "Gaste uma carga do seu traje pressionando %s para ficar invulnerável aos vírus instantaneamente." % [
+				obter_teclas.call("epi", [KEY_SPACE, KEY_E])
 			]
 		},
 		{
-			"titulo": "NAVEGAÇÃO NOS MENUS",
+			"titulo": "PAUSAR JOGO E MENUS",
 			"cor": Color("#546E7A"),
 			"sprite_key": "tenda",
-			"badge": "UI",
-			"texto": "• [b]Setas Direcionais:[/b] Navegar entre botões, abas e opções\n• [b]Enter / Espaço:[/b] Confirmar seleção ou editar barras de volume\n• [b]ESC:[/b] Voltar para a tela anterior ou fechar janelas"
+			"badge": "||",
+			"texto": "• [b]Pausar Partida:[/b] Pressione %s a qualquer momento.\n• [b]Navegação:[/b] Use as Setas para seleção, Enter para confirmar, e ESC para voltar telas." % [
+				obter_teclas.call("pause", [KEY_ESCAPE, KEY_P])
+			]
 		}
 	]
 
