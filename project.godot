@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Operacao-GOTA"
-run/main_scene="uid://dthebhibcch5k"
+run/main_scene="uid://bqt18f0blrayw"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 

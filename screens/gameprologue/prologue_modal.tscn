@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8pr0l0gu3m0d"]
 
-[ext_resource type="Script" uid="uid://tmf0sjt1ew0m" path="res://screens/gameprologue/prologue_modal.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b876chdv3ycog" path="res://screens/gameprologue/prologue_modal.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/gamemenu/backgroundjogo.png" id="2_frkhn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_card"]

@@ -10,21 +10,21 @@ const CAPITULOS_PROLOGO := [
 		"titulo": "1. A CHEGADA AO HOSPITAL",
 		"imagem": "res://sprites/gamemenu/prologo_aba1.png",
 		"cor_borda": Color("#1976D2"),
-		"texto": "Um estudante vai ao hospital para atualizar sua [b]caderneta de vacinação[/b], mas logo na entrada encontra a recepção parcialmente destruída, revirada e vazia — sinal de que um ataque já começou."
+		"texto": "Um jovem estudante vai ao hospital para atualizar sua [b]caderneta de vacinação[/b]. Mas, ao chegar, encontra a recepção vazia e sinais de destruição. O local foi invadido por um [color=#E53935][b]grupo extremista e negacionista[/b][/color]!"
 	},
 	{
 		"aba": "2. A Invasão",
 		"titulo": "2. INVASÃO E CAOS NAS ALAS",
 		"imagem": "res://sprites/gamemenu/prologo_aba2.png",
 		"cor_borda": Color("#E53935"),
-		"texto": "O hospital foi invadido por um [color=#E53935][b]grupo extremista e negacionista[/b][/color]. Patógenos são liberados pelos corredores, [color=#3B0086][b]nuvens de desinformação[/b][/color] avançam pelas alas e as seringas e ampolas das vacinas acabam espalhadas."
+		"texto": "Os invasores depredaram laboratórios e quebraram frascos de contenção, liberando [color=#E53935][b]vírus e bactérias[/b][/color] pelos corredores. Drones patrulham o hospital transmitindo uma nuvem de notícias falsas, espalhando [color=#3B0086][b]desinformação[/b][/color] e provocando pânico. Em meio ao caos, seringas e ampolas acabam espalhadas pelas alas."
 	},
 	{
 		"aba": "3. A Missão",
 		"titulo": "3. PROTEGER E IMUNIZAR",
 		"imagem": "res://sprites/gamemenu/prologo_aba3.png",
 		"cor_borda": Color("#00C853"),
-		"texto": "Protegido com seu [color=#008947][b]EPI[/b][/color] e mantendo distância das nuvens de desinformação e dos patógenos, o estudante precisa percorrer cada ala, coletar as [b]seringas e ampolas[/b] nas salas seguras e entregá-las na tenda de contenção antes que o tempo acabe."
+		"texto": "Protegido com seu [color=#008947][b]EPI[/b][/color] e mantendo distância dos patógenos e das nuvens de desinformação, o estudante precisa percorrer as alas do hospital, coletar as [b]seringas e ampolas[/b] nas salas seguras e levá-las à tenda de contenção para preparar suas doses e garantir sua própria imunização. Em meio ao caos, buscar informações em fontes seguras será fundamental!"
 	}
 ]
 
