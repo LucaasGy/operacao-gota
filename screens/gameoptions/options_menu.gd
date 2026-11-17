@@ -4,13 +4,13 @@ const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 const ACOES_MAPEAVEIS := [
-	{"id": "up", "rotulo": "Mover Cima", "candidatas": ["up", "move_up", "ui_up"], "padrao": KEY_W},
-	{"id": "down", "rotulo": "Mover Baixo", "candidatas": ["down", "move_down", "ui_down"], "padrao": KEY_S},
-	{"id": "left", "rotulo": "Mover Esquerda", "candidatas": ["left", "move_left", "ui_left"], "padrao": KEY_A},
-	{"id": "right", "rotulo": "Mover Direita", "candidatas": ["right", "move_right", "ui_right"], "padrao": KEY_D},
-	{"id": "epi", "rotulo": "Ativar Escudo EPI", "candidatas": ["epi"], "padrao": KEY_SPACE},
-	{"id": "pause", "rotulo": "Pausar Jogo", "candidatas": ["pause", "ui_cancel"], "padrao": KEY_ESCAPE}
-]	
+	{"id": "up", "rotulo": "Mover Cima", "candidatas": ["up", "move_up", "ui_up"], "padroes": [KEY_W, KEY_UP]},
+	{"id": "down", "rotulo": "Mover Baixo", "candidatas": ["down", "move_down", "ui_down"], "padroes": [KEY_S, KEY_DOWN]},
+	{"id": "left", "rotulo": "Mover Esquerda", "candidatas": ["left", "move_left", "ui_left"], "padroes": [KEY_A, KEY_LEFT]},
+	{"id": "right", "rotulo": "Mover Direita", "candidatas": ["right", "move_right", "ui_right"], "padroes": [KEY_D, KEY_RIGHT]},
+	{"id": "epi", "rotulo": "Ativar Escudo EPI", "candidatas": ["epi"], "padroes": [KEY_SPACE, KEY_E]},
+	{"id": "pause", "rotulo": "Pausar Jogo", "candidatas": ["pause", "ui_cancel"], "padroes": [KEY_ESCAPE, KEY_P]}
+]
 
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var master_slider: HSlider = %MasterSlider
@@ -31,12 +31,15 @@ const ACOES_MAPEAVEIS := [
 var confirmando_reset: bool = false
 var modo_overlay: bool = false
 signal overlay_fechado
-var acao_aguardando_tecla: String = ""
+
+# Guarda {"id": String, "slot": int} enquanto aguarda o jogador pressionar uma tecla
+var captura_atual: Dictionary = {}
+# Estrutura: { "up": [btn_slot_0, btn_slot_1], ... }
 var botoes_teclas: Dictionary = {}
+# Estrutura: { "up": [KEY_W, KEY_UP], ... }
 var teclas_atuais: Dictionary = {}
 
 func _ready() -> void:
-	# Garante que os inputs funcionem mesmo com a fase pausada
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	if modo_overlay:
@@ -144,127 +147,183 @@ func _carregar_configuracoes() -> void:
 	
 	for acao in ACOES_MAPEAVEIS:
 		var id: String = acao["id"]
-		var keycode: Key = acao["padrao"]
+		var padroes: Array = acao["padroes"]
+		var par_teclas: Array[Key] = [padroes[0], padroes[1]]
+		
 		if tem_save and config.has_section_key("controles", id):
-			keycode = config.get_value("controles", id, keycode)
-			_aplicar_tecla_no_input_map(acao["candidatas"], keycode)
+			var salvo = config.get_value("controles", id, par_teclas)
+			if salvo is Array and salvo.size() >= 2:
+				par_teclas = [salvo[0] as Key, salvo[1] as Key]
+			elif salvo is int:
+				par_teclas = [salvo as Key, KEY_NONE]
+			_aplicar_teclas_no_input_map(acao["candidatas"], par_teclas)
 		else:
-			keycode = _ler_tecla_atual_do_input_map(acao["candidatas"], keycode)
-		teclas_atuais[id] = keycode
+			par_teclas = _ler_teclas_atuais_do_input_map(acao["candidatas"], par_teclas)
+		
+		teclas_atuais[id] = par_teclas
 
 func _construir_grade_teclas() -> void:
 	for child in keybinds_grid.get_children():
 		child.queue_free()
 	botoes_teclas.clear()
 	
+	var style_key := StyleBoxFlat.new()
+	style_key.bg_color = Color("#E3F2FD")
+	style_key.border_width_left = 2
+	style_key.border_width_top = 2
+	style_key.border_width_right = 2
+	style_key.border_width_bottom = 4
+	style_key.border_color = Color("#1976D2")
+	style_key.set_corner_radius_all(8)
+	
+	var style_key_hov := style_key.duplicate()
+	style_key_hov.bg_color = Color("#BBDEFB")
+	
 	for acao in ACOES_MAPEAVEIS:
 		var id: String = acao["id"]
 		var linha := HBoxContainer.new()
 		linha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		linha.add_theme_constant_override("separation", 10)
+		linha.add_theme_constant_override("separation", 6)
 		
 		var lbl := Label.new()
 		lbl.text = acao["rotulo"]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.add_theme_font_size_override("font_size", 15)
+		lbl.add_theme_font_size_override("font_size", 14)
 		lbl.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
-		
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(145, 36)
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 14)
-		btn.add_theme_color_override("font_color", Color("#0D47A1"))
-		btn.add_theme_color_override("font_hover_color", Color("#0D47A1"))
-		btn.add_theme_color_override("font_pressed_color", Color("#0D47A1"))
-		btn.add_theme_color_override("font_focus_color", Color("#0D47A1"))
-		
-		var style_key := StyleBoxFlat.new()
-		style_key.bg_color = Color("#E3F2FD")
-		style_key.border_width_left = 2
-		style_key.border_width_top = 2
-		style_key.border_width_right = 2
-		style_key.border_width_bottom = 4
-		style_key.border_color = Color("#1976D2")
-		style_key.set_corner_radius_all(8)
-		
-		var style_key_hov := style_key.duplicate()
-		style_key_hov.bg_color = Color("#BBDEFB")
-		
-		btn.add_theme_stylebox_override("normal", style_key)
-		btn.add_theme_stylebox_override("hover", style_key_hov)
-		btn.add_theme_stylebox_override("pressed", style_key_hov)
-		btn.add_theme_stylebox_override("focus", style_key_hov)
-		
-		btn.text = OS.get_keycode_string(teclas_atuais[id])
-		btn.pressed.connect(_iniciar_captura_tecla.bind(id))
-		
 		linha.add_child(lbl)
-		linha.add_child(btn)
+		
+		var lista_btns: Array[Button] = []
+		var par: Array = teclas_atuais[id]
+		
+		for slot in range(2):
+			var btn := Button.new()
+			btn.custom_minimum_size = Vector2(96, 34)
+			btn.focus_mode = Control.FOCUS_NONE
+			btn.tooltip_text = "Clique esquerdo para alterar | Clique direito para limpar"
+			btn.add_theme_font_size_override("font_size", 13)
+			btn.add_theme_color_override("font_color", Color("#0D47A1"))
+			btn.add_theme_color_override("font_hover_color", Color("#0D47A1"))
+			btn.add_theme_color_override("font_pressed_color", Color("#0D47A1"))
+			btn.add_theme_color_override("font_focus_color", Color("#0D47A1"))
+			
+			btn.add_theme_stylebox_override("normal", style_key)
+			btn.add_theme_stylebox_override("hover", style_key_hov)
+			btn.add_theme_stylebox_override("pressed", style_key_hov)
+			btn.add_theme_stylebox_override("focus", style_key_hov)
+			
+			btn.text = _formatar_nome_tecla(par[slot])
+			btn.pressed.connect(_iniciar_captura_tecla.bind(id, slot))
+			btn.gui_input.connect(_on_slot_gui_input.bind(id, slot))
+			
+			linha.add_child(btn)
+			lista_btns.append(btn)
+		
 		keybinds_grid.add_child(linha)
-		botoes_teclas[id] = btn
+		botoes_teclas[id] = lista_btns
 
-func _iniciar_captura_tecla(acao_id: String) -> void:
-	if acao_aguardando_tecla != "" and botoes_teclas.has(acao_aguardando_tecla):
-		var btn_ant: Button = botoes_teclas[acao_aguardando_tecla]
-		btn_ant.text = OS.get_keycode_string(teclas_atuais[acao_aguardando_tecla])
+func _formatar_nome_tecla(keycode: Key) -> String:
+	if keycode == KEY_NONE:
+		return "---"
+	return OS.get_keycode_string(keycode)
+
+func _on_slot_gui_input(event: InputEvent, acao_id: String, slot: int) -> void:
+	# Botão direito limpa o slot (mantendo pelo menos uma tecla se possível)
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		var par: Array = teclas_atuais[acao_id]
+		var outro_slot := 1 - slot
+		if par[outro_slot] == KEY_NONE:
+			return # Impede deixar a ação totalmente sem nenhuma tecla
+		
+		par[slot] = KEY_NONE
+		teclas_atuais[acao_id] = par
+		_aplicar_e_salvar_acao(acao_id, par)
+		botoes_teclas[acao_id][slot].text = "---"
+		captura_atual.clear()
+
+func _iniciar_captura_tecla(acao_id: String, slot: int) -> void:
+	if not captura_atual.is_empty():
+		var ant_id: String = captura_atual["id"]
+		var ant_slot: int = captura_atual["slot"]
+		botoes_teclas[ant_id][ant_slot].text = _formatar_nome_tecla(teclas_atuais[ant_id][ant_slot])
 	
-	acao_aguardando_tecla = acao_id
-	var btn_atual: Button = botoes_teclas[acao_id]
-	btn_atual.text = "Pressione..."
+	captura_atual = {"id": acao_id, "slot": slot}
+	botoes_teclas[acao_id][slot].text = "Tecla..."
 
 func _input(event: InputEvent) -> void:
-	if acao_aguardando_tecla == "":
+	if captura_atual.is_empty():
 		return
 	
 	if event is InputEventKey and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
+		var acao_id: String = captura_atual["id"]
+		var slot: int = captura_atual["slot"]
 		var nova_tecla: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 		
-		if nova_tecla != KEY_ESCAPE or acao_aguardando_tecla == "pause":
-			teclas_atuais[acao_aguardando_tecla] = nova_tecla
-			for acao in ACOES_MAPEAVEIS:
-				if acao["id"] == acao_aguardando_tecla:
-					_aplicar_tecla_no_input_map(acao["candidatas"], nova_tecla)
-					break
-			_salvar_chave("controles", acao_aguardando_tecla, nova_tecla)
+		if nova_tecla != KEY_ESCAPE or acao_id == "pause":
+			var par: Array = teclas_atuais[acao_id]
+			var outro_slot := 1 - slot
+			# Se a tecla escolhida já estava no outro slot da mesma ação, evita duplicar
+			if par[outro_slot] == nova_tecla:
+				par[outro_slot] = KEY_NONE
+				botoes_teclas[acao_id][outro_slot].text = "---"
+			
+			par[slot] = nova_tecla
+			teclas_atuais[acao_id] = par
+			_aplicar_e_salvar_acao(acao_id, par)
 		
-		var btn: Button = botoes_teclas[acao_aguardando_tecla]
-		btn.text = OS.get_keycode_string(teclas_atuais[acao_aguardando_tecla])
-		acao_aguardando_tecla = ""
+		botoes_teclas[acao_id][slot].text = _formatar_nome_tecla(teclas_atuais[acao_id][slot])
+		captura_atual.clear()
 
-func _ler_tecla_atual_do_input_map(candidatas: Array, fallback: Key) -> Key:
+func _aplicar_e_salvar_acao(acao_id: String, par_teclas: Array) -> void:
+	for acao in ACOES_MAPEAVEIS:
+		if acao["id"] == acao_id:
+			_aplicar_teclas_no_input_map(acao["candidatas"], par_teclas)
+			break
+	_salvar_chave("controles", acao_id, par_teclas)
+
+func _ler_teclas_atuais_do_input_map(candidatas: Array, fallback: Array[Key]) -> Array[Key]:
+	var encontradas: Array[Key] = []
 	for nome_acao: String in candidatas:
 		if InputMap.has_action(nome_acao):
 			for ev in InputMap.action_get_events(nome_acao):
 				if ev is InputEventKey:
 					var k: Key = ev.physical_keycode if ev.physical_keycode != KEY_NONE else ev.keycode
-					if k != KEY_NONE:
-						return k
+					if k != KEY_NONE and not encontradas.has(k):
+						encontradas.append(k)
+						if encontradas.size() == 2:
+							return encontradas
+			if encontradas.size() > 0:
+				while encontradas.size() < 2:
+					encontradas.append(KEY_NONE)
+				return encontradas
 	return fallback
 
-func _aplicar_tecla_no_input_map(candidatas: Array, nova_tecla: Key) -> void:
+func _aplicar_teclas_no_input_map(candidatas: Array, par_teclas: Array) -> void:
 	for nome_acao: String in candidatas:
 		if InputMap.has_action(nome_acao):
-			# Remove apenas eventos de teclado antigos, preservando controles/gamepad
 			var eventos := InputMap.action_get_events(nome_acao)
 			for ev in eventos:
 				if ev is InputEventKey:
 					InputMap.action_erase_event(nome_acao, ev)
 			
-			var novo_ev := InputEventKey.new()
-			novo_ev.physical_keycode = nova_tecla
-			InputMap.action_add_event(nome_acao, novo_ev)
+			for k in par_teclas:
+				if k != KEY_NONE:
+					var novo_ev := InputEventKey.new()
+					novo_ev.physical_keycode = k
+					InputMap.action_add_event(nome_acao, novo_ev)
 
 func _on_reset_keys_pressed() -> void:
-	acao_aguardando_tecla = ""
+	captura_atual.clear()
 	for acao in ACOES_MAPEAVEIS:
 		var id: String = acao["id"]
-		var padrao: Key = acao["padrao"]
-		teclas_atuais[id] = padrao
-		_aplicar_tecla_no_input_map(acao["candidatas"], padrao)
-		_salvar_chave("controles", id, padrao)
+		var padroes: Array = acao["padroes"]
+		var par: Array[Key] = [padroes[0], padroes[1]]
+		teclas_atuais[id] = par
+		_aplicar_teclas_no_input_map(acao["candidatas"], par)
+		_salvar_chave("controles", id, par)
 		if botoes_teclas.has(id):
-			botoes_teclas[id].text = OS.get_keycode_string(padrao)
+			botoes_teclas[id][0].text = _formatar_nome_tecla(par[0])
+			botoes_teclas[id][1].text = _formatar_nome_tecla(par[1])
 
 func _on_master_changed(valor: float) -> void:
 	_aplicar_bus_volume("Master", valor, master_percent_label)
@@ -305,6 +364,7 @@ func _on_prologue_toggled(ativado: bool) -> void:
 func _on_accessibility_toggled(ativado: bool) -> void:
 	_salvar_chave("config", "alto_contraste", ativado)
 	get_tree().call_group("virus", "set_accessibility_enabled", ativado)
+	get_tree().call_group("cloud", "set_accessibility_enabled", ativado)
 
 func _on_reset_progress_pressed() -> void:
 	if not confirmando_reset:
