@@ -3,6 +3,8 @@ extends CanvasLayer
 const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
+const SCENE_OPTIONS := preload("res://screens/gameoptions/options_menu.tscn")
+var options_overlay_instance: Control = null
 
 @export_group("Referência da HUD da Fase")
 @export var hud_phase: CanvasLayer
@@ -96,7 +98,18 @@ func _atualizar_resumo_missao() -> void:
 
 
 func _on_options_pressed() -> void:
-	pass
+	if options_overlay_instance != null:
+		return
+	
+	modal_card.visible = false
+	options_overlay_instance = SCENE_OPTIONS.instantiate()
+	options_overlay_instance.modo_overlay = true
+	options_overlay_instance.overlay_fechado.connect(_on_options_overlay_closed)
+	root_control.add_child(options_overlay_instance)
+
+func _on_options_overlay_closed() -> void:
+	options_overlay_instance = null
+	modal_card.visible = true
 	
 func _on_restart_pressed() -> void:
 	get_tree().paused = false

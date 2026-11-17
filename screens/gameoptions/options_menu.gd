@@ -29,12 +29,24 @@ const ACOES_MAPEAVEIS := [
 @onready var reset_progress_button: Button = %ResetProgressButton
 
 var confirmando_reset: bool = false
+var modo_overlay: bool = false
+signal overlay_fechado
 var acao_aguardando_tecla: String = ""
 var botoes_teclas: Dictionary = {}
 var teclas_atuais: Dictionary = {}
 
 func _ready() -> void:
-	get_tree().paused = false
+	# Garante que os inputs funcionem mesmo com a fase pausada
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	
+	if modo_overlay:
+		$FallbackBg.visible = false
+		$Background.visible = false
+		smoke_particles.visible = false
+	else:
+		get_tree().paused = false
+		_ajustar_particulas()
+		get_viewport().size_changed.connect(_ajustar_particulas)
 	
 	_estilizar_switches_azuis()
 	_carregar_configuracoes()
@@ -50,9 +62,6 @@ func _ready() -> void:
 	reset_keys_button.pressed.connect(_on_reset_keys_pressed)
 	reset_progress_button.pressed.connect(_on_reset_progress_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
-	
-	_ajustar_particulas()
-	get_viewport().size_changed.connect(_ajustar_particulas)
 
 func _estilizar_switches_azuis() -> void:
 	var tex_on := _criar_textura_switch(true)
@@ -319,4 +328,8 @@ func _salvar_chave(secao: String, chave: String, valor: Variant) -> void:
 	config.save(SAVE_PATH)
 
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file(SCENE_MAIN_MENU)
+	if modo_overlay:
+		overlay_fechado.emit()
+		queue_free()
+	else:
+		get_tree().change_scene_to_file(SCENE_MAIN_MENU)
