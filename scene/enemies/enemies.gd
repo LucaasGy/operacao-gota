@@ -240,7 +240,17 @@ func _configure_accessibility_symbol() -> void:
 	else:
 		accessibility_symbol.default_color = outline_color
 	
-	accessibility_symbol.visible = true # aqui vai mudar
+	accessibility_symbol.visible = _is_accessibility_enabled()
+
+func _is_accessibility_enabled() -> bool:
+	var config := ConfigFile.new()
+	if config.load("user://caderneta_gota.cfg") == OK:
+		return bool(config.get_value("config", "alto_contraste", false))
+	return false
+
+func set_accessibility_enabled(ativado: bool) -> void:
+	if accessibility_symbol != null:
+		accessibility_symbol.visible = ativado
 
 # Função chamada pelo LevelController quando a fase acaba
 func start_death_sequence():

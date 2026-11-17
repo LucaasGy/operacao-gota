@@ -295,6 +295,7 @@ func _on_prologue_toggled(ativado: bool) -> void:
 
 func _on_accessibility_toggled(ativado: bool) -> void:
 	_salvar_chave("config", "alto_contraste", ativado)
+	get_tree().call_group("virus", "set_accessibility_enabled", ativado)
 
 func _on_reset_progress_pressed() -> void:
 	if not confirmando_reset:
