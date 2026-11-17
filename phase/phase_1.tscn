@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://vw0kqmo3dnv1" path="res://sprites/phases/floor/pisos_paredes_011.png" id="5_yalpl"]
 [ext_resource type="Texture2D" uid="uid://cvh4hw0h1srwa" path="res://sprites/phases/floor/pisos_paredes_013.png" id="6_74v33"]
 [ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="6_fbwf2"]
-[ext_resource type="PackedScene" uid="uid://drcdksqnnn8ky" path="res://scene/enemies/Enemies.tscn" id="6_wxp7a"]
+[ext_resource type="PackedScene" uid="uid://drcdksqnnn8ky" path="res://scene/enemies/enemies.tscn" id="6_wxp7a"]
 [ext_resource type="Texture2D" uid="uid://s67ujhiobgaa" path="res://sprites/phases/floor/pisos_paredes_014.png" id="7_3743y"]
 [ext_resource type="Texture2D" uid="uid://cl0oowjwi1vtn" path="res://sprites/vaccinecomponent/ampoules/ampola_rosa.png" id="7_d7cys"]
 [ext_resource type="PackedScene" uid="uid://cavpt6k456hos" path="res://scene/player/player.tscn" id="7_sxas0"]
@@ -260,6 +260,18 @@ _data = {
 }
 point_count = 13
 
+[sub_resource type="Curve2D" id="Curve2D_5fg14"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1867, 650, 0, 0, 0, 0, 1639, 652, 0, 0, 0, 0, 1640, 499, 0, 0, 0, 0, 1866, 499, 0, 0, 0, 0, 1867, 650)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_g31qk"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 2154, -80, 0, 0, 0, 0, 1834, -80, 0, 0, 0, 0, 1838, -234)
+}
+point_count = 3
+
 [sub_resource type="Curve2D" id="Curve2D_t0l47"]
 _data = {
 "points": PackedVector2Array(0, 0, 0, 0, 994, 257, 0, 0, 0, 0, 994, 146, 0, 0, 0, 0, 1074, 146, 0, 0, 0, 0, 1074, 258, 0, 0, 0, 0, 994, 257)
@@ -298,7 +310,7 @@ point_count = 5
 
 [sub_resource type="Curve2D" id="Curve2D_fnxgs"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 490, -78, 0, 0, 0, 0, 650, -78, 0, 0, 0, 0, 650, 50, 0, 0, 0, 0, 490, 50, 0, 0, 0, 0, 490, -78)
+"points": PackedVector2Array(0, 0, 0, 0, 453, 61, 0, 0, 0, 0, 455, -101, 0, 0, 0, 0, 683, -101, 0, 0, 0, 0, 682, 66, 0, 0, 0, 0, 458, 64)
 }
 point_count = 5
 
@@ -437,6 +449,29 @@ polygon = PackedVector2Array(1227, 581, 966, 581, 1886, 579, 1885, 721, 1611, 72
 [node name="PathogensContainer" type="Node2D" parent="." unique_id=1479141139]
 position = Vector2(-298, 376)
 
+[node name="VirusRoute9" type="Path2D" parent="PathogensContainer" unique_id=997563216]
+curve = SubResource("Curve2D_5fg14")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute9" unique_id=1286251180]
+position = Vector2(1867, 650)
+rotation = -3.1312838
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute9/PathFollow2D" unique_id=1040559705 instance=ExtResource("6_wxp7a")]
+phase_number = 1
+
+[node name="VirusRoute8" type="Path2D" parent="PathogensContainer" unique_id=1710362786]
+curve = SubResource("Curve2D_g31qk")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute8" unique_id=354969386]
+position = Vector2(2154, -80)
+rotation = 3.1415927
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute8/PathFollow2D" unique_id=47708113 instance=ExtResource("6_wxp7a")]
+closed_loop = false
+phase_number = 1
+
 [node name="VirusRoute1" type="Path2D" parent="PathogensContainer" unique_id=1126614375]
 curve = SubResource("Curve2D_t0l47")
 
@@ -444,7 +479,7 @@ curve = SubResource("Curve2D_t0l47")
 position = Vector2(994, 257)
 rotates = false
 
-[node name="Enemies" parent="PathogensContainer/VirusRoute1/PathFollow2D" unique_id=1040559705 instance=ExtResource("6_wxp7a")]
+[node name="Enemies" parent="PathogensContainer/VirusRoute1/PathFollow2D" unique_id=272781641 instance=ExtResource("6_wxp7a")]
 phase_number = 1
 
 [node name="VirusRoute2" type="Path2D" parent="PathogensContainer" unique_id=707474457]
@@ -502,7 +537,8 @@ phase_number = 1
 curve = SubResource("Curve2D_fnxgs")
 
 [node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute7" unique_id=2060781535]
-position = Vector2(490, -78)
+position = Vector2(453, 61)
+rotation = -1.5584513
 
 [node name="Enemies" parent="PathogensContainer/VirusRoute7/PathFollow2D" unique_id=667685450 instance=ExtResource("6_wxp7a")]
 phase_number = 1
