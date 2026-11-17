@@ -7,15 +7,15 @@ const BLOCOS_CREDITOS := [
 		"titulo": "EQUIPE DE DESENVOLVIMENTO",
 		"cor": Color("#1976D2"),
 		"itens": [
-			"[b]Diogo dos Santos de Jesus[/b] — Programação, Arquitetura de Sistemas, Design de UI e Integração",
-			"[b]Lucas Gabriel Cerqueira[/b] — Programação, Mecânicas de Gameplay, Level Design e Roteiro Educacional"
+			"[b]Diogo dos Santos de Jesus[/b] — Programação, Arquitetura de Sistemas, Design de UI e Roteiro Educacional",
+			"[b]Lucas Gabriel Cerqueira[/b] — Programação, Mecânicas de Gameplay, Level Design e Integração"
 		]
 	},
 	{
 		"titulo": "CONTEXTO ACADÊMICO",
 		"cor": Color("#008947"),
 		"itens": [
-			"[b]Projeto Educacional:[/b] Operação G.O.T.A.",
+			"[b]Projeto Educacional:[/b] Operação G.O.T.A. — Guia, Orientação, Tratamento e Autoproteção",
 			"[b]Instituição:[/b] Universidade Estadual de Feira de Santana (UEFS)",
 			"[b]Objetivo:[/b] Combate à desinformação científica e conscientização sobre o Programa Nacional de Imunizações (PNI)"
 		]
