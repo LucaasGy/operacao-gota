@@ -46,17 +46,19 @@ func _animar_logo() -> void:
 
 func _on_play_pressed() -> void:
 	var config := ConfigFile.new()
-	var pular := false
+	var pular_prologo := false
 	if config.load(SAVE_PATH) == OK:
-		pular = config.get_value("config", "pular_prologo", false)
+		pular_prologo = config.get_value("config", "pular_prologo", false)
 	
-	if pular:
+	if pular_prologo:
 		get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
-	else:
-		# Evita instanciar duas vezes se clicar rápido
-		if get_node_or_null("PrologueModal") == null:
-			var modal := SCENE_PROLOGUE_MODAL.instantiate()
-			add_child(modal)
+		return
+	
+	# Esconde os botões do Menu Principal para não roubarem o foco das setinhas!
+	$MarginContainer.visible = false # (ajuste para o nome do nó container dos botões do seu main_menu)
+	
+	var prologo := SCENE_PROLOGUE_MODAL.instantiate()
+	add_child(prologo)
 
 func _on_vaccine_card_pressed() -> void:
 	_trocar_tela(SCENE_VACCINE_CARD)

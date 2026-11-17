@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d0pt10n5scrn1"]
 
-[ext_resource type="Script" uid="uid://cjcgerbtj10pb" path="res://screens/gameoptions/options_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://61xdfa24l404" path="res://screens/gameoptions/options_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://c1inmajbq3ht2" path="res://sprites/gamemenu/backgroundjogo.png" id="2_bg"]
 
 [sub_resource type="Gradient" id="Gradient_smoke"]
@@ -557,6 +557,21 @@ text = "RESETAR PROGRESSO"
 [node name="Spacer" type="Control" parent="CenterContainer/ModalCard/MainVBox/FooterHBox" unique_id=683321827]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="CancelButton" type="Button" parent="CenterContainer/ModalCard/MainVBox/FooterHBox" unique_id=2018961660]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_focus_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.26, 0.31, 1)
+theme_override_colors/font_hover_color = Color(0.0980392, 0.462745, 0.823529, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "VOLTAR SEM SALVAR"
 
 [node name="BackButton" type="Button" parent="CenterContainer/ModalCard/MainVBox/FooterHBox" unique_id=1162491315]
 unique_name_in_owner = true

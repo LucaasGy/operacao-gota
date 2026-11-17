@@ -4,12 +4,12 @@ const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 const ACOES_MAPEAVEIS := [
-	{"id": "up", "rotulo": "Mover Cima", "candidatas": ["up", "move_up", "ui_up"], "padroes": [KEY_W, KEY_UP]},
-	{"id": "down", "rotulo": "Mover Baixo", "candidatas": ["down", "move_down", "ui_down"], "padroes": [KEY_S, KEY_DOWN]},
-	{"id": "left", "rotulo": "Mover Esquerda", "candidatas": ["left", "move_left", "ui_left"], "padroes": [KEY_A, KEY_LEFT]},
-	{"id": "right", "rotulo": "Mover Direita", "candidatas": ["right", "move_right", "ui_right"], "padroes": [KEY_D, KEY_RIGHT]},
+	{"id": "up", "rotulo": "Mover Cima", "candidatas": ["up", "move_up"], "padroes": [KEY_W, KEY_UP]},
+	{"id": "down", "rotulo": "Mover Baixo", "candidatas": ["down", "move_down"], "padroes": [KEY_S, KEY_DOWN]},
+	{"id": "left", "rotulo": "Mover Esquerda", "candidatas": ["left", "move_left"], "padroes": [KEY_A, KEY_LEFT]},
+	{"id": "right", "rotulo": "Mover Direita", "candidatas": ["right", "move_right"], "padroes": [KEY_D, KEY_RIGHT]},
 	{"id": "epi", "rotulo": "Ativar Escudo EPI", "candidatas": ["epi"], "padroes": [KEY_SPACE, KEY_E]},
-	{"id": "pause", "rotulo": "Pausar Jogo", "candidatas": ["pause", "ui_cancel"], "padroes": [KEY_ESCAPE, KEY_P]}
+	{"id": "pause", "rotulo": "Pausar Jogo", "candidatas": ["pause"], "padroes": [KEY_ESCAPE, KEY_P]}
 ]
 
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
@@ -31,6 +31,7 @@ const ACOES_MAPEAVEIS := [
 var confirmando_reset: bool = false
 var modo_overlay: bool = false
 signal overlay_fechado
+var _snapshot_inicial: Dictionary = {}
 
 # Guarda {"id": String, "slot": int} enquanto aguarda o jogador pressionar uma tecla
 var captura_atual: Dictionary = {}
@@ -53,6 +54,8 @@ func _ready() -> void:
 	
 	_estilizar_switches_azuis()
 	_carregar_configuracoes()
+	_capturar_snapshot_inicial()
+	%CancelButton.pressed.connect(_on_cancel_pressed)
 	_construir_grade_teclas()
 	
 	master_slider.value_changed.connect(_on_master_changed)
@@ -198,7 +201,7 @@ func _construir_grade_teclas() -> void:
 		for slot in range(2):
 			var btn := Button.new()
 			btn.custom_minimum_size = Vector2(96, 34)
-			btn.focus_mode = Control.FOCUS_NONE
+			btn.focus_mode = Control.FOCUS_ALL
 			btn.tooltip_text = "Clique esquerdo para alterar | Clique direito para limpar"
 			btn.add_theme_font_size_override("font_size", 13)
 			btn.add_theme_color_override("font_color", Color("#0D47A1"))
@@ -393,3 +396,33 @@ func _on_back_pressed() -> void:
 		queue_free()
 	else:
 		get_tree().change_scene_to_file(SCENE_MAIN_MENU)
+		
+func _capturar_snapshot_inicial() -> void:
+	_snapshot_inicial = {
+		"master": master_slider.value,
+		"music": music_slider.value,
+		"sfx": sfx_slider.value,
+		"fullscreen": fullscreen_toggle.button_pressed,
+		"vsync": vsync_toggle.button_pressed,
+		"prologue": prologue_toggle.button_pressed,
+		"accessibility": accessibility_toggle.button_pressed,
+		"controles": teclas_atuais.duplicate(true)
+	}
+
+func _on_cancel_pressed() -> void:
+	if not _snapshot_inicial.is_empty():
+		_on_master_changed(_snapshot_inicial["master"])
+		_on_music_changed(_snapshot_inicial["music"])
+		_on_sfx_changed(_snapshot_inicial["sfx"])
+		_on_fullscreen_toggled(_snapshot_inicial["fullscreen"])
+		_on_vsync_toggled(_snapshot_inicial["vsync"])
+		_on_prologue_toggled(_snapshot_inicial["prologue"])
+		_on_accessibility_toggled(_snapshot_inicial["accessibility"])
+		
+		var controles_antigos: Dictionary = _snapshot_inicial["controles"]
+		for acao in ACOES_MAPEAVEIS:
+			var id: String = acao["id"]
+			if controles_antigos.has(id):
+				_aplicar_e_salvar_acao(id, controles_antigos[id])
+	
+	_on_back_pressed()

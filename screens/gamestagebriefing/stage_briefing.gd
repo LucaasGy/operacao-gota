@@ -203,6 +203,7 @@ var dados_ala: Dictionary = {}
 var aba_ativa_idx: int = 0
 var abas_lidas: Array[bool] = [true, false, false, false]
 var botoes_abas: Array[Button] = []
+var _pode_aceitar_teclado: bool = false
 
 func _ready() -> void:
 	get_tree().paused = false
@@ -217,6 +218,52 @@ func _ready() -> void:
 	
 	_ajustar_particulas()
 	get_viewport().size_changed.connect(_ajustar_particulas)
+	
+	# Trava de 0.15s para ignorar o Enter residual da tela de Seleção de Fases
+	await get_tree().create_timer(0.15, true).timeout
+	_pode_aceitar_teclado = true
+
+func _input(event: InputEvent) -> void:
+	if not _pode_aceitar_teclado:
+		return
+	
+	if event is InputEventKey and event.pressed and not event.echo:
+		# ESC volta imediatamente para a Seleção de Fases
+		if event.keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_on_back_pressed()
+			return
+		
+		# Enter ou Espaço avança pelas 4 abas e, após ler todas, entra na ala
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
+			# Se o jogador navegou até o botão VOLTAR manualmente, deixa ele funcionar
+			if get_viewport().gui_get_focus_owner() == %BackButton:
+				return
+			
+			get_viewport().set_input_as_handled()
+			
+			# Procura se ainda existe alguma aba não lida (começando pela próxima)
+			var proxima_nao_lida := -1
+			for offset in range(1, botoes_abas.size()):
+				var idx := (aba_ativa_idx + offset) % botoes_abas.size()
+				if not abas_lidas[idx]:
+					proxima_nao_lida = idx
+					break
+			
+			if proxima_nao_lida != -1:
+				_selecionar_aba(proxima_nao_lida)
+			elif not enter_wing_button.disabled:
+				_on_enter_wing_pressed()
+			return
+		
+		# Setinhas Esquerda / Direita trocam entre as abas
+		if event.keycode == KEY_RIGHT:
+			get_viewport().set_input_as_handled()
+			_selecionar_aba((aba_ativa_idx + 1) % botoes_abas.size())
+		elif event.keycode == KEY_LEFT:
+			get_viewport().set_input_as_handled()
+			_selecionar_aba((aba_ativa_idx - 1 + botoes_abas.size()) % botoes_abas.size())
+
 
 func _ajustar_particulas() -> void:
 	var tamanho_tela := get_viewport_rect().size
@@ -300,6 +347,9 @@ func _construir_abas_obrigatorias() -> void:
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0, 46)
+		# Impede que o foco global roube o estilo da aba ou pule direto para a última aba
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.text = abas[i]["rotulo"].to_upper()
 		btn.add_theme_font_size_override("font_size", 15)
 		
 		btn.add_theme_color_override("font_color", TAB_FONT_COLOR)
