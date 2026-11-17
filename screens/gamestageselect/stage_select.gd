@@ -113,12 +113,11 @@ func _desenhar_mapa() -> void:
 	if area.x <= 0 or area.y <= 0:
 		return
 	
-	var raio_no := 44.0 # Diâmetro 88px
+	var raio_no := 44.0
 	var centros: Array[Vector2] = []
 	for dados in ALAS_MAPA:
 		centros.append(Vector2(area.x * dados["pos_rel"].x, area.y * dados["pos_rel"].y))
 	
-	# 1. Trilha tracejada fina e elegante entre os pontos
 	for i in range(centros.size() - 1):
 		var estado_prox := _obter_estado_ala(i + 1)
 		var cor_trilha := Color(0.85, 0.90, 0.95, 0.55)
@@ -129,8 +128,10 @@ func _desenhar_mapa() -> void:
 		
 		_criar_linha_tracejada(centros[i], centros[i + 1], cor_trilha)
 	
-	# 2. Medalhões com sprites customizados (sem emojis)
 	var total_concluidas := 0
+	var botoes_fases: Array[Button] = []
+	var btn_foco_inicial: Button = null
+	
 	for i in range(ALAS_MAPA.size()):
 		var dados: Dictionary = ALAS_MAPA[i]
 		var estado := _obter_estado_ala(i)
@@ -138,7 +139,6 @@ func _desenhar_mapa() -> void:
 			total_concluidas += 1
 		var centro := centros[i]
 		
-		# Aura pulsante apenas na fase atual disponível
 		if estado == "disponivel":
 			var raio_aura := raio_no + 14.0
 			var aura := Panel.new()
@@ -162,13 +162,12 @@ func _desenhar_mapa() -> void:
 			pulse_tween.tween_property(aura, "scale", Vector2(1.16, 1.16), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			pulse_tween.tween_property(aura, "scale", Vector2(0.98, 0.98), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		
-		# Botão circular 100% redondo
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(raio_no * 2.0, raio_no * 2.0)
 		btn.size = Vector2(raio_no * 2.0, raio_no * 2.0)
 		btn.position = centro - Vector2(raio_no, raio_no)
 		btn.pivot_offset = Vector2(raio_no, raio_no)
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.focus_mode = Control.FOCUS_ALL
 		
 		var style_circ := StyleBoxFlat.new()
 		style_circ.set_corner_radius_all(int(raio_no))
@@ -180,7 +179,6 @@ func _desenhar_mapa() -> void:
 		style_circ.shadow_size = 12
 		style_circ.shadow_offset = Vector2(0, 5)
 		
-		# Sprite centralizado dentro do medalhão
 		var icone_rect := TextureRect.new()
 		icone_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icone_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -196,11 +194,22 @@ func _desenhar_mapa() -> void:
 			
 			var style_hov := style_circ.duplicate()
 			style_hov.bg_color = Color(0.84, 0.98, 0.90, 1.0)
+			var style_foc := style_hov.duplicate()
+			style_foc.border_color = Color("#00B0FF")
+			style_foc.border_width_left = 5
+			style_foc.border_width_top = 5
+			style_foc.border_width_right = 5
+			style_foc.border_width_bottom = 8
+			
 			btn.add_theme_stylebox_override("normal", style_circ)
 			btn.add_theme_stylebox_override("hover", style_hov)
 			btn.add_theme_stylebox_override("pressed", style_hov)
+			btn.add_theme_stylebox_override("focus", style_foc)
 			btn.pressed.connect(_iniciar_transicao_briefing.bind(i))
 			_conectar_zoom_hover(btn)
+			botoes_fases.append(btn)
+			if btn_foco_inicial == null:
+				btn_foco_inicial = btn
 			
 		elif estado == "disponivel":
 			icone_rect.texture = TEX_ATUAL
@@ -209,15 +218,26 @@ func _desenhar_mapa() -> void:
 			
 			var style_hov := style_circ.duplicate()
 			style_hov.bg_color = Color("#2196F3")
+			var style_foc := style_hov.duplicate()
+			style_foc.border_color = Color("#00E676")
+			style_foc.border_width_left = 5
+			style_foc.border_width_top = 5
+			style_foc.border_width_right = 5
+			style_foc.border_width_bottom = 8
+			
 			btn.add_theme_stylebox_override("normal", style_circ)
 			btn.add_theme_stylebox_override("hover", style_hov)
 			btn.add_theme_stylebox_override("pressed", style_hov)
+			btn.add_theme_stylebox_override("focus", style_foc)
 			btn.pressed.connect(_iniciar_transicao_briefing.bind(i))
 			_conectar_zoom_hover(btn)
+			botoes_fases.append(btn)
+			btn_foco_inicial = btn
 			
 		else:
 			icone_rect.texture = TEX_BLOQUEADA
 			btn.disabled = true
+			btn.focus_mode = Control.FOCUS_NONE
 			
 			style_circ.bg_color = Color(0.15, 0.20, 0.26, 0.90)
 			style_circ.border_color = Color("#607D8B")
@@ -226,7 +246,6 @@ func _desenhar_mapa() -> void:
 		btn.add_child(icone_rect)
 		nodes_canvas.add_child(btn)
 		
-		# Etiqueta unificada abaixo do medalhão (FASE + Setor + Vacina)
 		var tag_panel := PanelContainer.new()
 		var style_tag := StyleBoxFlat.new()
 		style_tag.bg_color = Color(1, 1, 1, 0.96) if estado != "bloqueada" else Color(0.15, 0.20, 0.26, 0.92)
@@ -281,7 +300,20 @@ func _desenhar_mapa() -> void:
 		tag_panel.reset_size()
 		tag_panel.position = Vector2(centro.x - tag_panel.size.x * 0.5, centro.y + raio_no + 10.0)
 	
-	_atualizar_legenda_superior(total_concluidas)
+	# Amarra a navegação por setas entre as fases desbloqueadas e o botão VOLTAR no cabeçalho
+	var back_btn: Button = %BackButton
+	if botoes_fases.size() > 0:
+		back_btn.focus_neighbor_bottom = botoes_fases[0].get_path()
+		for idx in range(botoes_fases.size()):
+			var b := botoes_fases[idx]
+			b.focus_neighbor_top = back_btn.get_path()
+			if idx > 0:
+				b.focus_neighbor_left = botoes_fases[idx - 1].get_path()
+			if idx < botoes_fases.size() - 1:
+				b.focus_neighbor_right = botoes_fases[idx + 1].get_path()
+	
+	if btn_foco_inicial != null:
+		btn_foco_inicial.grab_focus()
 
 func _atualizar_legenda_superior(total_concluidas: int) -> void:
 	var parent_legend := legend_label.get_parent()
@@ -326,14 +358,18 @@ func _atualizar_legenda_superior(total_concluidas: int) -> void:
 			hbox.add_child(sep)
 
 func _conectar_zoom_hover(btn: Button) -> void:
-	btn.mouse_entered.connect(func():
+	var ampliar := func():
 		var tw := create_tween()
-		tw.tween_property(btn, "scale", Vector2(1.09, 1.09), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	)
-	btn.mouse_exited.connect(func():
-		var tw := create_tween()
-		tw.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.14).set_trans(Tween.TRANS_SINE)
-	)
+		tw.tween_property(btn, "scale", Vector2(1.10, 1.10), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var restaurar := func():
+		if not btn.has_focus() and not btn.is_hovered():
+			var tw := create_tween()
+			tw.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.14).set_trans(Tween.TRANS_SINE)
+	
+	btn.mouse_entered.connect(ampliar)
+	btn.mouse_exited.connect(restaurar)
+	btn.focus_entered.connect(ampliar)
+	btn.focus_exited.connect(restaurar)
 
 func _criar_linha_tracejada(inicio: Vector2, fim: Vector2, cor: Color) -> void:
 	var distancia := inicio.distance_to(fim)

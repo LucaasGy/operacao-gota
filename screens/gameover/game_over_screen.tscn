@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://fwwpwnq3o04o"]
 
-[ext_resource type="Script" uid="uid://c1swbnc2o86kv" path="res://screens/gameover/game_over_screen.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bby7tgbdr6x43" path="res://screens/gameover/game_over_screen.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_card"]
 content_margin_left = 28.0
@@ -184,7 +184,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_header_bar")
 [node name="HeaderVBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel" unique_id=1528203143]
 layout_mode = 2
 theme_override_constants/separation = 2
-
 
 [node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/ModalCard/MainVBox/HeaderPanel/HeaderVBox" unique_id=732082142]
 unique_name_in_owner = true

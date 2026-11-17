@@ -42,6 +42,7 @@ const CAPITULOS_PROLOGO := [
 
 var capitulo_atual: int = 0
 var botoes_abas: Array[Button] = []
+var _pode_aceitar_teclado: bool = false
 
 func _ready() -> void:
 	prev_button.pressed.connect(_on_prev_pressed)
@@ -58,7 +59,35 @@ func _ready() -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(modal_card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(modal_card, "modulate:a", 1.0, 0.18)
-	_configurar_navegacao_teclado()
+	
+	await get_tree().create_timer(0.15, true).timeout
+	_pode_aceitar_teclado = true
+	next_button.grab_focus()
+
+func _input(event: InputEvent) -> void:
+	if not _pode_aceitar_teclado or not is_visible_in_tree():
+		return
+	
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
+			if get_viewport().gui_get_focus_owner() == dont_show_checkbox:
+				return
+			
+			get_viewport().set_input_as_handled()
+			if capitulo_atual < CAPITULOS_PROLOGO.size() - 1:
+				_on_next_pressed()
+			else:
+				_on_confirm_pressed()
+		
+		elif event.keycode == KEY_RIGHT:
+			get_viewport().set_input_as_handled()
+			if capitulo_atual < CAPITULOS_PROLOGO.size() - 1:
+				_on_next_pressed()
+		
+		elif event.keycode == KEY_LEFT:
+			get_viewport().set_input_as_handled()
+			if capitulo_atual > 0:
+				_on_prev_pressed()
 
 func _construir_abas() -> void:
 	for child in tabs_hbox.get_children():
@@ -122,17 +151,18 @@ func _exibir_capitulo(indice: int) -> void:
 		btn.add_theme_stylebox_override("normal", style)
 		btn.add_theme_stylebox_override("hover", style_hov)
 		btn.add_theme_stylebox_override("pressed", style_hov)
+		btn.add_theme_stylebox_override("focus", style)
 	
 	prev_button.disabled = (capitulo_atual == 0)
 	var eh_ultimo := (capitulo_atual == CAPITULOS_PROLOGO.size() - 1)
 	next_button.visible = not eh_ultimo
 	confirm_button.visible = eh_ultimo
 	
-	# Transfere o foco automaticamente entre PRÓXIMO e ENFRENTAR O CAOS ao trocar de aba
-	if eh_ultimo:
-		confirm_button.grab_focus()
-	else:
-		next_button.grab_focus()
+	if _pode_aceitar_teclado:
+		if eh_ultimo:
+			confirm_button.grab_focus()
+		else:
+			next_button.grab_focus()
 
 func _on_prev_pressed() -> void:
 	_exibir_capitulo(capitulo_atual - 1)
@@ -147,50 +177,3 @@ func _on_confirm_pressed() -> void:
 	config.save(SAVE_PATH)
 	
 	get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
-
-func _configurar_navegacao_teclado() -> void:
-	var controles_modal: Array[Control] = []
-	for btn in botoes_abas:
-		controles_modal.append(btn)
-	controles_modal.append(dont_show_checkbox)
-	controles_modal.append(prev_button)
-	controles_modal.append(next_button)
-	controles_modal.append(confirm_button)
-	
-	for ctrl in controles_modal:
-		ctrl.focus_mode = Control.FOCUS_ALL
-	
-	# Amarra a navegação em ciclo fechado dentro do Prólogo para nunca escapar para o Menu Principal
-	if botoes_abas.size() >= 3:
-		botoes_abas[0].focus_neighbor_left = botoes_abas[2].get_path()
-		botoes_abas[0].focus_neighbor_right = botoes_abas[1].get_path()
-		botoes_abas[1].focus_neighbor_left = botoes_abas[0].get_path()
-		botoes_abas[1].focus_neighbor_right = botoes_abas[2].get_path()
-		botoes_abas[2].focus_neighbor_left = botoes_abas[1].get_path()
-		botoes_abas[2].focus_neighbor_right = botoes_abas[0].get_path()
-		
-		for btn in botoes_abas:
-			btn.focus_neighbor_top = next_button.get_path()
-			btn.focus_neighbor_bottom = next_button.get_path()
-	
-	dont_show_checkbox.focus_neighbor_top = botoes_abas[0].get_path()
-	dont_show_checkbox.focus_neighbor_bottom = botoes_abas[0].get_path()
-	dont_show_checkbox.focus_neighbor_right = prev_button.get_path()
-	dont_show_checkbox.focus_neighbor_left = confirm_button.get_path()
-	
-	prev_button.focus_neighbor_left = dont_show_checkbox.get_path()
-	prev_button.focus_neighbor_right = next_button.get_path()
-	prev_button.focus_neighbor_top = botoes_abas[1].get_path()
-	prev_button.focus_neighbor_bottom = botoes_abas[1].get_path()
-	
-	next_button.focus_neighbor_left = prev_button.get_path()
-	next_button.focus_neighbor_right = dont_show_checkbox.get_path()
-	next_button.focus_neighbor_top = botoes_abas[2].get_path()
-	next_button.focus_neighbor_bottom = botoes_abas[2].get_path()
-	
-	confirm_button.focus_neighbor_left = prev_button.get_path()
-	confirm_button.focus_neighbor_right = dont_show_checkbox.get_path()
-	confirm_button.focus_neighbor_top = botoes_abas[2].get_path()
-	confirm_button.focus_neighbor_bottom = botoes_abas[2].get_path()
-	
-	next_button.grab_focus()

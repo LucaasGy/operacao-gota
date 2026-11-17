@@ -258,7 +258,27 @@ func _construir_grade_vacinas() -> void:
 			btn.add_theme_stylebox_override("focus", style_lock_hov)
 		
 		btn.pressed.connect(_selecionar_vacina.bind(i))
+		btn.focus_entered.connect(_selecionar_vacina.bind(i))
 		vaccine_grid.add_child(btn)
+	
+	# Amarra a navegação vertical entre o BackButton e as 5 vacinas da lista
+	var back_btn: Button = %BackButton
+	var total_btns := vaccine_grid.get_child_count()
+	if total_btns > 0:
+		var primeiro_btn := vaccine_grid.get_child(0) as Control
+		back_btn.focus_neighbor_bottom = primeiro_btn.get_path()
+		primeiro_btn.focus_neighbor_top = back_btn.get_path()
+		
+		for idx in range(total_btns):
+			var atual := vaccine_grid.get_child(idx) as Control
+			atual.focus_neighbor_left = atual.get_path()
+			atual.focus_neighbor_right = atual.get_path()
+			if idx > 0:
+				atual.focus_neighbor_top = (vaccine_grid.get_child(idx - 1) as Control).get_path()
+			if idx < total_btns - 1:
+				atual.focus_neighbor_bottom = (vaccine_grid.get_child(idx + 1) as Control).get_path()
+		
+		primeiro_btn.grab_focus()
 	
 	subtitle_label.text = "IMUNIZAÇÃO: %d / %d DESBLOQUEADAS" % [total_desbloqueadas, VACINAS_DB.size()]
 
@@ -315,6 +335,18 @@ func _on_next_page() -> void:
 	if pagina_atual_idx < 3:
 		pagina_atual_idx += 1
 		_atualizar_pagina()
-
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var dados: Dictionary = VACINAS_DB[vacina_selecionada_idx]
+		var desbloqueada := vacinas_desbloqueadas.has(dados["id"])
+		if not desbloqueada:
+			return
+		
+		if event.keycode == KEY_RIGHT:
+			get_viewport().set_input_as_handled()
+			_on_next_page()
+		elif event.keycode == KEY_LEFT:
+			get_viewport().set_input_as_handled()
+			_on_prev_page()
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)

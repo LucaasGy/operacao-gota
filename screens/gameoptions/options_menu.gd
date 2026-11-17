@@ -27,17 +27,16 @@ const ACOES_MAPEAVEIS := [
 @onready var keybinds_grid: GridContainer = %KeybindsGrid
 @onready var reset_keys_button: Button = %ResetKeysButton
 @onready var reset_progress_button: Button = %ResetProgressButton
+@onready var cancel_button: Button = %CancelButton
+@onready var back_button: Button = %BackButton
 
 var confirmando_reset: bool = false
 var modo_overlay: bool = false
 signal overlay_fechado
 var _snapshot_inicial: Dictionary = {}
 
-# Guarda {"id": String, "slot": int} enquanto aguarda o jogador pressionar uma tecla
 var captura_atual: Dictionary = {}
-# Estrutura: { "up": [btn_slot_0, btn_slot_1], ... }
 var botoes_teclas: Dictionary = {}
-# Estrutura: { "up": [KEY_W, KEY_UP], ... }
 var teclas_atuais: Dictionary = {}
 
 func _ready() -> void:
@@ -55,8 +54,9 @@ func _ready() -> void:
 	_estilizar_switches_azuis()
 	_carregar_configuracoes()
 	_capturar_snapshot_inicial()
-	%CancelButton.pressed.connect(_on_cancel_pressed)
 	_construir_grade_teclas()
+	_configurar_sliders_e_vizinhos()
+	_configurar_navegacao_grade_e_rodape()
 	
 	master_slider.value_changed.connect(_on_master_changed)
 	music_slider.value_changed.connect(_on_music_changed)
@@ -67,7 +67,185 @@ func _ready() -> void:
 	accessibility_toggle.toggled.connect(_on_accessibility_toggled)
 	reset_keys_button.pressed.connect(_on_reset_keys_pressed)
 	reset_progress_button.pressed.connect(_on_reset_progress_pressed)
-	%BackButton.pressed.connect(_on_back_pressed)
+	cancel_button.pressed.connect(_on_cancel_pressed)
+	back_button.pressed.connect(_on_save_and_back_pressed)
+
+func _configurar_sliders_e_vizinhos() -> void:
+	var pares_sliders := [
+		{"slider": master_slider, "label": master_slider.get_parent().get_child(0) as Label, "percent": master_percent_label},
+		{"slider": music_slider, "label": music_slider.get_parent().get_child(0) as Label, "percent": music_percent_label},
+		{"slider": sfx_slider, "label": sfx_slider.get_parent().get_child(0) as Label, "percent": sfx_percent_label}
+	]
+	
+	var grabber_normal := master_slider.get_theme_icon("grabber")
+	
+	for item in pares_sliders:
+		var s: HSlider = item["slider"]
+		var lbl: Label = item["label"]
+		var pct: Label = item["percent"]
+		
+		s.editable = false
+		if grabber_normal:
+			s.add_theme_icon_override("grabber_disabled", grabber_normal)
+		
+		# Destaque visual claro na linha inteira quando o cursor do teclado está sobre o volume
+		s.focus_entered.connect(func():
+			if is_instance_valid(lbl):
+				lbl.add_theme_color_override("font_color", Color("#0077CC"))
+				lbl.text = "▶ " + lbl.text.trim_prefix("▶ ")
+			pct.add_theme_color_override("font_color", Color("#0077CC"))
+			_atualizar_visual_slider(s, true, s.editable)
+		)
+		s.focus_exited.connect(func():
+			s.editable = false
+			if is_instance_valid(lbl):
+				lbl.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
+				lbl.text = lbl.text.trim_prefix("▶ ")
+			pct.add_theme_color_override("font_color", Color("#1976D2"))
+			_atualizar_visual_slider(s, false, false)
+		)
+	
+	# Navegação horizontal limpa entre Áudio (esquerda) e Vídeo/Acessibilidade (direita)
+	master_slider.focus_neighbor_right = fullscreen_toggle.get_path()
+	music_slider.focus_neighbor_right = vsync_toggle.get_path()
+	sfx_slider.focus_neighbor_right = prologue_toggle.get_path()
+	
+	fullscreen_toggle.focus_neighbor_left = master_slider.get_path()
+	vsync_toggle.focus_neighbor_left = music_slider.get_path()
+	prologue_toggle.focus_neighbor_left = sfx_slider.get_path()
+	accessibility_toggle.focus_neighbor_left = sfx_slider.get_path()
+	
+	# Navegação vertical entre os sliders e o topo da seção de controles
+	master_slider.focus_neighbor_bottom = music_slider.get_path()
+	music_slider.focus_neighbor_top = master_slider.get_path()
+	music_slider.focus_neighbor_bottom = sfx_slider.get_path()
+	sfx_slider.focus_neighbor_top = music_slider.get_path()
+	sfx_slider.focus_neighbor_bottom = fullscreen_toggle.get_path()
+	
+	fullscreen_toggle.focus_neighbor_top = sfx_slider.get_path()
+	fullscreen_toggle.focus_neighbor_bottom = vsync_toggle.get_path()
+	vsync_toggle.focus_neighbor_top = fullscreen_toggle.get_path()
+	vsync_toggle.focus_neighbor_bottom = prologue_toggle.get_path()
+	prologue_toggle.focus_neighbor_top = vsync_toggle.get_path()
+	prologue_toggle.focus_neighbor_bottom = accessibility_toggle.get_path()
+	accessibility_toggle.focus_neighbor_top = prologue_toggle.get_path()
+	accessibility_toggle.focus_neighbor_bottom = reset_keys_button.get_path()
+	reset_keys_button.focus_neighbor_top = accessibility_toggle.get_path()
+
+func _atualizar_visual_slider(slider: HSlider, focado: bool, editando: bool) -> void:
+	var track := slider.get_theme_stylebox("slider") as StyleBoxFlat
+	if track:
+		var nova_track := track.duplicate() as StyleBoxFlat
+		if editando:
+			nova_track.border_color = Color("#00C853")
+			nova_track.border_width_left = 2
+			nova_track.border_width_top = 2
+			nova_track.border_width_right = 2
+			nova_track.border_width_bottom = 2
+		elif focado:
+			nova_track.border_color = Color("#00B0FF")
+			nova_track.border_width_left = 2
+			nova_track.border_width_top = 2
+			nova_track.border_width_right = 2
+			nova_track.border_width_bottom = 2
+		else:
+			nova_track.border_color = Color(0.56, 0.66, 0.74, 1)
+			nova_track.border_width_left = 1
+			nova_track.border_width_top = 1
+			nova_track.border_width_right = 1
+			nova_track.border_width_bottom = 1
+		slider.add_theme_stylebox_override("slider", nova_track)
+	
+	var fill := slider.get_theme_stylebox("grabber_area") as StyleBoxFlat
+	if fill:
+		var novo_fill := fill.duplicate() as StyleBoxFlat
+		if editando:
+			novo_fill.bg_color = Color("#00C853")
+		elif focado:
+			novo_fill.bg_color = Color("#00B0FF")
+		else:
+			novo_fill.bg_color = Color("#1976D2")
+		slider.add_theme_stylebox_override("grabber_area", novo_fill)
+		slider.add_theme_stylebox_override("grabber_area_highlight", novo_fill)
+
+func _configurar_navegacao_grade_e_rodape() -> void:
+	# Monta a matriz exata das 3 linhas x 4 colunas de botões da grade de teclas:
+	# Linha 0: [up_0, up_1, down_0, down_1]
+	# Linha 1: [left_0, left_1, right_0, right_1]
+	# Linha 2: [epi_0, epi_1, pause_0, pause_1]
+	var matriz: Array = []
+	for r in range(3):
+		var idx_esq := r * 2
+		var idx_dir := r * 2 + 1
+		if idx_dir < ACOES_MAPEAVEIS.size():
+			var id_esq: String = ACOES_MAPEAVEIS[idx_esq]["id"]
+			var id_dir: String = ACOES_MAPEAVEIS[idx_dir]["id"]
+			matriz.append([
+				botoes_teclas[id_esq][0],
+				botoes_teclas[id_esq][1],
+				botoes_teclas[id_dir][0],
+				botoes_teclas[id_dir][1]
+			])
+	
+	for r in range(matriz.size()):
+		var linha: Array = matriz[r]
+		for c in range(linha.size()):
+			var btn: Button = linha[c]
+			# Esquerda e Direita ficam estritamente dentro da mesma linha (com wrap-around)
+			var col_esq := (c - 1 + linha.size()) % linha.size()
+			var col_dir := (c + 1) % linha.size()
+			btn.focus_neighbor_left = (linha[col_esq] as Control).get_path()
+			btn.focus_neighbor_right = (linha[col_dir] as Control).get_path()
+			
+			# Cima
+			if r == 0:
+				btn.focus_neighbor_top = reset_keys_button.get_path()
+			else:
+				btn.focus_neighbor_top = (matriz[r - 1][c] as Control).get_path()
+			
+			# Baixo
+			if r < matriz.size() - 1:
+				btn.focus_neighbor_bottom = (matriz[r + 1][c] as Control).get_path()
+			else:
+				# Última linha desce conforme a coluna para o botão correspondente do rodapé
+				if c <= 1:
+					btn.focus_neighbor_bottom = reset_progress_button.get_path()
+				elif c == 2:
+					btn.focus_neighbor_bottom = cancel_button.get_path()
+				else:
+					btn.focus_neighbor_bottom = back_button.get_path()
+	
+	if matriz.size() > 0:
+		reset_keys_button.focus_neighbor_bottom = (matriz[0][2] as Control).get_path()
+	
+	# Trava a navegação horizontal (Esquerda/Direita) exclusivamente entre os 3 botões de baixo
+	reset_progress_button.focus_neighbor_left = back_button.get_path()
+	reset_progress_button.focus_neighbor_right = cancel_button.get_path()
+	
+	cancel_button.focus_neighbor_left = reset_progress_button.get_path()
+	cancel_button.focus_neighbor_right = back_button.get_path()
+	
+	back_button.focus_neighbor_left = cancel_button.get_path()
+	back_button.focus_neighbor_right = reset_progress_button.get_path()
+	
+	if matriz.size() > 0:
+		var ultima: Array = matriz[matriz.size() - 1]
+		reset_progress_button.focus_neighbor_top = (ultima[0] as Control).get_path()
+		cancel_button.focus_neighbor_top = (ultima[2] as Control).get_path()
+		back_button.focus_neighbor_top = (ultima[3] as Control).get_path()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not captura_atual.is_empty():
+		return
+	
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
+			var focado := get_viewport().gui_get_focus_owner()
+			if focado is HSlider:
+				var slider := focado as HSlider
+				slider.editable = not slider.editable
+				_atualizar_visual_slider(slider, true, slider.editable)
+				get_viewport().set_input_as_handled()
 
 func _estilizar_switches_azuis() -> void:
 	var tex_on := _criar_textura_switch(true)
@@ -139,9 +317,9 @@ func _carregar_configuracoes() -> void:
 	master_slider.value = vol_master
 	music_slider.value = vol_music
 	sfx_slider.value = vol_sfx
-	_aplicar_bus_volume("Master", vol_master, master_percent_label)
-	_aplicar_bus_volume("Music", vol_music, music_percent_label)
-	_aplicar_bus_volume("SFX", vol_sfx, sfx_percent_label)
+	master_percent_label.text = "%d%%" % roundi(vol_master * 100.0)
+	music_percent_label.text = "%d%%" % roundi(vol_music * 100.0)
+	sfx_percent_label.text = "%d%%" % roundi(vol_sfx * 100.0)
 	
 	fullscreen_toggle.button_pressed = tela_cheia
 	vsync_toggle.button_pressed = vsync_ativo
@@ -182,6 +360,14 @@ func _construir_grade_teclas() -> void:
 	var style_key_hov := style_key.duplicate()
 	style_key_hov.bg_color = Color("#BBDEFB")
 	
+	var style_key_foc := style_key.duplicate()
+	style_key_foc.bg_color = Color("#BBDEFB")
+	style_key_foc.border_width_left = 3
+	style_key_foc.border_width_top = 3
+	style_key_foc.border_width_right = 3
+	style_key_foc.border_width_bottom = 5
+	style_key_foc.border_color = Color("#00B0FF")
+	
 	for acao in ACOES_MAPEAVEIS:
 		var id: String = acao["id"]
 		var linha := HBoxContainer.new()
@@ -212,7 +398,7 @@ func _construir_grade_teclas() -> void:
 			btn.add_theme_stylebox_override("normal", style_key)
 			btn.add_theme_stylebox_override("hover", style_key_hov)
 			btn.add_theme_stylebox_override("pressed", style_key_hov)
-			btn.add_theme_stylebox_override("focus", style_key_hov)
+			btn.add_theme_stylebox_override("focus", style_key_foc)
 			
 			btn.text = _formatar_nome_tecla(par[slot])
 			btn.pressed.connect(_iniciar_captura_tecla.bind(id, slot))
@@ -230,12 +416,11 @@ func _formatar_nome_tecla(keycode: Key) -> String:
 	return OS.get_keycode_string(keycode)
 
 func _on_slot_gui_input(event: InputEvent, acao_id: String, slot: int) -> void:
-	# Botão direito limpa o slot (mantendo pelo menos uma tecla se possível)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		var par: Array = teclas_atuais[acao_id]
 		var outro_slot := 1 - slot
 		if par[outro_slot] == KEY_NONE:
-			return # Impede deixar a ação totalmente sem nenhuma tecla
+			return
 		
 		par[slot] = KEY_NONE
 		teclas_atuais[acao_id] = par
@@ -265,7 +450,6 @@ func _input(event: InputEvent) -> void:
 		if nova_tecla != KEY_ESCAPE or acao_id == "pause":
 			var par: Array = teclas_atuais[acao_id]
 			var outro_slot := 1 - slot
-			# Se a tecla escolhida já estava no outro slot da mesma ação, evita duplicar
 			if par[outro_slot] == nova_tecla:
 				par[outro_slot] = KEY_NONE
 				botoes_teclas[acao_id][outro_slot].text = "---"
@@ -329,19 +513,15 @@ func _on_reset_keys_pressed() -> void:
 			botoes_teclas[id][1].text = _formatar_nome_tecla(par[1])
 
 func _on_master_changed(valor: float) -> void:
-	_aplicar_bus_volume("Master", valor, master_percent_label)
-	_salvar_chave("audio", "master", valor)
+	master_percent_label.text = "%d%%" % roundi(valor * 100.0)
 
 func _on_music_changed(valor: float) -> void:
-	_aplicar_bus_volume("Music", valor, music_percent_label)
-	_salvar_chave("audio", "music", valor)
+	music_percent_label.text = "%d%%" % roundi(valor * 100.0)
 
 func _on_sfx_changed(valor: float) -> void:
-	_aplicar_bus_volume("SFX", valor, sfx_percent_label)
-	_salvar_chave("audio", "sfx", valor)
+	sfx_percent_label.text = "%d%%" % roundi(valor * 100.0)
 
-func _aplicar_bus_volume(bus_name: String, linear_val: float, label: Label) -> void:
-	label.text = "%d%%" % roundi(linear_val * 100.0)
+func _aplicar_bus_volume(bus_name: String, linear_val: float) -> void:
 	var bus_idx := AudioServer.get_bus_index(bus_name)
 	if bus_idx != -1:
 		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(linear_val, 0.0001)))
@@ -390,13 +570,30 @@ func _salvar_chave(secao: String, chave: String, valor: Variant) -> void:
 	config.set_value(secao, chave, valor)
 	config.save(SAVE_PATH)
 
-func _on_back_pressed() -> void:
+func _on_save_and_back_pressed() -> void:
+	_aplicar_bus_volume("Master", master_slider.value)
+	_aplicar_bus_volume("Music", music_slider.value)
+	_aplicar_bus_volume("SFX", sfx_slider.value)
+	
+	var config := ConfigFile.new()
+	config.load(SAVE_PATH)
+	config.set_value("audio", "master", master_slider.value)
+	config.set_value("audio", "music", music_slider.value)
+	config.set_value("audio", "sfx", sfx_slider.value)
+	config.save(SAVE_PATH)
+	
+	_fechar_ou_voltar()
+
+func _fechar_ou_voltar() -> void:
 	if modo_overlay:
 		overlay_fechado.emit()
 		queue_free()
 	else:
 		get_tree().change_scene_to_file(SCENE_MAIN_MENU)
-		
+
+func _on_back_pressed() -> void:
+	_on_cancel_pressed()
+
 func _capturar_snapshot_inicial() -> void:
 	_snapshot_inicial = {
 		"master": master_slider.value,
@@ -411,9 +608,13 @@ func _capturar_snapshot_inicial() -> void:
 
 func _on_cancel_pressed() -> void:
 	if not _snapshot_inicial.is_empty():
-		_on_master_changed(_snapshot_inicial["master"])
-		_on_music_changed(_snapshot_inicial["music"])
-		_on_sfx_changed(_snapshot_inicial["sfx"])
+		master_slider.value = _snapshot_inicial["master"]
+		music_slider.value = _snapshot_inicial["music"]
+		sfx_slider.value = _snapshot_inicial["sfx"]
+		_aplicar_bus_volume("Master", _snapshot_inicial["master"])
+		_aplicar_bus_volume("Music", _snapshot_inicial["music"])
+		_aplicar_bus_volume("SFX", _snapshot_inicial["sfx"])
+		
 		_on_fullscreen_toggled(_snapshot_inicial["fullscreen"])
 		_on_vsync_toggled(_snapshot_inicial["vsync"])
 		_on_prologue_toggled(_snapshot_inicial["prologue"])
@@ -425,4 +626,4 @@ func _on_cancel_pressed() -> void:
 			if controles_antigos.has(id):
 				_aplicar_e_salvar_acao(id, controles_antigos[id])
 	
-	_on_back_pressed()
+	_fechar_ou_voltar()

@@ -294,6 +294,7 @@ text = "ÁUDIO"
 [node name="MasterHBox" type="HBoxContainer" parent="CenterContainer/ModalCard/MainVBox/TopColumnsHBox/AudioSection/AudioVBox" unique_id=2145251428]
 layout_mode = 2
 theme_override_constants/separation = 10
+unique_name_in_owner = true
 
 [node name="MasterLabel" type="Label" parent="CenterContainer/ModalCard/MainVBox/TopColumnsHBox/AudioSection/AudioVBox/MasterHBox" unique_id=1701662534]
 custom_minimum_size = Vector2(132, 0)
@@ -336,6 +337,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
 theme_override_font_sizes/font_size = 15
 text = "Música de Fundo"
+unique_name_in_owner = true
 
 [node name="MusicSlider" type="HSlider" parent="CenterContainer/ModalCard/MainVBox/TopColumnsHBox/AudioSection/AudioVBox/MusicHBox" unique_id=2103875553]
 unique_name_in_owner = true
@@ -371,6 +373,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.11, 0.16, 0.2, 1)
 theme_override_font_sizes/font_size = 15
 text = "Efeitos Sonoros"
+unique_name_in_owner = true
 
 [node name="SfxSlider" type="HSlider" parent="CenterContainer/ModalCard/MainVBox/TopColumnsHBox/AudioSection/AudioVBox/SfxHBox" unique_id=923398623]
 unique_name_in_owner = true
