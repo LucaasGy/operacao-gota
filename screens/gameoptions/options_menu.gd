@@ -46,6 +46,8 @@ func _ready() -> void:
 		$FallbackBg.visible = false
 		$Background.visible = false
 		smoke_particles.visible = false
+		reset_progress_button.visible = false
+		reset_progress_button.focus_mode = Control.FOCUS_NONE
 	else:
 		get_tree().paused = false
 		_ajustar_particulas()
@@ -230,9 +232,43 @@ func _configurar_navegacao_grade_e_rodape() -> void:
 	
 	if matriz.size() > 0:
 		var ultima: Array = matriz[matriz.size() - 1]
-		reset_progress_button.focus_neighbor_top = (ultima[0] as Control).get_path()
-		cancel_button.focus_neighbor_top = (ultima[2] as Control).get_path()
-		back_button.focus_neighbor_top = (ultima[3] as Control).get_path()
+		for c in range(ultima.size()):
+			var btn: Button = ultima[c]
+			if modo_overlay:
+				# Sem o botão de resetar progresso, divide entre VOLTAR SEM SALVAR e SALVAR E VOLTAR
+				btn.focus_neighbor_bottom = cancel_button.get_path() if c <= 1 else back_button.get_path()
+			else:																																			
+				if c <= 1:
+					btn.focus_neighbor_bottom = reset_progress_button.get_path()
+				elif c == 2:
+					btn.focus_neighbor_bottom = cancel_button.get_path()
+				else:
+					btn.focus_neighbor_bottom = back_button.get_path()
+		
+		if modo_overlay:
+			cancel_button.focus_neighbor_top = (ultima[1] as Control).get_path()
+			back_button.focus_neighbor_top = (ultima[3] as Control).get_path()
+		else:
+			reset_progress_button.focus_neighbor_top = (ultima[0] as Control).get_path()
+			cancel_button.focus_neighbor_top = (ultima[2] as Control).get_path()
+			back_button.focus_neighbor_top = (ultima[3] as Control).get_path()
+	
+	# Trava a navegação horizontal exclusivamente entre os botões visíveis do rodapé
+	if modo_overlay:
+		cancel_button.focus_neighbor_left = back_button.get_path()
+		cancel_button.focus_neighbor_right = back_button.get_path()
+		
+		back_button.focus_neighbor_left = cancel_button.get_path()
+		back_button.focus_neighbor_right = cancel_button.get_path()
+	else:
+		reset_progress_button.focus_neighbor_left = back_button.get_path()
+		reset_progress_button.focus_neighbor_right = cancel_button.get_path()
+		
+		cancel_button.focus_neighbor_left = reset_progress_button.get_path()
+		cancel_button.focus_neighbor_right = back_button.get_path()
+		
+		back_button.focus_neighbor_left = cancel_button.get_path()
+		back_button.focus_neighbor_right = reset_progress_button.get_path()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not captura_atual.is_empty():
