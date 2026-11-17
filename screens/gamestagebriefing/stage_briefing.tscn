@@ -249,7 +249,7 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 24
-text = "BRIEFING TÁTICO // PROTOCOLO DE IMUNIZAÇÃO"
+text = "BRIEFING TÁTICO"
 
 [node name="SubtitleLabel" type="Label" parent="CenterWrapper/CompactWindow/MainVBox/HeaderPanel/HeaderHBox/TitleVBox" unique_id=2121200938]
 unique_name_in_owner = true

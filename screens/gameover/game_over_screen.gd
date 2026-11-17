@@ -54,7 +54,7 @@ func exibir_derrota(motivo: String = "vidas", ala_id: String = "") -> void:
 			id_resolvido = "bcg"
 	
 	var dados_ala: Dictionary = ALAS_CORES.get(id_resolvido, ALAS_CORES["bcg"])
-	sector_failure_label.text = "Setor: " + dados_ala["setor"]
+	sector_failure_label.text = "Ala: " + dados_ala["setor"]
 	
 	var cor_tema: Color
 	if motivo == "tempo":

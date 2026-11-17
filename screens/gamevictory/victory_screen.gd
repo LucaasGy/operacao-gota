@@ -3,42 +3,42 @@ extends CanvasLayer
 const SCENE_BRIEFING := "res://screens/gamestagebriefing/stage_briefing.tscn"
 const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
-const SCENE_NOTEBOOK := "res://screens/gamevaccinecard/vaccine_card.tscn"
+const SCENE_NOTEBOOK := "res://screens/gamevaccinationcard/vaccine_card.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 const ALAS_ORDEM := [
 	{
 		"id": "bcg",
 		"vacina": "BCG (Tuberculose)",
-		"setor": "Recepção",
+		"ala": "Recepção",
 		"cor": Color("#EC407A"),
 		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_rosa.png"
 	},
 	{
 		"id": "febre_amarela",
 		"vacina": "Febre Amarela",
-		"setor": "Pediatria",
+		"ala": "Pediatria",
 		"cor": Color("#FFCA28"),
 		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_dourada.png"
 	},
 	{
 		"id": "hepatite_b",
 		"vacina": "Hepatite B",
-		"setor": "Bloco Operatório",
+		"ala": "Bloco Operatório",
 		"cor": Color("#E53935"),
 		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_vermelha.png"
 	},
 	{
 		"id": "triplice_viral",
 		"vacina": "Tríplice Viral",
-		"setor": "Laboratório",
+		"ala": "Laboratório",
 		"cor": Color("#2196F3"),
 		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_azul.png"
 	},
 	{
 		"id": "covid19",
 		"vacina": "COVID-19",
-		"setor": "UTI Central",
+		"ala": "UTI Central",
 		"cor": Color("#43A047"),
 		"sprite_vacina": "res://sprites/vaccinecomponent/syringe/seringa_verde.png"
 	}
@@ -89,7 +89,7 @@ func exibir_vitoria(
 	var dados_atual: Dictionary = ALAS_ORDEM[idx_atual]
 	vaccine_label.text = "Vacina: %s" % dados_atual["vacina"]
 	components_label.text = "Componentes recuperados: %d/%d" % [componentes_entregues, componentes_totais]
-	wing_cleared_label.text = "✓ Ala concluída (%s)" % dados_atual["setor"]
+	wing_cleared_label.text = "✓ Ala concluída (%s)" % dados_atual["ala"]
 	
 	var cor_ala: Color = dados_atual["cor"]
 	var style_info := phase_info_panel.get_theme_stylebox("panel") as StyleBoxFlat
@@ -111,7 +111,7 @@ func exibir_vitoria(
 	
 	if idx_atual + 1 < ALAS_ORDEM.size():
 		proxima_ala_id = ALAS_ORDEM[idx_atual + 1]["id"]
-		next_wing_button.text = "PRÓXIMA ALA (%s)  ▶" % ALAS_ORDEM[idx_atual + 1]["setor"].to_upper()
+		next_wing_button.text = "PRÓXIMA ALA (%s)  ▶" % ALAS_ORDEM[idx_atual + 1]["ala"].to_upper()
 	else:
 		proxima_ala_id = ""
 		next_wing_button.text = "TODAS AS ALAS IMUNIZADAS  ▶"
