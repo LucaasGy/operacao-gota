@@ -304,7 +304,7 @@ point_count = 3
 
 [sub_resource type="Curve2D" id="Curve2D_u3sl7"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 505, 474, 0, 0, 0, 0, 505, 634, 0, 0, 0, 0, 666, 634, 0, 0, 0, 0, 668, 474, 0, 0, 0, 0, 505, 474)
+"points": PackedVector2Array(0, 0, 0, 0, 490, 473, 0, 0, 0, 0, 731, 473, 0, 0, 0, 0, 731, 649, 0, 0, 0, 0, 488, 649, 0, 0, 0, 0, 490, 473)
 }
 point_count = 5
 
@@ -527,8 +527,7 @@ phase_number = 1
 curve = SubResource("Curve2D_u3sl7")
 
 [node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute6" unique_id=1051284716]
-position = Vector2(505, 474)
-rotation = 1.5707964
+position = Vector2(490, 473)
 
 [node name="Enemies" parent="PathogensContainer/VirusRoute6/PathFollow2D" unique_id=325564339 instance=ExtResource("6_wxp7a")]
 phase_number = 1
