@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c6va5qqxt154k"
+path="res://.godot/imported/button placket.wav-ea67eb7889072d709c4c49db46e5f6eb.sample"
+
+[deps]
+
+source_file="res://audios/effects/button placket.wav"
+dest_files=["res://.godot/imported/button placket.wav-ea67eb7889072d709c4c49db46e5f6eb.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

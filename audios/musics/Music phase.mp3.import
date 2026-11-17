@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://n5rg14putav2"
+path="res://.godot/imported/Music phase.mp3-3bad05c20ce5ce5a13126568df71562e.mp3str"
+
+[deps]
+
+source_file="res://audios/musics/Music phase.mp3"
+dest_files=["res://.godot/imported/Music phase.mp3-3bad05c20ce5ce5a13126568df71562e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0.0
+bpm=0.0
+beat_count=0
+bar_beats=4

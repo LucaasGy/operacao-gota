@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dev3fj33grcar"
+path="res://.godot/imported/entry into the shelter.wav-d20a96d453ee954af0e22db75a9edbfe.sample"
+
+[deps]
+
+source_file="res://audios/effects/entry into the shelter.wav"
+dest_files=["res://.godot/imported/entry into the shelter.wav-d20a96d453ee954af0e22db75a9edbfe.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

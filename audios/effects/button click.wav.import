@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bh3rcmga0agwl"
+path="res://.godot/imported/button click.wav-7625be30daa4f57a8872de83dc9cb692.sample"
+
+[deps]
+
+source_file="res://audios/effects/button click.wav"
+dest_files=["res://.godot/imported/button click.wav-7625be30daa4f57a8872de83dc9cb692.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
