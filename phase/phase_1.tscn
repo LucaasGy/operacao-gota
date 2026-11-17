@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://vw0kqmo3dnv1" path="res://sprites/phases/floor/pisos_paredes_011.png" id="5_yalpl"]
 [ext_resource type="Texture2D" uid="uid://cvh4hw0h1srwa" path="res://sprites/phases/floor/pisos_paredes_013.png" id="6_74v33"]
 [ext_resource type="Texture2D" uid="uid://cbbfqy6mamyb0" path="res://sprites/vaccinecomponent/syringe/syringe1.png" id="6_fbwf2"]
-[ext_resource type="PackedScene" uid="uid://drcdksqnnn8ky" path="res://scene/enemies/Enemies.tscn" id="6_wxp7a"]
+[ext_resource type="PackedScene" uid="uid://drcdksqnnn8ky" path="res://scene/enemies/enemies.tscn" id="6_wxp7a"]
 [ext_resource type="Texture2D" uid="uid://s67ujhiobgaa" path="res://sprites/phases/floor/pisos_paredes_014.png" id="7_3743y"]
 [ext_resource type="Texture2D" uid="uid://cl0oowjwi1vtn" path="res://sprites/vaccinecomponent/ampoules/ampola_rosa.png" id="7_d7cys"]
 [ext_resource type="PackedScene" uid="uid://cavpt6k456hos" path="res://scene/player/player.tscn" id="7_sxas0"]
