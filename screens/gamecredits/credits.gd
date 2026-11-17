@@ -7,8 +7,8 @@ const BLOCOS_CREDITOS := [
 		"titulo": "EQUIPE DE DESENVOLVIMENTO",
 		"cor": Color("#1976D2"),
 		"itens": [
-			"[b]Diogo dos Santos de Jesus[/b] — Programação, Arquitetura de Sistemas, Design de UI e Roteiro Educacional",
-			"[b]Lucas Gabriel Cerqueira[/b] — Programação, Mecânicas de Gameplay, Level Design e Integração"
+			"[b]Diogo dos Santos de Jesus:[/b] Programação, Arquitetura de Sistemas, Design de UI e Roteiro Educacional",
+			"[b]Lucas Gabriel Cerqueira:[/b] Programação, Mecânicas de Gameplay, Level Design e Integração"
 		]
 	},
 	{
@@ -24,9 +24,9 @@ const BLOCOS_CREDITOS := [
 		"titulo": "FONTES CIENTÍFICAS E REFERÊNCIAS",
 		"cor": Color("#EC407A"),
 		"itens": [
-			"[b]Ministério da Saúde (Brasil)[/b] — Calendário Nacional de Vacinação e notas técnicas",
-			"[b]Fundação Oswaldo Cruz (Fiocruz)[/b] — Informações históricas e imunobiológicos (BCG, Febre Amarela 17DD)",
-			"[b]Organização Mundial da Saúde (OMS / OPAS)[/b] — Diretrizes globais de imunização e combate a fake news"
+			"[b]Ministério da Saúde (Brasil):[/b] Calendário Nacional de Vacinação e notas técnicas",
+			"[b]Fundação Oswaldo Cruz (Fiocruz):[/b] Informações históricas e imunobiológicos (BCG, Febre Amarela 17DD)",
+			"[b]Organização Mundial da Saúde (OMS / OPAS):[/b] Diretrizes globais de imunização e combate a fake news"
 		]
 	},
 	{
