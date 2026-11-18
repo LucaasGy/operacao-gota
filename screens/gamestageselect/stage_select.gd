@@ -1,61 +1,64 @@
 extends Control
 
+# --- CONSTANTES ---
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SCENE_BRIEFING := "res://screens/gamestagebriefing/stage_briefing.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
-const TEX_CONCLUIDA: Texture2D = preload("res://sprites/gamemenu/completed.png")
-const TEX_ATUAL: Texture2D = preload("res://sprites/gamemenu/syringe2.png")
-const TEX_BLOQUEADA: Texture2D = preload("res://sprites/gamemenu/locked.png")
+const TEX_COMPLETED: Texture2D = preload("res://sprites/gamemenu/completed.png")
+const TEX_CURRENT: Texture2D = preload("res://sprites/gamemenu/syringe2.png")
+const TEX_LOCKED: Texture2D = preload("res://sprites/gamemenu/locked.png")
 
-const ALAS_MAPA := [
+# Configuração espacial e identidade visual das 5 alas no mapa do hospital
+const MAP_WINGS := [
 	{
 		"id": "bcg",
-		"numero": "01",
-		"andar": "1º ANDAR",
-		"nome": "Recepção",
-		"vacina": "Tuberculose",
-		"cor": Color("#EC407A"), # Rosa
-		"pos_rel": Vector2(0.14, 0.66)
+		"number": "01",
+		"floor": "1º ANDAR",
+		"name": "Recepção",
+		"vaccine": "Tuberculose",
+		"color": Color("#EC407A"), # Rosa
+		"rel_pos": Vector2(0.14, 0.66)
 	},
 	{
 		"id": "febre_amarela",
-		"numero": "02",
-		"andar": "2º ANDAR",
-		"nome": "Pediatria",
-		"vacina": "Febre Amarela",
-		"cor": Color("#FFCA28"), # Amarelo
-		"pos_rel": Vector2(0.32, 0.42)
+		"number": "02",
+		"floor": "2º ANDAR",
+		"name": "Pediatria",
+		"vaccine": "Febre Amarela",
+		"color": Color("#FFCA28"), # Amarelo
+		"rel_pos": Vector2(0.32, 0.42)
 	},
 	{
 		"id": "hepatite_b",
-		"numero": "03",
-		"andar": "3º ANDAR",
-		"nome": "Bloco Operatório",
-		"vacina": "Hepatite B",
-		"cor": Color("#E53935"), # Vermelho
-		"pos_rel": Vector2(0.50, 0.62)
+		"number": "03",
+		"floor": "3º ANDAR",
+		"name": "Bloco Operatório",
+		"vaccine": "Hepatite B",
+		"color": Color("#E53935"), # Vermelho
+		"rel_pos": Vector2(0.50, 0.62)
 	},
 	{
 		"id": "triplice_viral",
-		"numero": "04",
-		"andar": "4º ANDAR",
-		"nome": "Laboratório",
-		"vacina": "Tríplice Viral",
-		"cor": Color("#2196F3"), # Azul
-		"pos_rel": Vector2(0.68, 0.38)
+		"number": "04",
+		"floor": "4º ANDAR",
+		"name": "Laboratório",
+		"vaccine": "Tríplice Viral",
+		"color": Color("#2196F3"), # Azul
+		"rel_pos": Vector2(0.68, 0.38)
 	},
 	{
 		"id": "covid19",
-		"numero": "05",
-		"andar": "5º ANDAR",
-		"nome": "UTI Central",
-		"vacina": "COVID-19",
-		"cor": Color("#43A047"), # Verde
-		"pos_rel": Vector2(0.86, 0.56)
+		"number": "05",
+		"floor": "5º ANDAR",
+		"name": "UTI Central",
+		"vaccine": "COVID-19",
+		"color": Color("#43A047"), # Verde
+		"rel_pos": Vector2(0.86, 0.56)
 	}
 ]
 
+# --- REFERÊNCIAS AOS NÓS ---
 @onready var nodes_canvas: Control = %NodesCanvas
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var legend_label: Label = %LegendLabel
@@ -63,371 +66,397 @@ const ALAS_MAPA := [
 @onready var loading_title_label: Label = %LoadingTitleLabel
 @onready var loading_progress_bar: ProgressBar = %LoadingProgressBar
 
-var vacinas_concluidas: Array[String] = []
-var carregando_briefing: bool = false
+# --- VARIÁVEIS DE ESTADO ---
+var completed_vaccines: Array[String] = []
+var is_loading_briefing: bool = false
 var pulse_tween: Tween
+
 
 func _ready() -> void:
 	get_tree().paused = false
 	%BackButton.pressed.connect(_on_back_pressed)
-	
-	_carregar_progresso()
-	_ajustar_particulas()
-	get_viewport().size_changed.connect(_ajustar_particulas)
-	
+
+	_load_progress()
+	_adjust_particles()
+	get_viewport().size_changed.connect(_adjust_particles)
+
 	await get_tree().process_frame
-	_desenhar_mapa()
-	nodes_canvas.resized.connect(_desenhar_mapa)
+	_draw_map()
+	nodes_canvas.resized.connect(_draw_map)
 
-func _ajustar_particulas() -> void:
-	var tamanho_tela := get_viewport_rect().size
-	smoke_particles.position = Vector2(tamanho_tela.x * 0.5, tamanho_tela.y)
-	var mat := smoke_particles.process_material as ParticleProcessMaterial
-	if mat:
-		mat.emission_box_extents = Vector3(tamanho_tela.x * 0.5, 25.0, 1.0)
 
-func _carregar_progresso() -> void:
+func _adjust_particles() -> void:
+	var screen_size := get_viewport_rect().size
+	smoke_particles.position = Vector2(screen_size.x * 0.5, screen_size.y)
+	var particle_material := smoke_particles.process_material as ParticleProcessMaterial
+	if particle_material != null:
+		particle_material.emission_box_extents = Vector3(screen_size.x * 0.5, 25.0, 1.0)
+
+
+# Carrega a lista de alas já concluídas no arquivo de progresso
+func _load_progress() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
-		var salvas = config.get_value("progresso", "desbloqueadas", [])
-		vacinas_concluidas.assign(salvas)
+		var saved_list = config.get_value("progresso", "desbloqueadas", [])
+		completed_vaccines.assign(saved_list)
 	else:
-		vacinas_concluidas = []
+		completed_vaccines = []
 
-func _obter_estado_ala(indice: int) -> String:
-	var id_ala: String = ALAS_MAPA[indice]["id"]
-	if vacinas_concluidas.has(id_ala):
-		return "concluida"
-	if indice == 0 or vacinas_concluidas.has(ALAS_MAPA[indice - 1]["id"]):
-		return "disponivel"
-	return "bloqueada"
 
-func _desenhar_mapa() -> void:
-	if pulse_tween and pulse_tween.is_valid():
+# Retorna o estado da ala ("completed", "available" ou "locked") com base no desbloqueio sequencial
+func _get_wing_state(index: int) -> String:
+	var wing_id: String = MAP_WINGS[index]["id"]
+	if completed_vaccines.has(wing_id):
+		return "completed"
+	if index == 0 or completed_vaccines.has(MAP_WINGS[index - 1]["id"]):
+		return "available"
+	return "locked"
+
+
+# Desenha trilhas, auras, nós clicáveis e placas das alas proporcionalmente ao tamanho do canvas
+func _draw_map() -> void:
+	if pulse_tween != null and pulse_tween.is_valid():
 		pulse_tween.kill()
-	
+
 	for child in nodes_canvas.get_children():
 		child.queue_free()
-	
-	var area := nodes_canvas.size
-	if area.x <= 0 or area.y <= 0:
+
+	var canvas_size := nodes_canvas.size
+	if canvas_size.x <= 0.0 or canvas_size.y <= 0.0:
 		return
-	
-	var raio_no := 44.0
-	var centros: Array[Vector2] = []
-	for dados in ALAS_MAPA:
-		centros.append(Vector2(area.x * dados["pos_rel"].x, area.y * dados["pos_rel"].y))
-	
-	for i in range(centros.size() - 1):
-		var estado_prox := _obter_estado_ala(i + 1)
-		var cor_trilha := Color(0.85, 0.90, 0.95, 0.55)
-		if estado_prox == "concluida":
-			cor_trilha = Color("#00E676")
-		elif estado_prox == "disponivel":
-			cor_trilha = Color("#4FC3F7")
-		
-		_criar_linha_tracejada(centros[i], centros[i + 1], cor_trilha)
-	
-	var total_concluidas := 0
-	var botoes_fases: Array[Button] = []
-	var btn_foco_inicial: Button = null
-	
-	for i in range(ALAS_MAPA.size()):
-		var dados: Dictionary = ALAS_MAPA[i]
-		var estado := _obter_estado_ala(i)
-		if estado == "concluida":
-			total_concluidas += 1
-		var centro := centros[i]
-		
-		if estado == "disponivel":
-			var raio_aura := raio_no + 14.0
+
+	var node_radius := 44.0
+	var centers: Array[Vector2] = []
+	for wing_data in MAP_WINGS:
+		centers.append(Vector2(canvas_size.x * wing_data["rel_pos"].x, canvas_size.y * wing_data["rel_pos"].y))
+
+	# Desenha as trilhas tracejadas conectando as alas em sequência
+	for i in range(centers.size() - 1):
+		var next_state := _get_wing_state(i + 1)
+		var trail_color := Color(0.85, 0.90, 0.95, 0.55)
+		if next_state == "completed":
+			trail_color = Color("#00E676")
+		elif next_state == "available":
+			trail_color = Color("#4FC3F7")
+
+		_create_dashed_line(centers[i], centers[i + 1], trail_color)
+
+	var completed_count := 0
+	var stage_buttons: Array[Button] = []
+	var initial_focus_button: Button = null
+
+	for i in range(MAP_WINGS.size()):
+		var wing_data: Dictionary = MAP_WINGS[i]
+		var state := _get_wing_state(i)
+		if state == "completed":
+			completed_count += 1
+		var center := centers[i]
+
+		# Aura pulsante para destacar a próxima ala disponível
+		if state == "available":
+			var aura_radius := node_radius + 14.0
 			var aura := Panel.new()
 			aura.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			aura.size = Vector2(raio_aura * 2.0, raio_aura * 2.0)
-			aura.position = centro - Vector2(raio_aura, raio_aura)
-			aura.pivot_offset = Vector2(raio_aura, raio_aura)
-			
-			var style_aura := StyleBoxFlat.new()
-			style_aura.set_corner_radius_all(int(raio_aura))
-			style_aura.bg_color = Color(0.129, 0.588, 0.953, 0.25)
-			style_aura.border_width_left = 3
-			style_aura.border_width_top = 3
-			style_aura.border_width_right = 3
-			style_aura.border_width_bottom = 3
-			style_aura.border_color = Color(0.506, 0.831, 0.980, 0.9)
-			aura.add_theme_stylebox_override("panel", style_aura)
+			aura.size = Vector2(aura_radius * 2.0, aura_radius * 2.0)
+			aura.position = center - Vector2(aura_radius, aura_radius)
+			aura.pivot_offset = Vector2(aura_radius, aura_radius)
+
+			var aura_style := StyleBoxFlat.new()
+			aura_style.set_corner_radius_all(int(aura_radius))
+			aura_style.bg_color = Color(0.129, 0.588, 0.953, 0.25)
+			aura_style.border_width_left = 3
+			aura_style.border_width_top = 3
+			aura_style.border_width_right = 3
+			aura_style.border_width_bottom = 3
+			aura_style.border_color = Color(0.506, 0.831, 0.980, 0.9)
+			aura.add_theme_stylebox_override("panel", aura_style)
 			nodes_canvas.add_child(aura)
-			
+
 			pulse_tween = create_tween().set_loops()
 			pulse_tween.tween_property(aura, "scale", Vector2(1.16, 1.16), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			pulse_tween.tween_property(aura, "scale", Vector2(0.98, 0.98), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		
+
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(raio_no * 2.0, raio_no * 2.0)
-		btn.size = Vector2(raio_no * 2.0, raio_no * 2.0)
-		btn.position = centro - Vector2(raio_no, raio_no)
-		btn.pivot_offset = Vector2(raio_no, raio_no)
+		btn.custom_minimum_size = Vector2(node_radius * 2.0, node_radius * 2.0)
+		btn.size = Vector2(node_radius * 2.0, node_radius * 2.0)
+		btn.position = center - Vector2(node_radius, node_radius)
+		btn.pivot_offset = Vector2(node_radius, node_radius)
 		btn.focus_mode = Control.FOCUS_ALL
-		
-		var style_circ := StyleBoxFlat.new()
-		style_circ.set_corner_radius_all(int(raio_no))
-		style_circ.border_width_left = 4
-		style_circ.border_width_top = 4
-		style_circ.border_width_right = 4
-		style_circ.border_width_bottom = 7
-		style_circ.shadow_color = Color(0.04, 0.08, 0.16, 0.45)
-		style_circ.shadow_size = 12
-		style_circ.shadow_offset = Vector2(0, 5)
-		
-		var icone_rect := TextureRect.new()
-		icone_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icone_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icone_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var margem_icone := 16.0
-		icone_rect.position = Vector2(margem_icone, margem_icone - 2.0)
-		icone_rect.size = Vector2(raio_no * 2.0 - margem_icone * 2.0, raio_no * 2.0 - margem_icone * 2.0)
-		
-		if estado == "concluida":
-			icone_rect.texture = TEX_CONCLUIDA
-			style_circ.bg_color = Color(0.94, 0.99, 0.96, 0.96)
-			style_circ.border_color = Color("#00E676")
-			
-			var style_hov := style_circ.duplicate()
-			style_hov.bg_color = Color(0.84, 0.98, 0.90, 1.0)
-			var style_foc := style_hov.duplicate()
-			style_foc.border_color = Color("#00B0FF")
-			style_foc.border_width_left = 5
-			style_foc.border_width_top = 5
-			style_foc.border_width_right = 5
-			style_foc.border_width_bottom = 8
-			
-			btn.add_theme_stylebox_override("normal", style_circ)
-			btn.add_theme_stylebox_override("hover", style_hov)
-			btn.add_theme_stylebox_override("pressed", style_hov)
-			btn.add_theme_stylebox_override("focus", style_foc)
-			btn.pressed.connect(_iniciar_transicao_briefing.bind(i))
-			_conectar_zoom_hover(btn)
-			botoes_fases.append(btn)
-			if btn_foco_inicial == null:
-				btn_foco_inicial = btn
-			
-		elif estado == "disponivel":
-			icone_rect.texture = TEX_ATUAL
-			style_circ.bg_color = Color("#1976D2")
-			style_circ.border_color = Color("#81D4FA")
-			
-			var style_hov := style_circ.duplicate()
-			style_hov.bg_color = Color("#2196F3")
-			var style_foc := style_hov.duplicate()
-			style_foc.border_color = Color("#00E676")
-			style_foc.border_width_left = 5
-			style_foc.border_width_top = 5
-			style_foc.border_width_right = 5
-			style_foc.border_width_bottom = 8
-			
-			btn.add_theme_stylebox_override("normal", style_circ)
-			btn.add_theme_stylebox_override("hover", style_hov)
-			btn.add_theme_stylebox_override("pressed", style_hov)
-			btn.add_theme_stylebox_override("focus", style_foc)
-			btn.pressed.connect(_iniciar_transicao_briefing.bind(i))
-			_conectar_zoom_hover(btn)
-			botoes_fases.append(btn)
-			btn_foco_inicial = btn
-			
+
+		var circle_style := StyleBoxFlat.new()
+		circle_style.set_corner_radius_all(int(node_radius))
+		circle_style.border_width_left = 4
+		circle_style.border_width_top = 4
+		circle_style.border_width_right = 4
+		circle_style.border_width_bottom = 7
+		circle_style.shadow_color = Color(0.04, 0.08, 0.16, 0.45)
+		circle_style.shadow_size = 12
+		circle_style.shadow_offset = Vector2(0, 5)
+
+		var icon_rect := TextureRect.new()
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var icon_margin := 16.0
+		icon_rect.position = Vector2(icon_margin, icon_margin - 2.0)
+		icon_rect.size = Vector2(node_radius * 2.0 - icon_margin * 2.0, node_radius * 2.0 - icon_margin * 2.0)
+
+		if state == "completed":
+			icon_rect.texture = TEX_COMPLETED
+			circle_style.bg_color = Color(0.94, 0.99, 0.96, 0.96)
+			circle_style.border_color = Color("#00E676")
+
+			var hover_style := circle_style.duplicate()
+			hover_style.bg_color = Color(0.84, 0.98, 0.90, 1.0)
+			var focus_style := hover_style.duplicate()
+			focus_style.border_color = Color("#00B0FF")
+			focus_style.border_width_left = 5
+			focus_style.border_width_top = 5
+			focus_style.border_width_right = 5
+			focus_style.border_width_bottom = 8
+
+			btn.add_theme_stylebox_override("normal", circle_style)
+			btn.add_theme_stylebox_override("hover", hover_style)
+			btn.add_theme_stylebox_override("pressed", hover_style)
+			btn.add_theme_stylebox_override("focus", focus_style)
+			btn.pressed.connect(_start_briefing_transition.bind(i))
+			_connect_hover_zoom(btn)
+			stage_buttons.append(btn)
+			if initial_focus_button == null:
+				initial_focus_button = btn
+
+		elif state == "available":
+			icon_rect.texture = TEX_CURRENT
+			circle_style.bg_color = Color("#1976D2")
+			circle_style.border_color = Color("#81D4FA")
+
+			var hover_style := circle_style.duplicate()
+			hover_style.bg_color = Color("#2196F3")
+			var focus_style := hover_style.duplicate()
+			focus_style.border_color = Color("#00E676")
+			focus_style.border_width_left = 5
+			focus_style.border_width_top = 5
+			focus_style.border_width_right = 5
+			focus_style.border_width_bottom = 8
+
+			btn.add_theme_stylebox_override("normal", circle_style)
+			btn.add_theme_stylebox_override("hover", hover_style)
+			btn.add_theme_stylebox_override("pressed", hover_style)
+			btn.add_theme_stylebox_override("focus", focus_style)
+			btn.pressed.connect(_start_briefing_transition.bind(i))
+			_connect_hover_zoom(btn)
+			stage_buttons.append(btn)
+			initial_focus_button = btn
+
 		else:
-			icone_rect.texture = TEX_BLOQUEADA
+			icon_rect.texture = TEX_LOCKED
 			btn.disabled = true
 			btn.focus_mode = Control.FOCUS_NONE
-			
-			style_circ.bg_color = Color(0.15, 0.20, 0.26, 0.90)
-			style_circ.border_color = Color("#607D8B")
-			btn.add_theme_stylebox_override("disabled", style_circ)
-		
-		btn.add_child(icone_rect)
+
+			circle_style.bg_color = Color(0.15, 0.20, 0.26, 0.90)
+			circle_style.border_color = Color("#607D8B")
+			btn.add_theme_stylebox_override("disabled", circle_style)
+
+		btn.add_child(icon_rect)
 		nodes_canvas.add_child(btn)
-		
+
+		# Monta a placa descritiva exibida abaixo de cada nó da ala
+		var is_unlocked := (state != "locked")
 		var tag_panel := PanelContainer.new()
-		var style_tag := StyleBoxFlat.new()
-		style_tag.bg_color = Color(1, 1, 1, 0.96) if estado != "bloqueada" else Color(0.15, 0.20, 0.26, 0.92)
-		style_tag.border_width_left = 6
-		style_tag.border_width_top = 2
-		style_tag.border_width_right = 2
-		style_tag.border_width_bottom = 4
-		style_tag.border_color = dados["cor"] if estado != "bloqueada" else Color("#607D8B")
-		style_tag.set_corner_radius_all(10)
-		style_tag.content_margin_left = 12
-		style_tag.content_margin_top = 6
-		style_tag.content_margin_right = 14
-		style_tag.content_margin_bottom = 6
-		style_tag.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
-		style_tag.shadow_size = 10
-		style_tag.shadow_offset = Vector2(0, 4)
-		tag_panel.add_theme_stylebox_override("panel", style_tag)
-		
+		var tag_style := StyleBoxFlat.new()
+		tag_style.bg_color = Color(1, 1, 1, 0.96) if is_unlocked else Color(0.15, 0.20, 0.26, 0.92)
+		tag_style.border_width_left = 6
+		tag_style.border_width_top = 2
+		tag_style.border_width_right = 2
+		tag_style.border_width_bottom = 4
+		tag_style.border_color = wing_data["color"] if is_unlocked else Color("#607D8B")
+		tag_style.set_corner_radius_all(10)
+		tag_style.content_margin_left = 12
+		tag_style.content_margin_top = 6
+		tag_style.content_margin_right = 14
+		tag_style.content_margin_bottom = 6
+		tag_style.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
+		tag_style.shadow_size = 10
+		tag_style.shadow_offset = Vector2(0, 4)
+		tag_panel.add_theme_stylebox_override("panel", tag_style)
+
 		var tag_vbox := VBoxContainer.new()
 		tag_vbox.add_theme_constant_override("separation", 1)
 		tag_panel.add_child(tag_vbox)
-		
-		var lbl_fase := Label.new()
-		lbl_fase.text = "FASE " + dados["numero"] + " • " + dados["andar"]
-		lbl_fase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl_fase.add_theme_font_size_override("font_size", 10)
-		lbl_fase.add_theme_color_override("font_color", Color("#546E7A") if estado != "bloqueada" else Color("#90A4AE"))
-		tag_vbox.add_child(lbl_fase)
-		
-		var lbl_nome := Label.new()
-		lbl_nome.text = dados["nome"]
-		lbl_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl_nome.add_theme_font_size_override("font_size", 15)
-		lbl_nome.add_theme_color_override("font_color", Color("#1C262E") if estado != "bloqueada" else Color("#ECEFF1"))
-		tag_vbox.add_child(lbl_nome)
-		
-		var lbl_sub := Label.new()
-		lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl_sub.add_theme_font_size_override("font_size", 12)
-		if estado == "bloqueada":
-			lbl_sub.text = "Bloqueado"
-			lbl_sub.add_theme_color_override("font_color", Color("#90A4AE"))
-		elif estado == "concluida":
-			lbl_sub.text = "✓ " + dados["vacina"]
-			lbl_sub.add_theme_color_override("font_color", Color("#008947"))
+
+		var phase_label := Label.new()
+		phase_label.text = "FASE " + wing_data["number"] + " • " + wing_data["floor"]
+		phase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		phase_label.add_theme_font_size_override("font_size", 10)
+		phase_label.add_theme_color_override("font_color", Color("#546E7A") if is_unlocked else Color("#90A4AE"))
+		tag_vbox.add_child(phase_label)
+
+		var name_label := Label.new()
+		name_label.text = wing_data["name"]
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_font_size_override("font_size", 15)
+		name_label.add_theme_color_override("font_color", Color("#1C262E") if is_unlocked else Color("#ECEFF1"))
+		tag_vbox.add_child(name_label)
+
+		var subtitle_label := Label.new()
+		subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		subtitle_label.add_theme_font_size_override("font_size", 12)
+		if state == "locked":
+			subtitle_label.text = "Bloqueado"
+			subtitle_label.add_theme_color_override("font_color", Color("#90A4AE"))
+		elif state == "completed":
+			subtitle_label.text = "✓ " + wing_data["vaccine"]
+			subtitle_label.add_theme_color_override("font_color", Color("#008947"))
 		else:
-			lbl_sub.text = "▶ " + dados["vacina"]
-			lbl_sub.add_theme_color_override("font_color", Color("#1976D2"))
-		tag_vbox.add_child(lbl_sub)
-		
+			subtitle_label.text = "▶ " + wing_data["vaccine"]
+			subtitle_label.add_theme_color_override("font_color", Color("#1976D2"))
+		tag_vbox.add_child(subtitle_label)
+
 		nodes_canvas.add_child(tag_panel)
 		tag_panel.reset_size()
-		tag_panel.position = Vector2(centro.x - tag_panel.size.x * 0.5, centro.y + raio_no + 10.0)
-	
-	# Amarra a navegação por setas entre as fases desbloqueadas e o botão VOLTAR no cabeçalho
-	var back_btn: Button = %BackButton
-	if botoes_fases.size() > 0:
-		back_btn.focus_neighbor_bottom = botoes_fases[0].get_path()
-		for idx in range(botoes_fases.size()):
-			var b := botoes_fases[idx]
-			b.focus_neighbor_top = back_btn.get_path()
-			if idx > 0:
-				b.focus_neighbor_left = botoes_fases[idx - 1].get_path()
-			if idx < botoes_fases.size() - 1:
-				b.focus_neighbor_right = botoes_fases[idx + 1].get_path()
-	
-	if btn_foco_inicial != null:
-		btn_foco_inicial.grab_focus()
+		tag_panel.position = Vector2(center.x - tag_panel.size.x * 0.5, center.y + node_radius + 10.0)
 
-func _atualizar_legenda_superior(total_concluidas: int) -> void:
+	# Atualiza a legenda superior com a contagem real de alas concluídas
+	_update_top_legend(completed_count)
+
+	# Conecta a navegação por setas entre as alas desbloqueadas e o botão Voltar
+	var back_btn: Button = %BackButton
+	if stage_buttons.size() > 0:
+		back_btn.focus_neighbor_bottom = stage_buttons[0].get_path()
+		for idx in range(stage_buttons.size()):
+			var stage_btn := stage_buttons[idx]
+			stage_btn.focus_neighbor_top = back_btn.get_path()
+			if idx > 0:
+				stage_btn.focus_neighbor_left = stage_buttons[idx - 1].get_path()
+			if idx < stage_buttons.size() - 1:
+				stage_btn.focus_neighbor_right = stage_buttons[idx + 1].get_path()
+
+	if initial_focus_button != null:
+		initial_focus_button.grab_focus()
+
+
+# Reconstrói a legenda superior com os ícones oficiais e a contagem real de alas concluídas
+func _update_top_legend(completed_count: int) -> void:
 	var parent_legend := legend_label.get_parent()
 	legend_label.visible = false
-	
-	# Evita duplicar a legenda customizada ao redimensionar a janela
-	var antiga := parent_legend.get_node_or_null("CustomLegendHBox")
-	if antiga:
-		antiga.queue_free()
-	
+
+	# Remove imediatamente a legenda anterior antes de recriar, evitando colisão de nomes no mesmo frame
+	var previous_legend := parent_legend.get_node_or_null("CustomLegendHBox")
+	if previous_legend != null:
+		parent_legend.remove_child(previous_legend)
+		previous_legend.queue_free()
+
 	var hbox := HBoxContainer.new()
 	hbox.name = "CustomLegendHBox"
 	hbox.add_theme_constant_override("separation", 10)
 	parent_legend.add_child(hbox)
-	
-	var itens := [
-		{"tex": TEX_CONCLUIDA, "texto": "Concluída (%d/%d)" % [total_concluidas, ALAS_MAPA.size()]},
-		{"tex": TEX_ATUAL, "texto": "Atual"},
-		{"tex": TEX_BLOQUEADA, "texto": "Bloqueada"}
+
+	var legend_items := [
+		{"tex": TEX_COMPLETED, "text": "Concluída (%d/%d)" % [completed_count, MAP_WINGS.size()]},
+		{"tex": TEX_CURRENT, "text": "Atual"},
+		{"tex": TEX_LOCKED, "text": "Bloqueada"}
 	]
-	
-	for idx in range(itens.size()):
-		var item: Dictionary = itens[idx]
+
+	for idx in range(legend_items.size()):
+		var item: Dictionary = legend_items[idx]
 		var icon := TextureRect.new()
 		icon.texture = item["tex"]
 		icon.custom_minimum_size = Vector2(20, 20)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		hbox.add_child(icon)
-		
-		var lbl := Label.new()
-		lbl.text = item["texto"]
-		lbl.add_theme_font_size_override("font_size", 14)
-		lbl.add_theme_color_override("font_color", Color("#1C262E"))
-		hbox.add_child(lbl)
-		
-		if idx < itens.size() - 1:
-			var sep := Label.new()
-			sep.text = "•"
-			sep.add_theme_font_size_override("font_size", 14)
-			sep.add_theme_color_override("font_color", Color("#78909C"))
-			hbox.add_child(sep)
 
-func _conectar_zoom_hover(btn: Button) -> void:
-	var ampliar := func():
-		var tw := create_tween()
-		tw.tween_property(btn, "scale", Vector2(1.10, 1.10), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var restaurar := func():
+		var label := Label.new()
+		label.text = item["text"]
+		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_color_override("font_color", Color("#1C262E"))
+		hbox.add_child(label)
+
+		if idx < legend_items.size() - 1:
+			var separator := Label.new()
+			separator.text = "•"
+			separator.add_theme_font_size_override("font_size", 14)
+			separator.add_theme_color_override("font_color", Color("#78909C"))
+			hbox.add_child(separator)
+
+
+# Aplica animação suave de zoom quando o botão recebe hover ou foco
+func _connect_hover_zoom(btn: Button) -> void:
+	var scale_up := func() -> void:
+		var tween := create_tween()
+		tween.tween_property(btn, "scale", Vector2(1.10, 1.10), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var scale_reset := func() -> void:
 		if not btn.has_focus() and not btn.is_hovered():
-			var tw := create_tween()
-			tw.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.14).set_trans(Tween.TRANS_SINE)
-	
-	btn.mouse_entered.connect(ampliar)
-	btn.mouse_exited.connect(restaurar)
-	btn.focus_entered.connect(ampliar)
-	btn.focus_exited.connect(restaurar)
+			var tween := create_tween()
+			tween.tween_property(btn, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_SINE)
 
-func _criar_linha_tracejada(inicio: Vector2, fim: Vector2, cor: Color) -> void:
-	var distancia := inicio.distance_to(fim)
-	var direcao := (fim - inicio).normalized()
-	var tamanho_traco := 11.0
-	var espaco := 9.0
-	var passo := tamanho_traco + espaco
-	var atual := 0.0
-	
-	while atual < distancia:
-		var p1 := inicio + direcao * atual
-		var p2 := inicio + direcao * minf(atual + tamanho_traco, distancia)
-		
-		var sombra := Line2D.new()
-		sombra.add_point(p1 + Vector2(0, 2))
-		sombra.add_point(p2 + Vector2(0, 2))
-		sombra.width = 5.0
-		sombra.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		sombra.end_cap_mode = Line2D.LINE_CAP_ROUND
-		sombra.default_color = Color(0.0, 0.0, 0.0, 0.35)
-		nodes_canvas.add_child(sombra)
-		
-		var seg := Line2D.new()
-		seg.add_point(p1)
-		seg.add_point(p2)
-		seg.width = 4.0
-		seg.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		seg.end_cap_mode = Line2D.LINE_CAP_ROUND
-		seg.default_color = cor
-		nodes_canvas.add_child(seg)
-		atual += passo
+	btn.mouse_entered.connect(scale_up)
+	btn.mouse_exited.connect(scale_reset)
+	btn.focus_entered.connect(scale_up)
+	btn.focus_exited.connect(scale_reset)
 
-func _iniciar_transicao_briefing(indice: int) -> void:
-	if carregando_briefing:
+
+# Desenha uma linha tracejada com sombra ligando duas alas no mapa
+func _create_dashed_line(start_pos: Vector2, end_pos: Vector2, color: Color) -> void:
+	var distance := start_pos.distance_to(end_pos)
+	var direction := (end_pos - start_pos).normalized()
+	var dash_length := 11.0
+	var gap_length := 9.0
+	var step := dash_length + gap_length
+	var current_dist := 0.0
+
+	while current_dist < distance:
+		var p1 := start_pos + direction * current_dist
+		var p2 := start_pos + direction * minf(current_dist + dash_length, distance)
+
+		var shadow := Line2D.new()
+		shadow.add_point(p1 + Vector2(0, 2))
+		shadow.add_point(p2 + Vector2(0, 2))
+		shadow.width = 5.0
+		shadow.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		shadow.end_cap_mode = Line2D.LINE_CAP_ROUND
+		shadow.default_color = Color(0.0, 0.0, 0.0, 0.35)
+		nodes_canvas.add_child(shadow)
+
+		var segment := Line2D.new()
+		segment.add_point(p1)
+		segment.add_point(p2)
+		segment.width = 4.0
+		segment.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		segment.end_cap_mode = Line2D.LINE_CAP_ROUND
+		segment.default_color = color
+		nodes_canvas.add_child(segment)
+		current_dist += step
+
+
+# Grava a ala selecionada na sessão, exibe a barra de carregamento e abre o Briefing
+func _start_briefing_transition(index: int) -> void:
+	if is_loading_briefing:
 		return
-	carregando_briefing = true
-	
-	var dados: Dictionary = ALAS_MAPA[indice]
-	
+	is_loading_briefing = true
+
+	var wing_data: Dictionary = MAP_WINGS[index]
+
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
-	config.set_value("sessao", "ala_selecionada", dados["id"])
+	config.set_value("sessao", "ala_selecionada", wing_data["id"])
 	config.save(SAVE_PATH)
-	
-	loading_title_label.text = "INFILTRANDO EM: %s..." % dados["nome"].to_upper()
+
+	loading_title_label.text = "INFILTRANDO EM: %s..." % wing_data["name"].to_upper()
 	loading_progress_bar.value = 0.0
 	loading_overlay.visible = true
-	
+
 	var tween := create_tween()
 	tween.tween_property(loading_progress_bar, "value", 100.0, 1.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await tween.finished
-	
+
 	if ResourceLoader.exists(SCENE_BRIEFING):
 		get_tree().change_scene_to_file(SCENE_BRIEFING)
 	else:
 		loading_overlay.visible = false
-		carregando_briefing = false
+		is_loading_briefing = false
 		push_warning("Cena de Briefing ainda não criada: " + SCENE_BRIEFING)
+
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)

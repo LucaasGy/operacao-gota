@@ -1,17 +1,23 @@
 extends Control
 
+# --- SINAIS ---
+signal overlay_closed
+
+# --- CONSTANTES ---
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
-const ACOES_MAPEAVEIS := [
-	{"id": "up", "rotulo": "Mover Cima", "candidatas": ["up", "move_up"], "padroes": [KEY_W, KEY_UP]},
-	{"id": "down", "rotulo": "Mover Baixo", "candidatas": ["down", "move_down"], "padroes": [KEY_S, KEY_DOWN]},
-	{"id": "left", "rotulo": "Mover Esquerda", "candidatas": ["left", "move_left"], "padroes": [KEY_A, KEY_LEFT]},
-	{"id": "right", "rotulo": "Mover Direita", "candidatas": ["right", "move_right"], "padroes": [KEY_D, KEY_RIGHT]},
-	{"id": "epi", "rotulo": "Ativar Escudo EPI", "candidatas": ["epi"], "padroes": [KEY_SPACE, KEY_E]},
-	{"id": "pause", "rotulo": "Pausar Jogo", "candidatas": ["pause"], "padroes": [KEY_ESCAPE, KEY_P]}
+# Definição das ações remapeáveis na tela de opções e suas teclas padrão
+const MAPPABLE_ACTIONS := [
+	{"id": "up", "label": "Mover Cima", "candidates": ["up", "move_up"], "defaults": [KEY_W, KEY_UP]},
+	{"id": "down", "label": "Mover Baixo", "candidates": ["down", "move_down"], "defaults": [KEY_S, KEY_DOWN]},
+	{"id": "left", "label": "Mover Esquerda", "candidates": ["left", "move_left"], "defaults": [KEY_A, KEY_LEFT]},
+	{"id": "right", "label": "Mover Direita", "candidates": ["right", "move_right"], "defaults": [KEY_D, KEY_RIGHT]},
+	{"id": "epi", "label": "Ativar Escudo EPI", "candidates": ["epi"], "defaults": [KEY_SPACE, KEY_E]},
+	{"id": "pause", "label": "Pausar Jogo", "candidates": ["pause"], "defaults": [KEY_ESCAPE, KEY_P]}
 ]
 
+# --- REFERÊNCIAS AOS NÓS ---
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var master_slider: HSlider = %MasterSlider
 @onready var master_percent_label: Label = %MasterPercentLabel
@@ -30,19 +36,20 @@ const ACOES_MAPEAVEIS := [
 @onready var cancel_button: Button = %CancelButton
 @onready var back_button: Button = %BackButton
 
-var confirmando_reset: bool = false
-var modo_overlay: bool = false
-signal overlay_fechado
-var _snapshot_inicial: Dictionary = {}
+# --- VARIÁVEIS DE ESTADO ---
+var is_confirming_reset: bool = false
+var is_overlay_mode: bool = false
+var current_key_capture: Dictionary = {}
+var keybind_buttons: Dictionary = {}
+var current_keybinds: Dictionary = {}
+var _initial_snapshot: Dictionary = {}
 
-var captura_atual: Dictionary = {}
-var botoes_teclas: Dictionary = {}
-var teclas_atuais: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	
-	if modo_overlay:
+
+	if is_overlay_mode:
+		# No modo overlay (aberto pelo PauseMenu), oculta fundo próprio e botão de resetar progresso
 		$FallbackBg.visible = false
 		$Background.visible = false
 		smoke_particles.visible = false
@@ -50,16 +57,22 @@ func _ready() -> void:
 		reset_progress_button.focus_mode = Control.FOCUS_NONE
 	else:
 		get_tree().paused = false
-		_ajustar_particulas()
-		get_viewport().size_changed.connect(_ajustar_particulas)
-	
-	_estilizar_switches_azuis()
-	_carregar_configuracoes()
-	_capturar_snapshot_inicial()
-	_construir_grade_teclas()
-	_configurar_sliders_e_vizinhos()
-	_configurar_navegacao_grade_e_rodape()
-	
+		_adjust_particles()
+		get_viewport().size_changed.connect(_adjust_particles)
+
+	_style_toggle_switches()
+	_load_settings()
+
+	# Aplica imediatamente os volumes carregados nos barramentos de áudio
+	_apply_bus_volume("Master", master_slider.value)
+	_apply_bus_volume("Music", music_slider.value)
+	_apply_bus_volume("SFX", sfx_slider.value)
+
+	_capture_initial_snapshot()
+	_build_keybinds_grid()
+	_configure_sliders_and_neighbors()
+	_configure_grid_and_footer_navigation()
+
 	master_slider.value_changed.connect(_on_master_changed)
 	music_slider.value_changed.connect(_on_music_changed)
 	sfx_slider.value_changed.connect(_on_sfx_changed)
@@ -72,58 +85,104 @@ func _ready() -> void:
 	cancel_button.pressed.connect(_on_cancel_pressed)
 	back_button.pressed.connect(_on_save_and_back_pressed)
 
-func _configurar_sliders_e_vizinhos() -> void:
-	var pares_sliders := [
+
+# Captura a próxima tecla pressionada quando um slot de remapeamento está em edição
+func _input(event: InputEvent) -> void:
+	if current_key_capture.is_empty():
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		get_viewport().set_input_as_handled()
+		var action_id: String = current_key_capture["id"]
+		var slot: int = current_key_capture["slot"]
+		var new_key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+
+		# ESC cancela a captura, exceto quando a própria ação remapeada é "pause"
+		if new_key != KEY_ESCAPE or action_id == "pause":
+			var key_pair: Array = current_keybinds[action_id]
+			var other_slot: int = 1 - slot
+			if key_pair[other_slot] == new_key:
+				key_pair[other_slot] = KEY_NONE
+				keybind_buttons[action_id][other_slot].text = "---"
+
+			key_pair[slot] = new_key
+			current_keybinds[action_id] = key_pair
+			_apply_and_save_action(action_id, key_pair)
+
+		keybind_buttons[action_id][slot].text = _format_key_name(current_keybinds[action_id][slot])
+		current_key_capture.clear()
+
+
+# Alterna o modo de edição de um HSlider focado ao pressionar Enter ou Espaço
+func _unhandled_input(event: InputEvent) -> void:
+	if not current_key_capture.is_empty():
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
+			var focused_control := get_viewport().gui_get_focus_owner()
+			if focused_control is HSlider:
+				var slider := focused_control as HSlider
+				slider.editable = not slider.editable
+				AudioManager.play_sfx("ui_click")
+				_update_slider_visual(slider, true, slider.editable)
+				get_viewport().set_input_as_handled()
+
+
+# --- CONFIGURAÇÃO DE VISUAL E NAVEGAÇÃO ---
+# Configura destaque visual dos sliders e os vizinhos de foco entre Áudio e Vídeo/Acessibilidade
+func _configure_sliders_and_neighbors() -> void:
+	var slider_items := [
 		{"slider": master_slider, "label": master_slider.get_parent().get_child(0) as Label, "percent": master_percent_label},
 		{"slider": music_slider, "label": music_slider.get_parent().get_child(0) as Label, "percent": music_percent_label},
 		{"slider": sfx_slider, "label": sfx_slider.get_parent().get_child(0) as Label, "percent": sfx_percent_label}
 	]
-	
-	var grabber_normal := master_slider.get_theme_icon("grabber")
-	
-	for item in pares_sliders:
-		var s: HSlider = item["slider"]
-		var lbl: Label = item["label"]
-		var pct: Label = item["percent"]
-		
-		s.editable = false
-		if grabber_normal:
-			s.add_theme_icon_override("grabber_disabled", grabber_normal)
-		
-		# Destaque visual claro na linha inteira quando o cursor do teclado está sobre o volume
-		s.focus_entered.connect(func():
-			if is_instance_valid(lbl):
-				lbl.add_theme_color_override("font_color", Color("#0077CC"))
-				lbl.text = "▶ " + lbl.text.trim_prefix("▶ ")
-			pct.add_theme_color_override("font_color", Color("#0077CC"))
-			_atualizar_visual_slider(s, true, s.editable)
+
+	var normal_grabber := master_slider.get_theme_icon("grabber")
+
+	for item in slider_items:
+		var slider: HSlider = item["slider"]
+		var title_label: Label = item["label"]
+		var percent_label: Label = item["percent"]
+
+		# Inicia travado para permitir navegação vertical livre até o jogador confirmar edição
+		slider.editable = false
+		if normal_grabber != null:
+			slider.add_theme_icon_override("grabber_disabled", normal_grabber)
+
+		slider.focus_entered.connect(func() -> void:
+			if is_instance_valid(title_label):
+				title_label.add_theme_color_override("font_color", Color("#0077CC"))
+				title_label.text = "▶ " + title_label.text.trim_prefix("▶ ")
+			percent_label.add_theme_color_override("font_color", Color("#0077CC"))
+			_update_slider_visual(slider, true, slider.editable)
 		)
-		s.focus_exited.connect(func():
-			s.editable = false
-			if is_instance_valid(lbl):
-				lbl.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
-				lbl.text = lbl.text.trim_prefix("▶ ")
-			pct.add_theme_color_override("font_color", Color("#1976D2"))
-			_atualizar_visual_slider(s, false, false)
+		slider.focus_exited.connect(func() -> void:
+			slider.editable = false
+			if is_instance_valid(title_label):
+				title_label.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
+				title_label.text = title_label.text.trim_prefix("▶ ")
+			percent_label.add_theme_color_override("font_color", Color("#1976D2"))
+			_update_slider_visual(slider, false, false)
 		)
-	
-	# Navegação horizontal limpa entre Áudio (esquerda) e Vídeo/Acessibilidade (direita)
+
+	# Navegação horizontal entre Áudio (esquerda) e Vídeo/Acessibilidade (direita)
 	master_slider.focus_neighbor_right = fullscreen_toggle.get_path()
 	music_slider.focus_neighbor_right = vsync_toggle.get_path()
 	sfx_slider.focus_neighbor_right = prologue_toggle.get_path()
-	
+
 	fullscreen_toggle.focus_neighbor_left = master_slider.get_path()
 	vsync_toggle.focus_neighbor_left = music_slider.get_path()
 	prologue_toggle.focus_neighbor_left = sfx_slider.get_path()
 	accessibility_toggle.focus_neighbor_left = sfx_slider.get_path()
-	
-	# Navegação vertical entre os sliders e o topo da seção de controles
+
+	# Navegação vertical contínua dos sliders até o botão de resetar teclas
 	master_slider.focus_neighbor_bottom = music_slider.get_path()
 	music_slider.focus_neighbor_top = master_slider.get_path()
 	music_slider.focus_neighbor_bottom = sfx_slider.get_path()
 	sfx_slider.focus_neighbor_top = music_slider.get_path()
 	sfx_slider.focus_neighbor_bottom = fullscreen_toggle.get_path()
-	
+
 	fullscreen_toggle.focus_neighbor_top = sfx_slider.get_path()
 	fullscreen_toggle.focus_neighbor_bottom = vsync_toggle.get_path()
 	vsync_toggle.focus_neighbor_top = fullscreen_toggle.get_path()
@@ -134,292 +193,258 @@ func _configurar_sliders_e_vizinhos() -> void:
 	accessibility_toggle.focus_neighbor_bottom = reset_keys_button.get_path()
 	reset_keys_button.focus_neighbor_top = accessibility_toggle.get_path()
 
-func _atualizar_visual_slider(slider: HSlider, focado: bool, editando: bool) -> void:
-	var track := slider.get_theme_stylebox("slider") as StyleBoxFlat
-	if track:
-		var nova_track := track.duplicate() as StyleBoxFlat
-		if editando:
-			nova_track.border_color = Color("#00C853")
-			nova_track.border_width_left = 2
-			nova_track.border_width_top = 2
-			nova_track.border_width_right = 2
-			nova_track.border_width_bottom = 2
-		elif focado:
-			nova_track.border_color = Color("#00B0FF")
-			nova_track.border_width_left = 2
-			nova_track.border_width_top = 2
-			nova_track.border_width_right = 2
-			nova_track.border_width_bottom = 2
-		else:
-			nova_track.border_color = Color(0.56, 0.66, 0.74, 1)
-			nova_track.border_width_left = 1
-			nova_track.border_width_top = 1
-			nova_track.border_width_right = 1
-			nova_track.border_width_bottom = 1
-		slider.add_theme_stylebox_override("slider", nova_track)
-	
-	var fill := slider.get_theme_stylebox("grabber_area") as StyleBoxFlat
-	if fill:
-		var novo_fill := fill.duplicate() as StyleBoxFlat
-		if editando:
-			novo_fill.bg_color = Color("#00C853")
-		elif focado:
-			novo_fill.bg_color = Color("#00B0FF")
-		else:
-			novo_fill.bg_color = Color("#1976D2")
-		slider.add_theme_stylebox_override("grabber_area", novo_fill)
-		slider.add_theme_stylebox_override("grabber_area_highlight", novo_fill)
 
-func _configurar_navegacao_grade_e_rodape() -> void:
-	# Monta a matriz exata das 3 linhas x 4 colunas de botões da grade de teclas:
-	# Linha 0: [up_0, up_1, down_0, down_1]
-	# Linha 1: [left_0, left_1, right_0, right_1]
-	# Linha 2: [epi_0, epi_1, pause_0, pause_1]
-	var matriz: Array = []
+# Atualiza as cores da trilha e do preenchimento do slider conforme estado (normal, focado ou editando)
+func _update_slider_visual(slider: HSlider, is_focused: bool, is_editing: bool) -> void:
+	var track := slider.get_theme_stylebox("slider") as StyleBoxFlat
+	if track != null:
+		var new_track := track.duplicate() as StyleBoxFlat
+		var border_width: int = 2 if (is_editing or is_focused) else 1
+		if is_editing:
+			new_track.border_color = Color("#00C853")
+		elif is_focused:
+			new_track.border_color = Color("#00B0FF")
+		else:
+			new_track.border_color = Color(0.56, 0.66, 0.74, 1)
+
+		new_track.border_width_left = border_width
+		new_track.border_width_top = border_width
+		new_track.border_width_right = border_width
+		new_track.border_width_bottom = border_width
+		slider.add_theme_stylebox_override("slider", new_track)
+
+	var fill := slider.get_theme_stylebox("grabber_area") as StyleBoxFlat
+	if fill != null:
+		var new_fill := fill.duplicate() as StyleBoxFlat
+		if is_editing:
+			new_fill.bg_color = Color("#00C853")
+		elif is_focused:
+			new_fill.bg_color = Color("#00B0FF")
+		else:
+			new_fill.bg_color = Color("#1976D2")
+		slider.add_theme_stylebox_override("grabber_area", new_fill)
+		slider.add_theme_stylebox_override("grabber_area_highlight", new_fill)
+
+
+# Define a navegação por teclado da grade de remapeamento (3x4) e dos botões visíveis do rodapé
+func _configure_grid_and_footer_navigation() -> void:
+	# Matriz de 3 linhas x 4 colunas: [up_0, up_1, down_0, down_1], [left/right], [epi/pause]
+	var grid_matrix: Array = []
 	for r in range(3):
-		var idx_esq := r * 2
-		var idx_dir := r * 2 + 1
-		if idx_dir < ACOES_MAPEAVEIS.size():
-			var id_esq: String = ACOES_MAPEAVEIS[idx_esq]["id"]
-			var id_dir: String = ACOES_MAPEAVEIS[idx_dir]["id"]
-			matriz.append([
-				botoes_teclas[id_esq][0],
-				botoes_teclas[id_esq][1],
-				botoes_teclas[id_dir][0],
-				botoes_teclas[id_dir][1]
+		var left_idx := r * 2
+		var right_idx := r * 2 + 1
+		if right_idx < MAPPABLE_ACTIONS.size():
+			var left_id: String = MAPPABLE_ACTIONS[left_idx]["id"]
+			var right_id: String = MAPPABLE_ACTIONS[right_idx]["id"]
+			grid_matrix.append([
+				keybind_buttons[left_id][0],
+				keybind_buttons[left_id][1],
+				keybind_buttons[right_id][0],
+				keybind_buttons[right_id][1]
 			])
-	
-	for r in range(matriz.size()):
-		var linha: Array = matriz[r]
-		for c in range(linha.size()):
-			var btn: Button = linha[c]
-			# Esquerda e Direita ficam estritamente dentro da mesma linha (com wrap-around)
-			var col_esq := (c - 1 + linha.size()) % linha.size()
-			var col_dir := (c + 1) % linha.size()
-			btn.focus_neighbor_left = (linha[col_esq] as Control).get_path()
-			btn.focus_neighbor_right = (linha[col_dir] as Control).get_path()
-			
-			# Cima
+
+	for r in range(grid_matrix.size()):
+		var row: Array = grid_matrix[r]
+		for c in range(row.size()):
+			var btn: Button = row[c]
+			var left_col := (c - 1 + row.size()) % row.size()
+			var right_col := (c + 1) % row.size()
+			btn.focus_neighbor_left = (row[left_col] as Control).get_path()
+			btn.focus_neighbor_right = (row[right_col] as Control).get_path()
+
+			# Navegação para cima
 			if r == 0:
 				btn.focus_neighbor_top = reset_keys_button.get_path()
 			else:
-				btn.focus_neighbor_top = (matriz[r - 1][c] as Control).get_path()
-			
-			# Baixo
-			if r < matriz.size() - 1:
-				btn.focus_neighbor_bottom = (matriz[r + 1][c] as Control).get_path()
-			else:
-				# Última linha desce conforme a coluna para o botão correspondente do rodapé
-				if c <= 1:
-					btn.focus_neighbor_bottom = reset_progress_button.get_path()
-				elif c == 2:
-					btn.focus_neighbor_bottom = cancel_button.get_path()
-				else:
-					btn.focus_neighbor_bottom = back_button.get_path()
-	
-	if matriz.size() > 0:
-		reset_keys_button.focus_neighbor_bottom = (matriz[0][2] as Control).get_path()
-	
-	# Trava a navegação horizontal (Esquerda/Direita) exclusivamente entre os 3 botões de baixo
-	reset_progress_button.focus_neighbor_left = back_button.get_path()
-	reset_progress_button.focus_neighbor_right = cancel_button.get_path()
-	
-	cancel_button.focus_neighbor_left = reset_progress_button.get_path()
-	cancel_button.focus_neighbor_right = back_button.get_path()
-	
-	back_button.focus_neighbor_left = cancel_button.get_path()
-	back_button.focus_neighbor_right = reset_progress_button.get_path()
-	
-	if matriz.size() > 0:
-		var ultima: Array = matriz[matriz.size() - 1]
-		for c in range(ultima.size()):
-			var btn: Button = ultima[c]
-			if modo_overlay:
-				# Sem o botão de resetar progresso, divide entre VOLTAR SEM SALVAR e SALVAR E VOLTAR
+				btn.focus_neighbor_top = (grid_matrix[r - 1][c] as Control).get_path()
+
+			# Navegação para baixo (entre linhas ou para os botões do rodapé na última linha)
+			if r < grid_matrix.size() - 1:
+				btn.focus_neighbor_bottom = (grid_matrix[r + 1][c] as Control).get_path()
+			elif is_overlay_mode:
 				btn.focus_neighbor_bottom = cancel_button.get_path() if c <= 1 else back_button.get_path()
-			else:																																			
+			else:
 				if c <= 1:
 					btn.focus_neighbor_bottom = reset_progress_button.get_path()
 				elif c == 2:
 					btn.focus_neighbor_bottom = cancel_button.get_path()
 				else:
 					btn.focus_neighbor_bottom = back_button.get_path()
-		
-		if modo_overlay:
-			cancel_button.focus_neighbor_top = (ultima[1] as Control).get_path()
-			back_button.focus_neighbor_top = (ultima[3] as Control).get_path()
+
+	if grid_matrix.size() > 0:
+		reset_keys_button.focus_neighbor_bottom = (grid_matrix[0][2] as Control).get_path()
+
+		var last_row: Array = grid_matrix[grid_matrix.size() - 1]
+		if is_overlay_mode:
+			cancel_button.focus_neighbor_top = (last_row[1] as Control).get_path()
+			back_button.focus_neighbor_top = (last_row[3] as Control).get_path()
 		else:
-			reset_progress_button.focus_neighbor_top = (ultima[0] as Control).get_path()
-			cancel_button.focus_neighbor_top = (ultima[2] as Control).get_path()
-			back_button.focus_neighbor_top = (ultima[3] as Control).get_path()
-	
-	# Trava a navegação horizontal exclusivamente entre os botões visíveis do rodapé
-	if modo_overlay:
+			reset_progress_button.focus_neighbor_top = (last_row[0] as Control).get_path()
+			cancel_button.focus_neighbor_top = (last_row[2] as Control).get_path()
+			back_button.focus_neighbor_top = (last_row[3] as Control).get_path()
+
+	# Mantém a navegação horizontal do rodapé restrita aos botões visíveis
+	if is_overlay_mode:
 		cancel_button.focus_neighbor_left = back_button.get_path()
 		cancel_button.focus_neighbor_right = back_button.get_path()
-		
+
 		back_button.focus_neighbor_left = cancel_button.get_path()
 		back_button.focus_neighbor_right = cancel_button.get_path()
 	else:
 		reset_progress_button.focus_neighbor_left = back_button.get_path()
 		reset_progress_button.focus_neighbor_right = cancel_button.get_path()
-		
+
 		cancel_button.focus_neighbor_left = reset_progress_button.get_path()
 		cancel_button.focus_neighbor_right = back_button.get_path()
-		
+
 		back_button.focus_neighbor_left = cancel_button.get_path()
 		back_button.focus_neighbor_right = reset_progress_button.get_path()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not captura_atual.is_empty():
-		return
-	
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
-			var focado := get_viewport().gui_get_focus_owner()
-			if focado is HSlider:
-				var slider := focado as HSlider
-				slider.editable = not slider.editable
-				_atualizar_visual_slider(slider, true, slider.editable)
-				get_viewport().set_input_as_handled()
 
-func _estilizar_switches_azuis() -> void:
-	var tex_on := _criar_textura_switch(true)
-	var tex_off := _criar_textura_switch(false)
-	
+# Gera e aplica ícones personalizados no estilo switch aos CheckButtons
+func _style_toggle_switches() -> void:
+	var tex_on := _create_switch_texture(true)
+	var tex_off := _create_switch_texture(false)
+
 	for toggle: CheckButton in [fullscreen_toggle, vsync_toggle, prologue_toggle, accessibility_toggle]:
 		toggle.add_theme_icon_override("checked", tex_on)
 		toggle.add_theme_icon_override("unchecked", tex_off)
 		toggle.add_theme_icon_override("checked_disabled", tex_on)
 		toggle.add_theme_icon_override("unchecked_disabled", tex_off)
 
-func _criar_textura_switch(ligado: bool) -> ImageTexture:
-	var w := 52
-	var h := 26
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+
+# Desenha proceduralmente a textura de um botão switch (ligado ou desligado)
+func _create_switch_texture(is_on: bool) -> ImageTexture:
+	var width := 52
+	var height := 26
+	var img := Image.create(width, height, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	
-	var cor_borda := Color("#0D47A1") if ligado else Color("#546E7A")
-	var cor_fundo := Color("#1976D2") if ligado else Color("#B0BEC5")
-	var cor_bolinha := Color(1, 1, 1, 1)
-	
-	var r := h * 0.5
-	for y in range(h):
-		for x in range(w):
-			var cx := clampf(float(x), r, float(w) - r)
-			var dist := Vector2(float(x), float(y)).distance_to(Vector2(cx, r - 0.5))
-			if dist <= r - 0.5:
-				if dist >= r - 2.5:
-					img.set_pixel(x, y, cor_borda)
-				else:
-					img.set_pixel(x, y, cor_fundo)
-	
-	var centro_bola := Vector2(float(w) - r if ligado else r, r - 0.5)
-	var raio_bola := r - 4.5
-	for y in range(h):
-		for x in range(w):
-			if Vector2(float(x), float(y)).distance_to(centro_bola) <= raio_bola:
-				img.set_pixel(x, y, cor_bolinha)
-	
+
+	var border_color := Color("#0D47A1") if is_on else Color("#546E7A")
+	var bg_color := Color("#1976D2") if is_on else Color("#B0BEC5")
+	var knob_color := Color(1, 1, 1, 1)
+
+	var radius := height * 0.5
+	for y in range(height):
+		for x in range(width):
+			var clamped_x := clampf(float(x), radius, float(width) - radius)
+			var dist := Vector2(float(x), float(y)).distance_to(Vector2(clamped_x, radius - 0.5))
+			if dist <= radius - 0.5:
+				img.set_pixel(x, y, border_color if dist >= radius - 2.5 else bg_color)
+
+	var knob_center := Vector2(float(width) - radius if is_on else radius, radius - 0.5)
+	var knob_radius := radius - 4.5
+	for y in range(height):
+		for x in range(width):
+			if Vector2(float(x), float(y)).distance_to(knob_center) <= knob_radius:
+				img.set_pixel(x, y, knob_color)
+
 	return ImageTexture.create_from_image(img)
 
-func _ajustar_particulas() -> void:
-	var tamanho_tela := get_viewport_rect().size
-	smoke_particles.position = Vector2(tamanho_tela.x * 0.5, tamanho_tela.y)
-	var mat := smoke_particles.process_material as ParticleProcessMaterial
-	if mat:
-		mat.emission_box_extents = Vector3(tamanho_tela.x * 0.5, 30.0, 1.0)
 
-func _carregar_configuracoes() -> void:
+# Reposiciona as partículas de fundo conforme o tamanho atual da viewport
+func _adjust_particles() -> void:
+	var screen_size := get_viewport_rect().size
+	smoke_particles.position = Vector2(screen_size.x * 0.5, screen_size.y)
+	var particle_material := smoke_particles.process_material as ParticleProcessMaterial
+	if particle_material != null:
+		particle_material.emission_box_extents = Vector3(screen_size.x * 0.5, 30.0, 1.0)
+
+
+# --- CARREGAMENTO, PERSISTÊNCIA E SNAPSHOT ---
+# Carrega preferências salvas de áudio, vídeo, acessibilidade e controles
+func _load_settings() -> void:
 	var config := ConfigFile.new()
 	var vol_master := 1.0
 	var vol_music := 1.0
 	var vol_sfx := 1.0
-	var tela_cheia := (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
-	var vsync_ativo := (DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED)
-	var pular_prologo := false
-	var alto_contraste := false
-	var tem_save := (config.load(SAVE_PATH) == OK)
-	
-	if tem_save:
+	var is_fullscreen := (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var is_vsync_enabled := (DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED)
+	var skip_prologue := false
+	var is_high_contrast := false
+	var has_save := (config.load(SAVE_PATH) == OK)
+
+	if has_save:
 		vol_master = config.get_value("audio", "master", 1.0)
 		vol_music = config.get_value("audio", "music", 1.0)
 		vol_sfx = config.get_value("audio", "sfx", 1.0)
-		tela_cheia = config.get_value("video", "fullscreen", tela_cheia)
-		vsync_ativo = config.get_value("video", "vsync", vsync_ativo)
-		pular_prologo = config.get_value("config", "pular_prologo", false)
-		alto_contraste = config.get_value("config", "alto_contraste", false)
-	
+		is_fullscreen = config.get_value("video", "fullscreen", is_fullscreen)
+		is_vsync_enabled = config.get_value("video", "vsync", is_vsync_enabled)
+		skip_prologue = config.get_value("config", "pular_prologo", false)
+		is_high_contrast = config.get_value("config", "alto_contraste", false)
+
 	master_slider.value = vol_master
 	music_slider.value = vol_music
 	sfx_slider.value = vol_sfx
 	master_percent_label.text = "%d%%" % roundi(vol_master * 100.0)
 	music_percent_label.text = "%d%%" % roundi(vol_music * 100.0)
 	sfx_percent_label.text = "%d%%" % roundi(vol_sfx * 100.0)
-	
-	fullscreen_toggle.button_pressed = tela_cheia
-	vsync_toggle.button_pressed = vsync_ativo
-	prologue_toggle.button_pressed = not pular_prologo
-	accessibility_toggle.button_pressed = alto_contraste
-	
-	for acao in ACOES_MAPEAVEIS:
-		var id: String = acao["id"]
-		var padroes: Array = acao["padroes"]
-		var par_teclas: Array[Key] = [padroes[0], padroes[1]]
-		
-		if tem_save and config.has_section_key("controles", id):
-			var salvo = config.get_value("controles", id, par_teclas)
-			if salvo is Array and salvo.size() >= 2:
-				par_teclas = [salvo[0] as Key, salvo[1] as Key]
-			elif salvo is int:
-				par_teclas = [salvo as Key, KEY_NONE]
-			_aplicar_teclas_no_input_map(acao["candidatas"], par_teclas)
-		else:
-			par_teclas = _ler_teclas_atuais_do_input_map(acao["candidatas"], par_teclas)
-		
-		teclas_atuais[id] = par_teclas
 
-func _construir_grade_teclas() -> void:
+	fullscreen_toggle.button_pressed = is_fullscreen
+	vsync_toggle.button_pressed = is_vsync_enabled
+	prologue_toggle.button_pressed = not skip_prologue
+	accessibility_toggle.button_pressed = is_high_contrast
+
+	for action in MAPPABLE_ACTIONS:
+		var action_id: String = action["id"]
+		var defaults: Array = action["defaults"]
+		var key_pair: Array[Key] = [defaults[0], defaults[1]]
+
+		if has_save and config.has_section_key("controles", action_id):
+			var saved_value = config.get_value("controles", action_id, key_pair)
+			if saved_value is Array and saved_value.size() >= 2:
+				key_pair = [saved_value[0] as Key, saved_value[1] as Key]
+			elif saved_value is int:
+				key_pair = [saved_value as Key, KEY_NONE]
+			_apply_keys_to_input_map(action["candidates"], key_pair)
+		else:
+			key_pair = _read_current_keys_from_input_map(action["candidates"], key_pair)
+
+		current_keybinds[action_id] = key_pair
+
+
+# Constrói a grade visual com 2 slots de tecla para cada ação remapeável
+func _build_keybinds_grid() -> void:
 	for child in keybinds_grid.get_children():
 		child.queue_free()
-	botoes_teclas.clear()
-	
-	var style_key := StyleBoxFlat.new()
-	style_key.bg_color = Color("#E3F2FD")
-	style_key.border_width_left = 2
-	style_key.border_width_top = 2
-	style_key.border_width_right = 2
-	style_key.border_width_bottom = 4
-	style_key.border_color = Color("#1976D2")
-	style_key.set_corner_radius_all(8)
-	
-	var style_key_hov := style_key.duplicate()
-	style_key_hov.bg_color = Color("#BBDEFB")
-	
-	var style_key_foc := style_key.duplicate()
-	style_key_foc.bg_color = Color("#BBDEFB")
-	style_key_foc.border_width_left = 3
-	style_key_foc.border_width_top = 3
-	style_key_foc.border_width_right = 3
-	style_key_foc.border_width_bottom = 5
-	style_key_foc.border_color = Color("#00B0FF")
-	
-	for acao in ACOES_MAPEAVEIS:
-		var id: String = acao["id"]
-		var linha := HBoxContainer.new()
-		linha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		linha.add_theme_constant_override("separation", 6)
-		
-		var lbl := Label.new()
-		lbl.text = acao["rotulo"]
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.add_theme_font_size_override("font_size", 14)
-		lbl.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
-		linha.add_child(lbl)
-		
-		var lista_btns: Array[Button] = []
-		var par: Array = teclas_atuais[id]
-		
+	keybind_buttons.clear()
+
+	var key_style := StyleBoxFlat.new()
+	key_style.bg_color = Color("#E3F2FD")
+	key_style.border_width_left = 2
+	key_style.border_width_top = 2
+	key_style.border_width_right = 2
+	key_style.border_width_bottom = 4
+	key_style.border_color = Color("#1976D2")
+	key_style.set_corner_radius_all(8)
+
+	var key_hover_style := key_style.duplicate()
+	key_hover_style.bg_color = Color("#BBDEFB")
+
+	var key_focus_style := key_style.duplicate()
+	key_focus_style.bg_color = Color("#BBDEFB")
+	key_focus_style.border_width_left = 3
+	key_focus_style.border_width_top = 3
+	key_focus_style.border_width_right = 3
+	key_focus_style.border_width_bottom = 5
+	key_focus_style.border_color = Color("#00B0FF")
+
+	for action in MAPPABLE_ACTIONS:
+		var action_id: String = action["id"]
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 6)
+
+		var action_label := Label.new()
+		action_label.text = action["label"]
+		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action_label.add_theme_font_size_override("font_size", 14)
+		action_label.add_theme_color_override("font_color", Color(0.11, 0.16, 0.2, 1))
+		row.add_child(action_label)
+
+		var row_buttons: Array[Button] = []
+		var key_pair: Array = current_keybinds[action_id]
+
 		for slot in range(2):
 			var btn := Button.new()
 			btn.custom_minimum_size = Vector2(96, 34)
@@ -430,208 +455,216 @@ func _construir_grade_teclas() -> void:
 			btn.add_theme_color_override("font_hover_color", Color("#0D47A1"))
 			btn.add_theme_color_override("font_pressed_color", Color("#0D47A1"))
 			btn.add_theme_color_override("font_focus_color", Color("#0D47A1"))
-			
-			btn.add_theme_stylebox_override("normal", style_key)
-			btn.add_theme_stylebox_override("hover", style_key_hov)
-			btn.add_theme_stylebox_override("pressed", style_key_hov)
-			btn.add_theme_stylebox_override("focus", style_key_foc)
-			
-			btn.text = _formatar_nome_tecla(par[slot])
-			btn.pressed.connect(_iniciar_captura_tecla.bind(id, slot))
-			btn.gui_input.connect(_on_slot_gui_input.bind(id, slot))
-			
-			linha.add_child(btn)
-			lista_btns.append(btn)
-		
-		keybinds_grid.add_child(linha)
-		botoes_teclas[id] = lista_btns
 
-func _formatar_nome_tecla(keycode: Key) -> String:
+			btn.add_theme_stylebox_override("normal", key_style)
+			btn.add_theme_stylebox_override("hover", key_hover_style)
+			btn.add_theme_stylebox_override("pressed", key_hover_style)
+			btn.add_theme_stylebox_override("focus", key_focus_style)
+
+			btn.text = _format_key_name(key_pair[slot])
+			btn.pressed.connect(_start_key_capture.bind(action_id, slot))
+			btn.gui_input.connect(_on_slot_gui_input.bind(action_id, slot))
+
+			row.add_child(btn)
+			row_buttons.append(btn)
+
+		keybinds_grid.add_child(row)
+		keybind_buttons[action_id] = row_buttons
+
+
+func _format_key_name(keycode: Key) -> String:
 	if keycode == KEY_NONE:
 		return "---"
 	return OS.get_keycode_string(keycode)
 
-func _on_slot_gui_input(event: InputEvent, acao_id: String, slot: int) -> void:
+
+# Permite limpar um slot secundário com o botão direito, impedindo deixar a ação sem nenhuma tecla
+func _on_slot_gui_input(event: InputEvent, action_id: String, slot: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		var par: Array = teclas_atuais[acao_id]
-		var outro_slot := 1 - slot
-		if par[outro_slot] == KEY_NONE:
+		var key_pair: Array = current_keybinds[action_id]
+		var other_slot: int = 1 - slot
+		if key_pair[other_slot] == KEY_NONE:
 			return
-		
-		par[slot] = KEY_NONE
-		teclas_atuais[acao_id] = par
-		_aplicar_e_salvar_acao(acao_id, par)
-		botoes_teclas[acao_id][slot].text = "---"
-		captura_atual.clear()
 
-func _iniciar_captura_tecla(acao_id: String, slot: int) -> void:
-	if not captura_atual.is_empty():
-		var ant_id: String = captura_atual["id"]
-		var ant_slot: int = captura_atual["slot"]
-		botoes_teclas[ant_id][ant_slot].text = _formatar_nome_tecla(teclas_atuais[ant_id][ant_slot])
-	
-	captura_atual = {"id": acao_id, "slot": slot}
-	botoes_teclas[acao_id][slot].text = "Tecla..."
+		key_pair[slot] = KEY_NONE
+		current_keybinds[action_id] = key_pair
+		_apply_and_save_action(action_id, key_pair)
+		keybind_buttons[action_id][slot].text = "---"
+		current_key_capture.clear()
 
-func _input(event: InputEvent) -> void:
-	if captura_atual.is_empty():
-		return
-	
-	if event is InputEventKey and event.pressed and not event.echo:
-		get_viewport().set_input_as_handled()
-		var acao_id: String = captura_atual["id"]
-		var slot: int = captura_atual["slot"]
-		var nova_tecla: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		
-		if nova_tecla != KEY_ESCAPE or acao_id == "pause":
-			var par: Array = teclas_atuais[acao_id]
-			var outro_slot := 1 - slot
-			if par[outro_slot] == nova_tecla:
-				par[outro_slot] = KEY_NONE
-				botoes_teclas[acao_id][outro_slot].text = "---"
-			
-			par[slot] = nova_tecla
-			teclas_atuais[acao_id] = par
-			_aplicar_e_salvar_acao(acao_id, par)
-		
-		botoes_teclas[acao_id][slot].text = _formatar_nome_tecla(teclas_atuais[acao_id][slot])
-		captura_atual.clear()
 
-func _aplicar_e_salvar_acao(acao_id: String, par_teclas: Array) -> void:
-	for acao in ACOES_MAPEAVEIS:
-		if acao["id"] == acao_id:
-			_aplicar_teclas_no_input_map(acao["candidatas"], par_teclas)
+# Coloca o botão clicado em modo de escuta para capturar a nova tecla
+func _start_key_capture(action_id: String, slot: int) -> void:
+	if not current_key_capture.is_empty():
+		var prev_id: String = current_key_capture["id"]
+		var prev_slot: int = current_key_capture["slot"]
+		keybind_buttons[prev_id][prev_slot].text = _format_key_name(current_keybinds[prev_id][prev_slot])
+
+	current_key_capture = {"id": action_id, "slot": slot}
+	keybind_buttons[action_id][slot].text = "Tecla..."
+
+
+func _apply_and_save_action(action_id: String, key_pair: Array) -> void:
+	for action in MAPPABLE_ACTIONS:
+		if action["id"] == action_id:
+			_apply_keys_to_input_map(action["candidates"], key_pair)
 			break
-	_salvar_chave("controles", acao_id, par_teclas)
+	_save_config_value("controles", action_id, key_pair)
 
-func _ler_teclas_atuais_do_input_map(candidatas: Array, fallback: Array[Key]) -> Array[Key]:
-	var encontradas: Array[Key] = []
-	for nome_acao: String in candidatas:
-		if InputMap.has_action(nome_acao):
-			for ev in InputMap.action_get_events(nome_acao):
+
+# Lê até 2 teclas já configuradas no InputMap como valor inicial caso não haja save
+func _read_current_keys_from_input_map(candidates: Array, fallback: Array[Key]) -> Array[Key]:
+	var found_keys: Array[Key] = []
+	for action_name: String in candidates:
+		if InputMap.has_action(action_name):
+			for ev in InputMap.action_get_events(action_name):
 				if ev is InputEventKey:
-					var k: Key = ev.physical_keycode if ev.physical_keycode != KEY_NONE else ev.keycode
-					if k != KEY_NONE and not encontradas.has(k):
-						encontradas.append(k)
-						if encontradas.size() == 2:
-							return encontradas
-			if encontradas.size() > 0:
-				while encontradas.size() < 2:
-					encontradas.append(KEY_NONE)
-				return encontradas
+					var key_code: Key = ev.physical_keycode if ev.physical_keycode != KEY_NONE else ev.keycode
+					if key_code != KEY_NONE and not found_keys.has(key_code):
+						found_keys.append(key_code)
+						if found_keys.size() == 2:
+							return found_keys
+			if found_keys.size() > 0:
+				while found_keys.size() < 2:
+					found_keys.append(KEY_NONE)
+				return found_keys
 	return fallback
 
-func _aplicar_teclas_no_input_map(candidatas: Array, par_teclas: Array) -> void:
-	for nome_acao: String in candidatas:
-		if InputMap.has_action(nome_acao):
-			var eventos := InputMap.action_get_events(nome_acao)
-			for ev in eventos:
+
+# Substitui os eventos de teclado das ações candidatas no InputMap pelos novos atalhos
+func _apply_keys_to_input_map(candidates: Array, key_pair: Array) -> void:
+	for action_name: String in candidates:
+		if InputMap.has_action(action_name):
+			for ev in InputMap.action_get_events(action_name):
 				if ev is InputEventKey:
-					InputMap.action_erase_event(nome_acao, ev)
-			
-			for k in par_teclas:
-				if k != KEY_NONE:
-					var novo_ev := InputEventKey.new()
-					novo_ev.physical_keycode = k
-					InputMap.action_add_event(nome_acao, novo_ev)
+					InputMap.action_erase_event(action_name, ev)
 
+			for key_code in key_pair:
+				if key_code != KEY_NONE:
+					var new_event := InputEventKey.new()
+					new_event.physical_keycode = key_code
+					InputMap.action_add_event(action_name, new_event)
+
+
+# --- CALLBACKS DE CONTROLES E OPÇÕES ---
 func _on_reset_keys_pressed() -> void:
-	captura_atual.clear()
-	for acao in ACOES_MAPEAVEIS:
-		var id: String = acao["id"]
-		var padroes: Array = acao["padroes"]
-		var par: Array[Key] = [padroes[0], padroes[1]]
-		teclas_atuais[id] = par
-		_aplicar_teclas_no_input_map(acao["candidatas"], par)
-		_salvar_chave("controles", id, par)
-		if botoes_teclas.has(id):
-			botoes_teclas[id][0].text = _formatar_nome_tecla(par[0])
-			botoes_teclas[id][1].text = _formatar_nome_tecla(par[1])
+	current_key_capture.clear()
+	for action in MAPPABLE_ACTIONS:
+		var action_id: String = action["id"]
+		var defaults: Array = action["defaults"]
+		var key_pair: Array[Key] = [defaults[0], defaults[1]]
+		current_keybinds[action_id] = key_pair
+		_apply_keys_to_input_map(action["candidates"], key_pair)
+		_save_config_value("controles", action_id, key_pair)
+		if keybind_buttons.has(action_id):
+			keybind_buttons[action_id][0].text = _format_key_name(key_pair[0])
+			keybind_buttons[action_id][1].text = _format_key_name(key_pair[1])
 
-func _on_master_changed(valor: float) -> void:
-	master_percent_label.text = "%d%%" % roundi(valor * 100.0)
 
-func _on_music_changed(valor: float) -> void:
-	music_percent_label.text = "%d%%" % roundi(valor * 100.0)
+func _on_master_changed(value: float) -> void:
+	master_percent_label.text = "%d%%" % roundi(value * 100.0)
+	_apply_bus_volume("Master", value)
 
-func _on_sfx_changed(valor: float) -> void:
-	sfx_percent_label.text = "%d%%" % roundi(valor * 100.0)
 
-func _aplicar_bus_volume(bus_name: String, linear_val: float) -> void:
+func _on_music_changed(value: float) -> void:
+	music_percent_label.text = "%d%%" % roundi(value * 100.0)
+	_apply_bus_volume("Music", value)
+
+
+func _on_sfx_changed(value: float) -> void:
+	sfx_percent_label.text = "%d%%" % roundi(value * 100.0)
+	_apply_bus_volume("SFX", value)
+
+
+# Converte o valor linear do slider (0.0 a 1.0) para decibéis e aplica no barramento de áudio
+func _apply_bus_volume(bus_name: String, linear_value: float) -> void:
 	var bus_idx := AudioServer.get_bus_index(bus_name)
 	if bus_idx != -1:
-		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(linear_val, 0.0001)))
-		AudioServer.set_bus_mute(bus_idx, linear_val <= 0.01)
+		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(linear_value, 0.0001)))
+		AudioServer.set_bus_mute(bus_idx, linear_value <= 0.01)
 
-func _on_fullscreen_toggled(ativado: bool) -> void:
-	if ativado:
+
+func _on_fullscreen_toggled(enabled: bool) -> void:
+	if enabled:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	_salvar_chave("video", "fullscreen", ativado)
+	_save_config_value("video", "fullscreen", enabled)
 
-func _on_vsync_toggled(ativado: bool) -> void:
-	if ativado:
+
+func _on_vsync_toggled(enabled: bool) -> void:
+	if enabled:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
 	else:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	_salvar_chave("video", "vsync", ativado)
+	_save_config_value("video", "vsync", enabled)
 
-func _on_prologue_toggled(ativado: bool) -> void:
-	_salvar_chave("config", "pular_prologo", not ativado)
 
-func _on_accessibility_toggled(ativado: bool) -> void:
-	_salvar_chave("config", "alto_contraste", ativado)
-	get_tree().call_group("virus", "set_accessibility_enabled", ativado)
-	get_tree().call_group("cloud", "set_accessibility_enabled", ativado)
+func _on_prologue_toggled(enabled: bool) -> void:
+	_save_config_value("config", "pular_prologo", not enabled)
 
+
+func _on_accessibility_toggled(enabled: bool) -> void:
+	_save_config_value("config", "alto_contraste", enabled)
+	get_tree().call_group("virus", "set_accessibility_enabled", enabled)
+	get_tree().call_group("cloud", "set_accessibility_enabled", enabled)
+
+
+# Exige dupla confirmação antes de limpar o progresso salvo do jogador
 func _on_reset_progress_pressed() -> void:
-	if not confirmando_reset:
-		confirmando_reset = true
+	if not is_confirming_reset:
+		is_confirming_reset = true
 		reset_progress_button.text = "CONFIRMAR RESET?"
 		return
-	
+
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
 	config.set_value("progresso", "desbloqueadas", [])
 	config.set_value("sessao", "ala_selecionada", "bcg")
 	config.save(SAVE_PATH)
-	
-	confirmando_reset = false
+
+	is_confirming_reset = false
 	reset_progress_button.text = "✓ PROGRESSO LIMPO"
 
-func _salvar_chave(secao: String, chave: String, valor: Variant) -> void:
+
+func _save_config_value(section: String, key: String, value: Variant) -> void:
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
-	config.set_value(secao, chave, valor)
+	config.set_value(section, key, value)
 	config.save(SAVE_PATH)
 
+
 func _on_save_and_back_pressed() -> void:
-	_aplicar_bus_volume("Master", master_slider.value)
-	_aplicar_bus_volume("Music", music_slider.value)
-	_aplicar_bus_volume("SFX", sfx_slider.value)
-	
+	_apply_bus_volume("Master", master_slider.value)
+	_apply_bus_volume("Music", music_slider.value)
+	_apply_bus_volume("SFX", sfx_slider.value)
+
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
 	config.set_value("audio", "master", master_slider.value)
 	config.set_value("audio", "music", music_slider.value)
 	config.set_value("audio", "sfx", sfx_slider.value)
 	config.save(SAVE_PATH)
-	
-	_fechar_ou_voltar()
 
-func _fechar_ou_voltar() -> void:
-	if modo_overlay:
-		overlay_fechado.emit()
+	_close_or_return()
+
+
+func _close_or_return() -> void:
+	if is_overlay_mode:
+		overlay_closed.emit()
 		queue_free()
 	else:
 		get_tree().change_scene_to_file(SCENE_MAIN_MENU)
 
+
+# Mantido como ponto de entrada externo (usado pelo ui_keyboard_nav ao pressionar ESC no overlay)
 func _on_back_pressed() -> void:
 	_on_cancel_pressed()
 
-func _capturar_snapshot_inicial() -> void:
-	_snapshot_inicial = {
+
+# Salva uma cópia do estado inicial da tela para permitir reversão em "Voltar sem Salvar"
+func _capture_initial_snapshot() -> void:
+	_initial_snapshot = {
 		"master": master_slider.value,
 		"music": music_slider.value,
 		"sfx": sfx_slider.value,
@@ -639,27 +672,29 @@ func _capturar_snapshot_inicial() -> void:
 		"vsync": vsync_toggle.button_pressed,
 		"prologue": prologue_toggle.button_pressed,
 		"accessibility": accessibility_toggle.button_pressed,
-		"controles": teclas_atuais.duplicate(true)
+		"controls": current_keybinds.duplicate(true)
 	}
 
+
+# Restaura todas as configurações para o estado anterior à abertura do menu
 func _on_cancel_pressed() -> void:
-	if not _snapshot_inicial.is_empty():
-		master_slider.value = _snapshot_inicial["master"]
-		music_slider.value = _snapshot_inicial["music"]
-		sfx_slider.value = _snapshot_inicial["sfx"]
-		_aplicar_bus_volume("Master", _snapshot_inicial["master"])
-		_aplicar_bus_volume("Music", _snapshot_inicial["music"])
-		_aplicar_bus_volume("SFX", _snapshot_inicial["sfx"])
-		
-		_on_fullscreen_toggled(_snapshot_inicial["fullscreen"])
-		_on_vsync_toggled(_snapshot_inicial["vsync"])
-		_on_prologue_toggled(_snapshot_inicial["prologue"])
-		_on_accessibility_toggled(_snapshot_inicial["accessibility"])
-		
-		var controles_antigos: Dictionary = _snapshot_inicial["controles"]
-		for acao in ACOES_MAPEAVEIS:
-			var id: String = acao["id"]
-			if controles_antigos.has(id):
-				_aplicar_e_salvar_acao(id, controles_antigos[id])
-	
-	_fechar_ou_voltar()
+	if not _initial_snapshot.is_empty():
+		master_slider.value = _initial_snapshot["master"]
+		music_slider.value = _initial_snapshot["music"]
+		sfx_slider.value = _initial_snapshot["sfx"]
+		_apply_bus_volume("Master", _initial_snapshot["master"])
+		_apply_bus_volume("Music", _initial_snapshot["music"])
+		_apply_bus_volume("SFX", _initial_snapshot["sfx"])
+
+		_on_fullscreen_toggled(_initial_snapshot["fullscreen"])
+		_on_vsync_toggled(_initial_snapshot["vsync"])
+		_on_prologue_toggled(_initial_snapshot["prologue"])
+		_on_accessibility_toggled(_initial_snapshot["accessibility"])
+
+		var previous_controls: Dictionary = _initial_snapshot["controls"]
+		for action in MAPPABLE_ACTIONS:
+			var action_id: String = action["id"]
+			if previous_controls.has(action_id):
+				_apply_and_save_action(action_id, previous_controls[action_id])
+
+	_close_or_return()

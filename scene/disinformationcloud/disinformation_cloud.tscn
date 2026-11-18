@@ -357,3 +357,4 @@ stream = ExtResource("21_om4km")
 max_distance = 800.0
 attenuation = 2.0
 panning_strength = 0.5
+bus = &"SFX"

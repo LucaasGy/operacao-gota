@@ -1,25 +1,29 @@
 extends Area2D
 
-func _ready():
+# Área segura inicial da fase onde o jogador entrega os componentes da vacina
+
+
+func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
-func _on_body_entered(body: Node2D):
-	if body.has_method("set_in_safe_area"):
-		# 1. Dá a imunidade da área segura
-		body.set_in_safe_area(true)
-		
-		# 2. Esconde o jogador para simular que ele entrou na tenda
-		body.visible = false
-		
-		# 3. Entrega componente da vacina (se ele estiver carregando alguma)
-		if body.has_method("deliver_component"):
-			body.deliver_component()
 
-func _on_body_exited(body: Node2D):
-	if body.has_method("set_in_safe_area"):
-		# 1. Tira a imunidade
-		body.set_in_safe_area(false)
-		
-		# 2. Faz o jogador reaparecer ao sair da tenda
-		body.visible = true
+# Protege o jogador, oculta seu sprite dentro da tenda e processa entrega de componente
+func _on_body_entered(body: Node2D) -> void:
+	if not body.has_method("set_in_safe_area"):
+		return
+
+	body.set_in_safe_area(true)
+	body.visible = false
+
+	if body.has_method("deliver_component"):
+		body.deliver_component()
+
+
+# Remove a proteção de abrigo e volta a exibir o jogador ao sair da tenda
+func _on_body_exited(body: Node2D) -> void:
+	if not body.has_method("set_in_safe_area"):
+		return
+
+	body.set_in_safe_area(false)
+	body.visible = true

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/Music phase.mp3-3bad05c20ce5ce5a13126568df715
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0.0
 bpm=0.0
 beat_count=0

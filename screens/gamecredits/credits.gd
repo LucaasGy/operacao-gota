@@ -1,38 +1,40 @@
 extends Control
 
+# --- CONSTANTES ---
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 
-const BLOCOS_CREDITOS := [
+# Blocos de conteúdo exibidos na tela de créditos
+const CREDIT_BLOCKS := [
 	{
-		"titulo": "EQUIPE DE DESENVOLVIMENTO",
-		"cor": Color("#1976D2"),
-		"itens": [
+		"title": "EQUIPE DE DESENVOLVIMENTO",
+		"color": Color("#1976D2"),
+		"items": [
 			"[b]Diogo dos Santos de Jesus:[/b] Programação, Arquitetura de Sistemas, Design de UI e Roteiro Educacional",
 			"[b]Lucas Gabriel Cerqueira:[/b] Programação, Mecânicas de Gameplay, Level Design e Integração"
 		]
 	},
 	{
-		"titulo": "CONTEXTO ACADÊMICO",
-		"cor": Color("#008947"),
-		"itens": [
+		"title": "CONTEXTO ACADÊMICO",
+		"color": Color("#008947"),
+		"items": [
 			"[b]Projeto Educacional:[/b] Operação G.O.T.A. — Guia, Orientação, Tratamento e Autoproteção",
 			"[b]Instituição:[/b] Universidade Estadual de Feira de Santana (UEFS)",
 			"[b]Objetivo:[/b] Combate à desinformação científica e conscientização sobre o Programa Nacional de Imunizações (PNI)"
 		]
 	},
 	{
-		"titulo": "FONTES CIENTÍFICAS E REFERÊNCIAS",
-		"cor": Color("#EC407A"),
-		"itens": [
+		"title": "FONTES CIENTÍFICAS E REFERÊNCIAS",
+		"color": Color("#EC407A"),
+		"items": [
 			"[b]Ministério da Saúde (Brasil):[/b] Calendário Nacional de Vacinação e notas técnicas",
 			"[b]Fundação Oswaldo Cruz (Fiocruz):[/b] Informações históricas e imunobiológicos (BCG, Febre Amarela 17DD)",
 			"[b]Organização Mundial da Saúde (OMS / OPAS):[/b] Diretrizes globais de imunização e combate a fake news"
 		]
 	},
 	{
-		"titulo": "TECNOLOGIAS, ARTE E ÁUDIO",
-		"cor": Color("#7B1FA2"),
-		"itens": [
+		"title": "TECNOLOGIAS, ARTE E ÁUDIO",
+		"color": Color("#7B1FA2"),
+		"items": [
 			"[b]Motor Gráfico:[/b] Godot Engine 4.x (GDScript)",
 			"[b]Artes, Sprites e Ilustrações:[/b] Recursos visuais gerados e adaptados com auxílio de Inteligência Artificial",
 			"[b]Áudio e Trilha Sonora:[/b] Composições geradas com auxílio de Inteligência Artificial e efeitos sonoros"
@@ -40,81 +42,91 @@ const BLOCOS_CREDITOS := [
 	}
 ]
 
+# --- REFERÊNCIAS AOS NÓS ---
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var credits_scroll: ScrollContainer = %CreditsScroll
 @onready var sections_vbox: VBoxContainer = %SectionsVBox
 
+
 func _ready() -> void:
 	get_tree().paused = false
-	
+
 	%BackButton.pressed.connect(_on_back_pressed)
-	_construir_blocos_creditos()
-	
-	_ajustar_particulas()
-	get_viewport().size_changed.connect(_ajustar_particulas)
-	
+	_build_credit_blocks()
+
+	_adjust_particles()
+	get_viewport().size_changed.connect(_adjust_particles)
+
+	# Aguarda um frame para garantir que a interface esteja pronta antes de focar o botão Voltar
 	await get_tree().process_frame
 	%BackButton.grab_focus()
 
+
+# Permite rolar o conteúdo dos créditos usando as setas verticais do teclado
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_DOWN:
 			credits_scroll.scroll_vertical += 48
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_UP:
-			credits_scroll.scroll_vertical = max(0, credits_scroll.scroll_vertical - 48)
+			credits_scroll.scroll_vertical = maxi(0, credits_scroll.scroll_vertical - 48)
 			get_viewport().set_input_as_handled()
 
-func _ajustar_particulas() -> void:
-	var tamanho_tela := get_viewport_rect().size
-	smoke_particles.position = Vector2(tamanho_tela.x * 0.5, tamanho_tela.y)
-	var mat := smoke_particles.process_material as ParticleProcessMaterial
-	if mat:
-		mat.emission_box_extents = Vector3(tamanho_tela.x * 0.5, 30.0, 1.0)
 
-func _construir_blocos_creditos() -> void:
+# Reposiciona e ajusta a largura do emissor de partículas conforme o tamanho da janela
+func _adjust_particles() -> void:
+	var screen_size := get_viewport_rect().size
+	smoke_particles.position = Vector2(screen_size.x * 0.5, screen_size.y)
+	var particle_material := smoke_particles.process_material as ParticleProcessMaterial
+	if particle_material != null:
+		particle_material.emission_box_extents = Vector3(screen_size.x * 0.5, 30.0, 1.0)
+
+
+# Instancia dinamicamente os cartões de créditos a partir de CREDIT_BLOCKS
+func _build_credit_blocks() -> void:
 	for child in sections_vbox.get_children():
 		child.queue_free()
-	
-	for bloco in BLOCOS_CREDITOS:
+
+	for block in CREDIT_BLOCKS:
 		var card := PanelContainer.new()
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#F5F9FC")
-		style.border_width_left = 6
-		style.border_width_top = 1
-		style.border_width_right = 1
-		style.border_width_bottom = 2
-		style.border_color = bloco["cor"]
-		style.set_corner_radius_all(8)
-		style.content_margin_left = 14
-		style.content_margin_top = 10
-		style.content_margin_right = 14
-		style.content_margin_bottom = 10
-		card.add_theme_stylebox_override("panel", style)
-		
+		var card_style := StyleBoxFlat.new()
+		card_style.bg_color = Color("#F5F9FC")
+		card_style.border_width_left = 6
+		card_style.border_width_top = 1
+		card_style.border_width_right = 1
+		card_style.border_width_bottom = 2
+		card_style.border_color = block["color"]
+		card_style.set_corner_radius_all(8)
+		card_style.content_margin_left = 14
+		card_style.content_margin_top = 10
+		card_style.content_margin_right = 14
+		card_style.content_margin_bottom = 10
+		card.add_theme_stylebox_override("panel", card_style)
+
 		var vbox := VBoxContainer.new()
 		vbox.add_theme_constant_override("separation", 6)
 		card.add_child(vbox)
-		
-		var titulo := Label.new()
-		titulo.text = bloco["titulo"]
-		titulo.add_theme_font_size_override("font_size", 16)
-		titulo.add_theme_color_override("font_color", bloco["cor"])
-		vbox.add_child(titulo)
-		
-		for item_texto: String in bloco["itens"]:
-			var rtl := RichTextLabel.new()
-			rtl.bbcode_enabled = true
-			rtl.fit_content = true
-			rtl.scroll_active = false
-			rtl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rtl.add_theme_font_size_override("normal_font_size", 15)
-			rtl.add_theme_font_size_override("bold_font_size", 15)
-			rtl.add_theme_color_override("default_color", Color("#1C262E"))
-			rtl.text = "•  " + item_texto
-			vbox.add_child(rtl)
-		
+
+		var title_label := Label.new()
+		title_label.text = block["title"]
+		title_label.add_theme_font_size_override("font_size", 16)
+		title_label.add_theme_color_override("font_color", block["color"])
+		vbox.add_child(title_label)
+
+		for item_text: String in block["items"]:
+			var item_label := RichTextLabel.new()
+			item_label.bbcode_enabled = true
+			item_label.fit_content = true
+			item_label.scroll_active = false
+			item_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			item_label.add_theme_font_size_override("normal_font_size", 15)
+			item_label.add_theme_font_size_override("bold_font_size", 15)
+			item_label.add_theme_color_override("default_color", Color("#1C262E"))
+			item_label.text = "•  " + item_text
+			vbox.add_child(item_label)
+
 		sections_vbox.add_child(card)
+
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)

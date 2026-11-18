@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/Music menu.mp3-3e595a8624dec49a43e82a5d44a1fe
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0
