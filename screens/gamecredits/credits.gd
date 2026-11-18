@@ -62,15 +62,20 @@ func _ready() -> void:
 	%BackButton.grab_focus()
 
 
-# Permite rolar o conteúdo dos créditos usando as setas verticais do teclado
+# Rola suavemente a tela de créditos enquanto Cima/Baixo estiverem pressionados no teclado ou controle
+func _process(delta: float) -> void:
+	var scroll_axis := Input.get_axis("ui_up", "ui_down")
+	if not is_zero_approx(scroll_axis):
+		var step := scroll_axis * 450.0 * delta
+		if absf(step) < 1.0:
+			step = signf(step)
+		credits_scroll.scroll_vertical = maxi(0, credits_scroll.scroll_vertical + int(step))
+
+
+# Consome Cima/Baixo para impedir movimentação indesejada de foco durante a rolagem
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed:
-		if event.keycode == KEY_DOWN:
-			credits_scroll.scroll_vertical += 48
-			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_UP:
-			credits_scroll.scroll_vertical = maxi(0, credits_scroll.scroll_vertical - 48)
-			get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true):
+		get_viewport().set_input_as_handled()
 
 
 # Reposiciona e ajusta a largura do emissor de partículas conforme o tamanho da janela

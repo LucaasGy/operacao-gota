@@ -166,27 +166,29 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_adjust_particles)
 
 
-# Permite alternar entre as páginas da ficha clínica selecionada com as setas horizontais
+# Permite alternar entre as páginas da ficha clínica com direcionais horizontais ou L1/R1
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if selected_vaccine_index < 0:
-			return
+	var is_next := event.is_action_pressed("ui_right") or event.is_action_pressed("ui_tab_next")
+	var is_prev := event.is_action_pressed("ui_left") or event.is_action_pressed("ui_tab_prev")
+	if not is_next and not is_prev:
+		return
 
-		var vaccine_data: Dictionary = VACCINES_DB[selected_vaccine_index]
-		if not unlocked_vaccines.has(vaccine_data["id"]):
-			return
+	if selected_vaccine_index < 0:
+		return
 
-		var last_page_index: int = (vaccine_data["pages"] as Array).size() - 1
-		if event.keycode == KEY_RIGHT:
-			get_viewport().set_input_as_handled()
-			if current_page_index < last_page_index:
-				AudioManager.play_sfx("ui_hover")
-				_on_next_page()
-		elif event.keycode == KEY_LEFT:
-			get_viewport().set_input_as_handled()
-			if current_page_index > 0:
-				AudioManager.play_sfx("ui_hover")
-				_on_prev_page()
+	var vaccine_data: Dictionary = VACCINES_DB[selected_vaccine_index]
+	if not unlocked_vaccines.has(vaccine_data["id"]):
+		return
+
+	var last_page_index: int = (vaccine_data["pages"] as Array).size() - 1
+	get_viewport().set_input_as_handled()
+
+	if is_next and current_page_index < last_page_index:
+		AudioManager.play_sfx("ui_hover")
+		_on_next_page()
+	elif is_prev and current_page_index > 0:
+		AudioManager.play_sfx("ui_hover")
+		_on_prev_page()
 
 
 # Reposiciona e ajusta a largura da área de emissão das partículas de fundo

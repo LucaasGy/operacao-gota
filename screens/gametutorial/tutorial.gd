@@ -129,28 +129,33 @@ func _ready() -> void:
 
 	_adjust_particles()
 	get_viewport().size_changed.connect(_adjust_particles)
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 	await get_tree().process_frame
 	%BackButton.grab_focus()
 
+# Rola suavemente a lista de cartões enquanto Cima/Baixo estiverem pressionados no teclado ou controle
+func _process(delta: float) -> void:
+	var scroll_axis := Input.get_axis("ui_up", "ui_down")
+	if not is_zero_approx(scroll_axis):
+		var step := scroll_axis * 450.0 * delta
+		if absf(step) < 1.0:
+			step = signf(step)
+		tutorial_scroll.scroll_vertical = maxi(0, tutorial_scroll.scroll_vertical + int(step))
 
-# Alterna tópicos com setas horizontais e rola o conteúdo com setas verticais
+
+# Alterna tópicos com direcionais horizontais ou L1/R1 e consome Cima/Baixo para rolagem
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_RIGHT:
-			get_viewport().set_input_as_handled()
-			AudioManager.play_sfx("ui_hover")
-			_show_topic((current_topic + 1) % TUTORIAL_TOPICS.size())
-		elif event.keycode == KEY_LEFT:
-			get_viewport().set_input_as_handled()
-			AudioManager.play_sfx("ui_hover")
-			_show_topic((current_topic - 1 + TUTORIAL_TOPICS.size()) % TUTORIAL_TOPICS.size())
-		elif event.keycode == KEY_DOWN:
-			tutorial_scroll.scroll_vertical += 48
-			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_UP:
-			tutorial_scroll.scroll_vertical = maxi(0, tutorial_scroll.scroll_vertical - 48)
-			get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_tab_next"):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_hover")
+		_show_topic((current_topic + 1) % TUTORIAL_TOPICS.size())
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_tab_prev"):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_hover")
+		_show_topic((current_topic - 1 + TUTORIAL_TOPICS.size()) % TUTORIAL_TOPICS.size())
+	elif event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true):
+		get_viewport().set_input_as_handled()
 
 
 func _adjust_particles() -> void:
@@ -332,10 +337,63 @@ func _create_sprite_showcase(sprite_key: String, border_color: Color, fallback_b
 	return frame
 
 
-# Gera os cartões da aba Controles refletindo as teclas personalizadas salvas pelo jogador
+# Atualiza a aba de Controles em tempo real caso um controle seja conectado ou desconectado
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	if current_topic == 3:
+		_show_topic(3)
+
+
+# Identifica a família do controle conectado para exibir os rótulos corretos na interface
+func _get_controller_labels() -> Dictionary:
+	var joypads := Input.get_connected_joypads()
+	if joypads.is_empty():
+		return {
+			"label": "Controle",
+			"epi": "Quadrado / X",
+			"pause": "Options / Menu",
+			"accept": "X / A",
+			"cancel": "Bola / B",
+			"tabs": "L1 / R1"
+		}
+
+	var joy_name := Input.get_joy_name(joypads[0]).to_lower()
+
+	if "sony" in joy_name or "playstation" in joy_name or "dualsense" in joy_name or "dualshock" in joy_name or "ps4" in joy_name or "ps5" in joy_name:
+		return {
+			"label": "Controle PlayStation",
+			"epi": "Quadrado",
+			"pause": "Options",
+			"accept": "X",
+			"cancel": "Bola",
+			"tabs": "L1 / R1"
+		}
+
+	if "nintendo" in joy_name or "switch" in joy_name or "joy-con" in joy_name:
+		return {
+			"label": "Controle Nintendo",
+			"epi": "Y",
+			"pause": "+",
+			"accept": "B",
+			"cancel": "A",
+			"tabs": "L / R"
+		}
+
+	# Padrão Xbox / XInput (maioria dos controles de PC)
+	return {
+		"label": "Controle Xbox",
+		"epi": "X",
+		"pause": "Menu",
+		"accept": "A",
+		"cancel": "B",
+		"tabs": "LB / RB"
+	}
+
+
+# Gera os cartões da aba Controles refletindo as teclas personalizadas e o controle conectado
 func _build_current_controls_cards() -> Array:
 	var config := ConfigFile.new()
 	var has_save := (config.load(SAVE_PATH) == OK)
+	var pad := _get_controller_labels()
 
 	var get_keys_text := func(action_id: String, defaults: Array) -> String:
 		var key_pair := defaults
@@ -355,11 +413,12 @@ func _build_current_controls_cards() -> Array:
 			"color": Color("#37474F"),
 			"sprite_key": "player",
 			"badge": "✥",
-			"text": "Use estas teclas para correr furtivamente pelos corredores do hospital.\n• [b]Mover Cima:[/b] %s   |   [b]Mover Baixo:[/b] %s\n• [b]Mover Esquerda:[/b] %s   |   [b]Mover Direita:[/b] %s" % [
+			"text": "Use estes comandos para correr furtivamente pelos corredores do hospital.\n• [b]Mover Cima:[/b] %s   |   [b]Mover Baixo:[/b] %s\n• [b]Mover Esquerda:[/b] %s   |   [b]Mover Direita:[/b] %s\n• [b]%s:[/b] [b][Analógico Esquerdo][/b] ou [b][D-Pad][/b]" % [
 				get_keys_text.call("up", [KEY_W, KEY_UP]),
 				get_keys_text.call("down", [KEY_S, KEY_DOWN]),
 				get_keys_text.call("left", [KEY_A, KEY_LEFT]),
-				get_keys_text.call("right", [KEY_D, KEY_RIGHT])
+				get_keys_text.call("right", [KEY_D, KEY_RIGHT]),
+				pad["label"]
 			]
 		},
 		{
@@ -367,8 +426,10 @@ func _build_current_controls_cards() -> Array:
 			"color": Color("#008947"),
 			"sprite_key": "epi",
 			"badge": "EPI",
-			"text": "Gaste uma carga do seu traje pressionando %s para ficar invulnerável aos vírus instantaneamente." % [
-				get_keys_text.call("epi", [KEY_SPACE, KEY_E])
+			"text": "Gaste uma carga do seu traje para ficar invulnerável aos vírus instantaneamente.\n• [b]Teclado:[/b] %s   |   [b]%s:[/b] [b][%s][/b]" % [
+				get_keys_text.call("epi", [KEY_SPACE, KEY_E]),
+				pad["label"],
+				pad["epi"]
 			]
 		},
 		{
@@ -376,8 +437,13 @@ func _build_current_controls_cards() -> Array:
 			"color": Color("#546E7A"),
 			"sprite_key": "tent",
 			"badge": "||",
-			"text": "• [b]Pausar Partida:[/b] Pressione %s a qualquer momento.\n• [b]Navegação:[/b] Use as Setas para seleção, Enter para confirmar, e ESC para voltar telas." % [
-				get_keys_text.call("pause", [KEY_ESCAPE, KEY_P])
+			"text": "• [b]Pausar Partida:[/b] %s (Teclado)   |   [b][%s][/b] (%s)\n• [b]Navegação:[/b] Setas / Analógico para selecionar, [b][Enter][/b] ou [b][%s][/b] para confirmar, [b][ESC][/b] ou [b][%s][/b] para voltar e [b][%s][/b] para trocar abas." % [
+				get_keys_text.call("pause", [KEY_ESCAPE, KEY_P]),
+				pad["pause"],
+				pad["label"],
+				pad["accept"],
+				pad["cancel"],
+				pad["tabs"]
 			]
 		}
 	]

@@ -91,6 +91,15 @@ func _input(event: InputEvent) -> void:
 	if current_key_capture.is_empty():
 		return
 
+	# Permite cancelar a captura de tecla pelo botão Bola do controle sem ficar travado
+	if event.is_action_pressed("ui_cancel") and not (event is InputEventKey):
+		get_viewport().set_input_as_handled()
+		var action_id: String = current_key_capture["id"]
+		var slot: int = current_key_capture["slot"]
+		keybind_buttons[action_id][slot].text = _format_key_name(current_keybinds[action_id][slot])
+		current_key_capture.clear()
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
 		var action_id: String = current_key_capture["id"]
@@ -113,20 +122,26 @@ func _input(event: InputEvent) -> void:
 		current_key_capture.clear()
 
 
-# Alterna o modo de edição de um HSlider focado ao pressionar Enter ou Espaço
+# Alterna o modo de edição de um HSlider focado com Enter/Espaço/X e sai da edição com ESC/Bola
 func _unhandled_input(event: InputEvent) -> void:
 	if not current_key_capture.is_empty():
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
-			var focused_control := get_viewport().gui_get_focus_owner()
-			if focused_control is HSlider:
-				var slider := focused_control as HSlider
-				slider.editable = not slider.editable
-				AudioManager.play_sfx("ui_click")
-				_update_slider_visual(slider, true, slider.editable)
-				get_viewport().set_input_as_handled()
+	var focused_control := get_viewport().gui_get_focus_owner()
+	if not (focused_control is HSlider):
+		return
+
+	var slider := focused_control as HSlider
+	if event.is_action_pressed("ui_accept"):
+		slider.editable = not slider.editable
+		AudioManager.play_sfx("ui_click")
+		_update_slider_visual(slider, true, slider.editable)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel") and slider.editable:
+		slider.editable = false
+		AudioManager.play_sfx("ui_click")
+		_update_slider_visual(slider, true, false)
+		get_viewport().set_input_as_handled()
 
 
 # --- CONFIGURAÇÃO DE VISUAL E NAVEGAÇÃO ---

@@ -229,50 +229,49 @@ func _ready() -> void:
 	_can_accept_keyboard = true
 
 
-# Permite navegar entre abas, avançar leitura obrigatória e entrar na ala pelo teclado
+# Permite navegar entre abas, avançar leitura obrigatória e entrar na ala por teclado ou controle
 func _input(event: InputEvent) -> void:
 	if not _can_accept_keyboard:
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
-		# ESC retorna imediatamente para o Mapa de Infiltração
-		if event.keycode == KEY_ESCAPE:
-			get_viewport().set_input_as_handled()
+	# ESC ou Bola retorna imediatamente para o Mapa de Infiltração
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_click")
+		_on_back_pressed()
+		return
+
+	# Enter, Espaço ou X avança para a próxima aba não lida e, ao concluir todas, entra na ala
+	if event.is_action_pressed("ui_accept"):
+		if get_viewport().gui_get_focus_owner() == %BackButton:
+			return
+
+		get_viewport().set_input_as_handled()
+
+		var next_unread_index := -1
+		for offset in range(1, tab_buttons.size()):
+			var tab_index := (active_tab_index + offset) % tab_buttons.size()
+			if not read_tabs[tab_index]:
+				next_unread_index = tab_index
+				break
+
+		if next_unread_index != -1:
+			AudioManager.play_sfx("ui_hover")
+			_select_tab(next_unread_index)
+		elif not enter_wing_button.disabled:
 			AudioManager.play_sfx("ui_click")
-			_on_back_pressed()
-			return
+			_on_enter_wing_pressed()
+		return
 
-		# Enter ou Espaço avança para a próxima aba não lida e, ao concluir todas, entra na ala
-		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
-			if get_viewport().gui_get_focus_owner() == %BackButton:
-				return
-
-			get_viewport().set_input_as_handled()
-
-			var next_unread_index := -1
-			for offset in range(1, tab_buttons.size()):
-				var tab_index := (active_tab_index + offset) % tab_buttons.size()
-				if not read_tabs[tab_index]:
-					next_unread_index = tab_index
-					break
-
-			if next_unread_index != -1:
-				AudioManager.play_sfx("ui_hover")
-				_select_tab(next_unread_index)
-			elif not enter_wing_button.disabled:
-				AudioManager.play_sfx("ui_click")
-				_on_enter_wing_pressed()
-			return
-
-		# Setas horizontais alternam livremente entre as 4 abas
-		if event.keycode == KEY_RIGHT:
-			get_viewport().set_input_as_handled()
-			AudioManager.play_sfx("ui_hover")
-			_select_tab((active_tab_index + 1) % tab_buttons.size())
-		elif event.keycode == KEY_LEFT:
-			get_viewport().set_input_as_handled()
-			AudioManager.play_sfx("ui_hover")
-			_select_tab((active_tab_index - 1 + tab_buttons.size()) % tab_buttons.size())
+	# Setas, D-Pad, Analógico ou L1/R1 alternam livremente entre as 4 abas
+	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_tab_next"):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_hover")
+		_select_tab((active_tab_index + 1) % tab_buttons.size())
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_tab_prev"):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_hover")
+		_select_tab((active_tab_index - 1 + tab_buttons.size()) % tab_buttons.size())
 
 
 func _adjust_particles() -> void:

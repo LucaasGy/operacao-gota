@@ -71,38 +71,27 @@ func _ready() -> void:
 	next_button.grab_focus()
 
 
-# Gerencia a navegação por teclado entre capítulos e confirmação final
+# Gerencia a troca direta de capítulos com L1 / R1 e libera os direcionais para os botões inferiores
 func _input(event: InputEvent) -> void:
 	if not _can_accept_keyboard or not is_visible_in_tree():
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
-			if get_viewport().gui_get_focus_owner() == dont_show_checkbox:
-				return
+	if event.is_action_pressed("ui_tab_next"):
+		get_viewport().set_input_as_handled()
+		if current_chapter < PROLOGUE_CHAPTERS.size() - 1:
+			var previous_focus := get_viewport().gui_get_focus_owner()
+			_on_next_pressed()
+			# Toca som manualmente apenas se o foco não mudou (evita duplicação com grab_focus)
+			if get_viewport().gui_get_focus_owner() == previous_focus:
+				AudioManager.play_sfx("ui_hover")
 
-			get_viewport().set_input_as_handled()
-			if current_chapter < PROLOGUE_CHAPTERS.size() - 1:
-				_on_next_pressed()
-			else:
-				_on_confirm_pressed()
-
-		elif event.keycode == KEY_RIGHT:
-			get_viewport().set_input_as_handled()
-			if current_chapter < PROLOGUE_CHAPTERS.size() - 1:
-				var previous_focus := get_viewport().gui_get_focus_owner()
-				_on_next_pressed()
-				# Toca som manualmente apenas se o foco não mudou (evita duplicação com grab_focus)
-				if get_viewport().gui_get_focus_owner() == previous_focus:
-					AudioManager.play_sfx("ui_hover")
-
-		elif event.keycode == KEY_LEFT:
-			get_viewport().set_input_as_handled()
-			if current_chapter > 0:
-				var previous_focus := get_viewport().gui_get_focus_owner()
-				_on_prev_pressed()
-				if get_viewport().gui_get_focus_owner() == previous_focus:
-					AudioManager.play_sfx("ui_hover")
+	elif event.is_action_pressed("ui_tab_prev"):
+		get_viewport().set_input_as_handled()
+		if current_chapter > 0:
+			var previous_focus := get_viewport().gui_get_focus_owner()
+			_on_prev_pressed()
+			if get_viewport().gui_get_focus_owner() == previous_focus:
+				AudioManager.play_sfx("ui_hover")
 
 
 # Cria dinamicamente os botões de aba superiores correspondentes aos capítulos
@@ -129,7 +118,7 @@ func _build_tabs() -> void:
 		tab_buttons.append(btn)
 
 
-# Atualiza ilustração, texto, destaque das abas e botões de navegação para o capítulo escolhido
+# Atualiza texto, botões de navegação, vizinhos de foco e ilustração para o capítulo escolhido
 func _show_chapter(index: int) -> void:
 	current_chapter = clampi(index, 0, PROLOGUE_CHAPTERS.size() - 1)
 	var chapter: Dictionary = PROLOGUE_CHAPTERS[current_chapter]
@@ -142,10 +131,6 @@ func _show_chapter(index: int) -> void:
 	var story_style := story_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if story_style != null:
 		story_style.border_color = chapter["border_color"]
-
-	var image_path: String = chapter["image"]
-	if ResourceLoader.exists(image_path):
-		comic_image.texture = load(image_path)
 
 	for i in range(tab_buttons.size()):
 		var btn := tab_buttons[i]
@@ -177,11 +162,42 @@ func _show_chapter(index: int) -> void:
 	next_button.visible = not is_last_chapter
 	confirm_button.visible = is_last_chapter
 
+	# Amarra os vizinhos de foco da barra inferior para alcançar "Não mostrar novamente"
+	var action_button: Button = confirm_button if is_last_chapter else next_button
+	dont_show_checkbox.focus_neighbor_left = dont_show_checkbox.get_path()
+	dont_show_checkbox.focus_neighbor_top = dont_show_checkbox.get_path()
+	dont_show_checkbox.focus_neighbor_bottom = dont_show_checkbox.get_path()
+
+	action_button.focus_neighbor_right = action_button.get_path()
+	action_button.focus_neighbor_top = action_button.get_path()
+	action_button.focus_neighbor_bottom = action_button.get_path()
+
+	prev_button.focus_neighbor_top = prev_button.get_path()
+	prev_button.focus_neighbor_bottom = prev_button.get_path()
+
+	if prev_button.disabled:
+		dont_show_checkbox.focus_neighbor_right = action_button.get_path()
+		action_button.focus_neighbor_left = dont_show_checkbox.get_path()
+	else:
+		dont_show_checkbox.focus_neighbor_right = prev_button.get_path()
+		prev_button.focus_neighbor_left = dont_show_checkbox.get_path()
+		prev_button.focus_neighbor_right = action_button.get_path()
+		action_button.focus_neighbor_left = prev_button.get_path()
+
+	# Move o foco para o botão principal apenas se o botão focado ficou oculto ou desabilitado
 	if _can_accept_keyboard:
-		if is_last_chapter:
-			confirm_button.grab_focus()
-		else:
-			next_button.grab_focus()
+		var focused := get_viewport().gui_get_focus_owner()
+		var lost_focus := (
+			focused == null
+			or not focused.is_visible_in_tree()
+			or (focused is BaseButton and (focused as BaseButton).disabled)
+		)
+		if lost_focus:
+			action_button.grab_focus()
+
+	var image_path: String = chapter["image"]
+	if ResourceLoader.exists(image_path):
+		comic_image.texture = load(image_path)
 
 
 func _on_prev_pressed() -> void:

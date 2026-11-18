@@ -124,6 +124,8 @@ func toggle_pause() -> void:
 		return
 
 	if pause_menu != null:
+		if pause_menu.options_overlay_instance != null:
+			return
 		if pause_menu.root_control.visible:
 			pause_menu.resume_game()
 		else:

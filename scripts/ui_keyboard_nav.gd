@@ -71,9 +71,9 @@ func _process(_delta: float) -> void:
 		_focus_initial_control(current_scene)
 
 
-# Alterna o modo entre mouse e teclado e trata o atalho global da tecla ESC
+# Alterna o modo entre mouse e teclado/controle e trata o atalho global de voltar (ESC / Bola)
 func _input(event: InputEvent) -> void:
-	# 1. Alternância entre mouse e teclado (evita hover e focus ativos simultaneamente)
+	# 1. Alternância entre mouse e teclado/controle (evita hover e focus ativos simultaneamente)
 	if (event is InputEventMouseMotion and event.relative.length() > 2.0) or event is InputEventMouseButton:
 		if is_using_keyboard:
 			is_using_keyboard = false
@@ -81,7 +81,8 @@ func _input(event: InputEvent) -> void:
 
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or \
 		 event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or \
-		 event.is_action_pressed("ui_accept"):
+		 event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") or \
+		 event.is_action_pressed("ui_tab_prev") or event.is_action_pressed("ui_tab_next"):
 
 		if not is_using_keyboard:
 			is_using_keyboard = true
@@ -93,6 +94,35 @@ func _input(event: InputEvent) -> void:
 					last_hovered_button.grab_focus()
 				else:
 					_focus_initial_control(get_tree().current_scene)
+
+	# 2. Tratamento global de ESC / Bola (ui_cancel) para fechar overlays ou voltar telas
+	if event.is_action_pressed("ui_cancel"):
+		var current_scene := get_tree().current_scene
+		if current_scene != null:
+			# Não intercepta enquanto a tela de Opções estiver aguardando captura de tecla
+			if "current_key_capture" in current_scene and not current_scene.current_key_capture.is_empty():
+				return
+
+			var options_overlay := current_scene.find_child("OptionsMenu", true, false)
+			if is_instance_valid(options_overlay) and options_overlay.get("is_overlay_mode"):
+				if "current_key_capture" in options_overlay and not options_overlay.current_key_capture.is_empty():
+					return
+				# Se um slider estiver em edição, deixa o OptionsMenu apenas sair da edição
+				var overlay_focus := get_viewport().gui_get_focus_owner()
+				if overlay_focus is HSlider and (overlay_focus as HSlider).editable:
+					return
+				options_overlay._on_back_pressed()
+				get_viewport().set_input_as_handled()
+				return
+
+		# Se um slider da tela de Opções estiver em edição, deixa o OptionsMenu encerrar a edição
+		var focused_control := get_viewport().gui_get_focus_owner()
+		if focused_control is HSlider and (focused_control as HSlider).editable:
+			return
+
+		var viewport := get_viewport()
+		if viewport != null and _try_trigger_back():
+			viewport.set_input_as_handled()
 
 	# 2. Tratamento global da tecla ESC para fechar overlays ou voltar telas
 	if event is InputEventKey and event.pressed and not event.echo:

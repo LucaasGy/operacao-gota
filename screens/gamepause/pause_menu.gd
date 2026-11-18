@@ -42,9 +42,12 @@ func _ready() -> void:
 	%MainMenuButton.pressed.connect(_on_main_menu_pressed)
 
 
-# Fecha o menu de pausa caso já esteja aberto ao pressionar "pause" ou "ui_cancel"
+# Fecha o menu de pausa caso já esteja aberto (e sem o overlay de Opções por cima)
 func _unhandled_input(event: InputEvent) -> void:
-	if root_control.visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+	if not root_control.visible or options_overlay_instance != null:
+		return
+
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		resume_game()
 
@@ -61,10 +64,10 @@ func pause_game() -> void:
 	tween.tween_property(modal_card, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-# Oculta o menu de pausa e retoma a execução da fase
+# Oculta o menu de pausa e retoma a fase no fim do frame para evitar disparo residual de ações
 func resume_game() -> void:
 	root_control.visible = false
-	get_tree().paused = false
+	get_tree().set_deferred("paused", false)
 
 
 # Preenche o painel de resumo com a ala ativa, tempo restante e progresso da HUD
