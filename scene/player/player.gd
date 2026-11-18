@@ -49,6 +49,10 @@ var tent_checkpoint_position: Vector2 #inicial
 var is_taking_damage: bool = false
 var damage_tween: Tween = null
 
+# Controle de Áudio Híbrido
+var skip_next_shelter_audio: bool = true 
+var is_waiting_shelter_audio: bool = false # Flag para janela de cancelamento de som
+
 # --- SINAIS (Avisam a Fase que algo aconteceu) ---
 # Bolha de desinformação
 signal debuff_state_changed(is_active: bool)
@@ -78,6 +82,9 @@ signal component_dropped(component_type: String, drop_position: Vector2) #dropou
 
 # Animação
 @onready var animation: AnimatedSprite2D = $Animation
+
+# Áudio em Cena
+@onready var audio_epi: AudioStreamPlayer = $AudioEPI
 
 func _ready():
 	# Define as cargas iniciais
@@ -146,6 +153,8 @@ func activate_epi():
 	# LIGA A AURA DO SHADER:
 	animation.material.set_shader_parameter("active", true)
 	
+	audio_epi.play()
+	
 	epi_timer.start()
 	shield_state_changed.emit(true)
 	epi_charges_changed.emit(epi_charges)
@@ -157,6 +166,8 @@ func deactivate_epi():
 	
 	# DESLIGA A AURA DO SHADER:
 	animation.material.set_shader_parameter("active", false)
+	
+	audio_epi.stop()
 	
 	shield_state_changed.emit(false)
 	print("EPI desativado.")
@@ -176,6 +187,7 @@ func take_damage():
 
 	# Perde uma vida
 	current_lives -= 1
+	AudioManager.play_sfx("damage")
 	lives_changed.emit(current_lives)
 	print("Vida perdida! Vidas restantes: ", current_lives)
 
@@ -247,6 +259,8 @@ func activate_debuff():
 	vision_light.enabled = true
 	vision_light.texture_scale = 15.0 # Começa gigante, cobrindo o mapa
 	
+	AudioManager.play_sfx("debuff_in")
+	
 	var tween = create_tween()
 	# Faz a luz encolher rapidamente (0.5s) até o tamanho da bolha (scale 3.0)
 	tween.tween_property(vision_light, "texture_scale", 3.0, 0.5).set_trans(Tween.TRANS_SINE)
@@ -255,6 +269,7 @@ func activate_debuff():
 	
 # Função visual do fim do debuff
 func _play_debuff_end_animation():
+	AudioManager.play_sfx("debuff_out")
 	var tween = create_tween()
 	# Faz a luz explodir (alargar) em 0.5s
 	tween.tween_property(vision_light, "texture_scale", 15.0, 0.5).set_trans(Tween.TRANS_SINE)
@@ -327,6 +342,12 @@ func deactivate_grace_period():
 # Função que registra se o jogador está em uma área segura
 func set_in_safe_area(is_inside: bool):
 	if is_inside:
+		if skip_next_shelter_audio:
+			skip_next_shelter_audio = false
+		else:
+			is_waiting_shelter_audio = true
+			_play_shelter_audio_delayed()
+			
 		safe_area_count += 1
 		# Se entrou em um abrigo, encerra eventual período de graça residual
 		if is_in_grace_period:
@@ -336,6 +357,13 @@ func set_in_safe_area(is_inside: bool):
 		safe_area_count = max(0, safe_area_count - 1)
 	
 	is_in_safe_area = (safe_area_count > 0)
+
+# Inicia um pequeno timer invisível (0.05s). Se um item for coletado nesse tempo, o áudio é cancelado.
+func _play_shelter_audio_delayed():
+	await get_tree().create_timer(0.05).timeout
+	if is_waiting_shelter_audio:
+		AudioManager.play_sfx("shelter", -12.0)
+		is_waiting_shelter_audio = false
 
 # Função que consulta se a Nuvem pode detectar o jogador
 func can_be_detected_by_cloud():
@@ -356,8 +384,12 @@ func collect_component(component_type: String, medical_room_checkpoint: Vector2 
 	if component_type.is_empty():
 		return false
 
+	# Cancela IMEDIATAMENTE o som de entrada no abrigo
+	is_waiting_shelter_audio = false
+
 	# Guarda o componente no inventário
 	carried_component = component_type
+	AudioManager.play_sfx("collect")
 	
 	# Só atualiza o checkpoint se vier de uma Sala Médica (e não do chão do corredor)
 	if medical_room_checkpoint != Vector2.INF:
@@ -379,8 +411,12 @@ func deliver_component() -> bool:
 	# Guarda temporariamente o nome do componente entregue
 	var delivered_type = carried_component
 
+	# Cancela IMEDIATAMENTE o som de entrada no abrigo (Tenda)
+	is_waiting_shelter_audio = false
+
 	# Esvazia o inventário
 	carried_component = ""
+	AudioManager.play_sfx("deliver")
 
 	inventory_changed.emit("")
 	component_delivered.emit(delivered_type)
@@ -410,9 +446,11 @@ func clear_temporary_effects() -> void:
 	is_shielded = false
 	is_debuffed = false
 	is_in_grace_period = false
+	is_waiting_shelter_audio = false
 
 	# GARANTE QUE A AURA DESLIGUE SE DER GAME OVER:
 	animation.material.set_shader_parameter("active", false)
+	audio_epi.stop()
 	animation.modulate.a = 1.0
 
 	if had_shield: shield_state_changed.emit(false)
@@ -441,6 +479,7 @@ func _finish_damage_respawn() -> void:
 	global_position = checkpoint_position
 	velocity = Vector2.ZERO
 	is_taking_damage = false
+	skip_next_shelter_audio = true # Engole o som de entrada no abrigo ao renascer
 	animation.play(anim_idle)
 	print("Jogador retornou ao checkpoint: ", checkpoint_position)
 	

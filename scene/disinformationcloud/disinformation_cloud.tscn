@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://bt8g4yvsnsugm" path="res://sprites/disinformationcloud/spritesnuvem/walk_right/walk_right_6.png" id="17_sivlx"]
 [ext_resource type="Texture2D" uid="uid://dnc4uc2vrjlw2" path="res://sprites/disinformationcloud/spritesnuvem/walk_right/walk_right_7.png" id="18_niljq"]
 [ext_resource type="Texture2D" uid="uid://b0w4exg88ra6u" path="res://sprites/disinformationcloud/spritesnuvem/walk_right/walk_right_8.png" id="19_nv7xk"]
+[ext_resource type="AudioStream" uid="uid://cayf14ot3ltfy" path="res://audios/effects/cloud aggro.wav" id="21_om4km"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ajkop"]
 atlas = ExtResource("2_ofa7s")
@@ -350,3 +351,9 @@ frame_progress = 0.7823144
 shape = SubResource("CircleShape2D_vc0l7")
 
 [node name="TimerStay" type="Timer" parent="." unique_id=28118801]
+
+[node name="AudioAggro" type="AudioStreamPlayer2D" parent="." unique_id=520939690]
+stream = ExtResource("21_om4km")
+max_distance = 800.0
+attenuation = 2.0
+panning_strength = 0.5

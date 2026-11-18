@@ -64,6 +64,7 @@ var last_position: Vector2
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 @onready var stay_timer: Timer = $TimerStay
 @onready var animation: AnimatedSprite2D = $Animation
+@onready var audio_aggro: AudioStreamPlayer2D = $AudioAggro
 
 func _ready() -> void:
 	if animation != null:
@@ -279,10 +280,10 @@ func _check_player_detection() -> void:
 		stay_timer.start(new_time)
 		stay_timer.paused = true
 		current_state = CloudState.CHASING
+		audio_aggro.play()
 		return
 
 	# Início Normal de Perseguição: Jogador vulnerável está na mesma zona física da Nuvem
-	# Funciona tanto patrulhando quanto viajando entre zonas ou retornando
 	if player_zone != -1 and player_zone == cloud_physical_zone:
 		print("Nuvem: Jogador detectado na Zona ", player_zone + 1, "! Iniciando perseguição.")
 		current_zone_index = player_zone
@@ -290,6 +291,7 @@ func _check_player_detection() -> void:
 		if current_state == CloudState.PATROLLING_ZONE:
 			stay_timer.paused = true
 		current_state = CloudState.CHASING
+		audio_aggro.play()
 
 func _process_chase(delta: float) -> void:
 	if player == null:
@@ -304,6 +306,7 @@ func stop_cloud() -> void:
 	stay_timer.stop()
 	set_physics_process(false)
 	set_deferred("monitoring", false)
+	audio_aggro.stop() # CORTA O ÁUDIO AO DAR GAME OVER OU GANHAR
 
 func _on_body_entered(body: Node2D) -> void:
 	if body != player or not _is_player_vulnerable():
@@ -316,6 +319,7 @@ func _end_chase_and_return_to_origin() -> void:
 	reset_timer_on_return = stay_timer.is_stopped() or (stay_timer.time_left <= 0.0)
 	_load_zone_route(current_zone_index, reset_timer_on_return)
 	current_state = CloudState.RETURNING_TO_ZONE
+	audio_aggro.stop() # CORTA O ÁUDIO QUANDO A NUVEM DESISTE DA PERSEGUIÇÃO
 
 func _on_player_lives_changed(lives_left: int) -> void:
 	if lives_left <= 0:
@@ -334,6 +338,7 @@ func _on_player_lives_changed(lives_left: int) -> void:
 	reset_timer_on_return = true
 	_load_zone_route(current_zone_index, true)
 	current_state = CloudState.RETURNING_TO_ZONE
+	audio_aggro.stop() # CORTA O ÁUDIO QUANDO O JOGADOR TOMA DANO E RENASCE NO CHECKPOINT
 	print("Nuvem: Jogador perdeu vida! Retornando para a rota da Zona ", current_zone_index + 1)
 
 # ==============================================================================

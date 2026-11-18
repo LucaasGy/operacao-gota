@@ -41,6 +41,7 @@
 [ext_resource type="Texture2D" uid="uid://fx7d4lpevevp" path="res://sprites/player/run/north/frame_003.png" id="39_nypvy"]
 [ext_resource type="Texture2D" uid="uid://d0dhtehr3wmyu" path="res://sprites/player/run/north/frame_004.png" id="40_8sbb4"]
 [ext_resource type="Texture2D" uid="uid://dppbxa6bei2vg" path="res://sprites/player/run/north/frame_005.png" id="41_ygidu"]
+[ext_resource type="AudioStream" uid="uid://c0qs6htpwi7pb" path="res://audios/effects/activated epi.wav" id="42_nrjwp"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_f5r2w"]
 shader = ExtResource("2_oen5c")
@@ -400,3 +401,9 @@ one_shot = true
 scale = Vector2(0.7, 0.7)
 texture = SubResource("GradientTexture2D_44saq")
 texture_scale = 3.0
+
+[node name="AudioEPI" type="AudioStreamPlayer" parent="." unique_id=1157042713]
+stream = ExtResource("42_nrjwp")
+
+[node name="AudioListener2D" type="AudioListener2D" parent="." unique_id=2062229174]
+current = true

@@ -153,11 +153,13 @@ func _on_player_debuff_state_changed(is_active: bool) -> void:
 
 func _on_player_game_over():
 	verify_final("Fase: Fim de jogo! Exibir tela de derrota.")
+	AudioManager.play_sfx("game_over")
 	if game_over_screen != null:
 		game_over_screen.exibir_derrota("vidas", wing_id)
 
 func _on_level_won():
 	verify_final("Fase: VITÓRIA! Iniciando limpeza dos inimigos...")
+	AudioManager.play_sfx("game_win")
 	
 	get_tree().call_group("virus", "start_death_sequence")
 	if disinformation_cloud != null and disinformation_cloud.has_method("start_death_sequence"):
@@ -173,6 +175,7 @@ func _on_level_won():
 	
 func _on_phase_time_up() -> void:
 	verify_final("Fase: O tempo esgotou! GAME OVER por cronômetro.")
+	AudioManager.play_sfx("game_over_time")
 	if game_over_screen != null:
 		game_over_screen.exibir_derrota("tempo", wing_id)
 
