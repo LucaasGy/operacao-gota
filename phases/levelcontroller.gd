@@ -30,9 +30,6 @@ signal objectives_updated(delivered_syringes: int, required_syringes: int, deliv
 # Tempo limite total da fase em segundos (ex: 180.0 = 3 minutos)
 @export var phase_time_limit: float = 180.0
 
-# Referência à Nuvem de Desinformação da fase
-@export var disinformation_cloud: Area2D
-
 # --- VARIÁVEIS DE ESTADO DA FASE ---
 var delivered_syringes: int = 0
 var delivered_ampoules: int = 0
@@ -135,7 +132,7 @@ func toggle_pause() -> void:
 		get_tree().paused = not get_tree().paused
 
 
-# Encerra o cronômetro e congela jogador, nuvem e patógenos no fim da fase
+# Encerra o cronômetro e congela jogador, nuvens e patógenos no fim da fase
 func verify_final(msg: String) -> void:
 	if not timer_active:
 		return
@@ -146,8 +143,7 @@ func verify_final(msg: String) -> void:
 	if player != null and player.has_method("stop_player"):
 		player.stop_player()
 
-	if disinformation_cloud != null and disinformation_cloud.has_method("stop_cloud"):
-		disinformation_cloud.stop_cloud()
+	get_tree().call_group("cloud", "stop_cloud")
 
 	if pathogens_container != null:
 		for child in pathogens_container.find_children("*", "Area2D", true, false):
@@ -219,8 +215,7 @@ func _on_level_won() -> void:
 	AudioManager.stop_music()
 
 	get_tree().call_group("virus", "start_death_sequence")
-	if disinformation_cloud != null and disinformation_cloud.has_method("start_death_sequence"):
-		disinformation_cloud.start_death_sequence()
+	get_tree().call_group("cloud", "start_death_sequence")
 
 	await get_tree().create_timer(2.0).timeout
 	AudioManager.play_sfx("game_win")

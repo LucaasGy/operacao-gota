@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://dthebhibcch5k"]
 
 [ext_resource type="PackedScene" uid="uid://b80npenypduhn" path="res://scene/shelter/tent/containment_tent.tscn" id="1_djufp"]
-[ext_resource type="Script" uid="uid://clsdtleikbfn2" path="res://phase/levelcontroller.gd" id="1_u02vv"]
+[ext_resource type="Script" uid="uid://clsdtleikbfn2" path="res://phases/levelcontroller.gd" id="1_u02vv"]
 [ext_resource type="PackedScene" uid="uid://ct58qyremew1f" path="res://scene/shelter/medicalroom/medical_room_down.tscn" id="2_u02vv"]
 [ext_resource type="PackedScene" uid="uid://dxcixs6r4itnr" path="res://scene/vaccinecomponent/syringe/syringe.tscn" id="2_wxp7a"]
 [ext_resource type="PackedScene" uid="uid://tnkbutpbf7ec" path="res://scene/shelter/researchcore/research_core_down.tscn" id="3_a6ul0"]
@@ -314,7 +314,7 @@ _data = {
 }
 point_count = 5
 
-[node name="Phase1" type="Node2D" unique_id=1047525323 node_paths=PackedStringArray("game_over_screen", "victory_screen", "pause_menu", "player", "pathogens_container", "darkness_modulate", "disinformation_cloud")]
+[node name="Phase1" type="Node2D" unique_id=1047525323 node_paths=PackedStringArray("game_over_screen", "victory_screen", "pause_menu", "player", "pathogens_container", "darkness_modulate")]
 position = Vector2(0, 22)
 script = ExtResource("1_u02vv")
 game_over_screen = NodePath("GameOverScreen")
@@ -326,7 +326,6 @@ required_ampoules = 1
 player = NodePath("Player")
 pathogens_container = NodePath("PathogensContainer")
 darkness_modulate = NodePath("DarknessModulate")
-disinformation_cloud = NodePath("DisinformationCloud")
 
 [node name="DarknessModulate" type="CanvasModulate" parent="." unique_id=360205478]
 visible = false
