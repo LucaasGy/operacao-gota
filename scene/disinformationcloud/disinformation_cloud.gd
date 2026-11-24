@@ -61,6 +61,8 @@ var was_player_in_safe_area: bool = false   # Estado do frame anterior para dete
 # Última posição registrada para calcular a direção da animação
 var last_position: Vector2
 
+var _pending_zone_change: bool = false  # Libera a reserva durante trocas simultâneas no mesmo frame
+
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 @onready var stay_timer: Timer = $TimerStay
 @onready var animation: AnimatedSprite2D = $Animation
@@ -151,7 +153,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Retorna a referência real da Area2D reservada por esta Nuvem para evitar sobreposição na patrulha
 func get_reserved_zone() -> Area2D:
-	if not _has_reserved_zone:
+	if not _has_reserved_zone or _pending_zone_change:
 		return null
 	if current_zone_index >= 0 and current_zone_index < patrol_zones.size():
 		return patrol_zones[current_zone_index]
@@ -160,11 +162,11 @@ func get_reserved_zone() -> Area2D:
 
 # Paralisa completamente a Nuvem (usado em Game Over ou vitória)
 func stop_cloud() -> void:
+	_pending_zone_change = false
 	stay_timer.stop()
 	set_physics_process(false)
 	set_deferred("monitoring", false)
 	audio_aggro.stop()
-
 
 # Executa o desaparecimento suave da Nuvem ao concluir a fase
 func start_death_sequence() -> void:
@@ -252,16 +254,31 @@ func _process_patrol_in_zone(delta: float) -> void:
 	global_position = _get_target_route_position()
 
 
-# Avança para a próxima zona livre da sequência ao encerrar o tempo de permanência
+# Marca a saída da zona atual e adia a escolha do destino para resolver timers simultâneos juntos
 func _on_stay_timer_timeout() -> void:
+	if current_state != CloudState.PATROLLING_ZONE:
+		return
+
+	_pending_zone_change = true
+	call_deferred("_resolve_zone_change")
+
+
+# Escolhe a próxima zona livre depois que todas as Nuvens com timer expirado neste frame já liberaram as suas
+func _resolve_zone_change() -> void:
+	if not _pending_zone_change:
+		return
+
+	_pending_zone_change = false
 	if current_state != CloudState.PATROLLING_ZONE:
 		return
 
 	var next_index: int = _find_next_free_zone_index(current_zone_index, true)
 	if next_index == -1:
-		# Caso não exista nenhuma outra zona livre no momento, renova o tempo na zona atual
-		_start_zone_patrol(true)
-		return
+		if _is_zone_occupied_by_other(patrol_zones[current_zone_index]):
+			next_index = _find_closest_free_zone_index(current_zone_index)
+		else:
+			_start_zone_patrol(true)
+			return
 
 	current_zone_index = next_index
 	chase_origin_zone_index = next_index
