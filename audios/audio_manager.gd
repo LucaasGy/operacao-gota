@@ -3,7 +3,7 @@ extends Node
 # --- CONSTANTES ---
 const MENU_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music menu.mp3")
 const PHASE_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music phase.mp3")
-const PHASE_MUSIC_VOLUME_DB: float = -7.0
+const PHASE_MUSIC_VOLUME_DB: float = -9.0
 const UI_HOVER_COOLDOWN_MS: int = 40
 
 # Dicionário de efeitos sonoros pré-carregados em memória
