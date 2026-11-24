@@ -15,7 +15,7 @@ const BRIEFING_DB := {
 		"name": "Vacina: Tuberculose",
 		"short_pathogen": "Mycobacterium tuberculosis",
 		"color": Color("#EC407A"), # Rosa
-		"phase_scene": "res://phase/phase_1.tscn",
+		"phase_scene": "res://phases/phase_1.tscn",
 		"components": [
 			{"name": "1x Cepa Atenuada (M. bovis)", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_rosa.png"},
 			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
@@ -49,7 +49,7 @@ const BRIEFING_DB := {
 		"name": "Vacina: Febre Amarela",
 		"short_pathogen": "Vírus Amarílico (Arbovírus)",
 		"color": Color("#FFCA28"), # Amarelo
-		"phase_scene": "res://phase/phase_2.tscn",
+		"phase_scene": "res://phases/phase_2.tscn",
 		"components": [
 			{"name": "2x Cepa Viral Atenuada 17DD", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_dourada.png"},
 			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
@@ -83,7 +83,7 @@ const BRIEFING_DB := {
 		"name": "Vacina: Hepatite B",
 		"short_pathogen": "Vírus da Hepatite B (HBV)",
 		"color": Color("#E53935"), # Vermelho
-		"phase_scene": "res://phase/phase_3.tscn",
+		"phase_scene": "res://phases/phase_3.tscn",
 		"components": [
 			{"name": "3x Antígeno Recombinante HBsAg", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_vermelha.png"},
 			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
@@ -117,7 +117,7 @@ const BRIEFING_DB := {
 		"name": "Vacina: Tríplice Viral",
 		"short_pathogen": "Vírus do Sarampo, Caxumba e Rubéola",
 		"color": Color("#2196F3"), # Azul
-		"phase_scene": "res://phase/phase_4.tscn",
+		"phase_scene": "res://phases/phase_4.tscn",
 		"components": [
 			{"name": "1x Antígeno Viral Sarampo", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
 			{"name": "1x Antígeno Viral Caxumba", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
@@ -153,7 +153,7 @@ const BRIEFING_DB := {
 		"name": "Vacina: COVID-19",
 		"short_pathogen": "Coronavírus SARS-CoV-2",
 		"color": Color("#43A047"), # Verde
-		"phase_scene": "res://phase/phase_5.tscn",
+		"phase_scene": "res://phases/phase_5.tscn",
 		"components": [
 			{"name": "3x Sequência RNA Mensageiro (mRNA)", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
 			{"name": "2x Nanopartícula Lipídica Protetora", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
