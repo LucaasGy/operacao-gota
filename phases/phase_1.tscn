@@ -404,9 +404,9 @@ position = Vector2(189, 53)
 position = Vector2(-1421, -88)
 
 [node name="CloudZones" type="Node2D" parent="." unique_id=338348628]
+visible = false
 
 [node name="Zone1" type="Area2D" parent="CloudZones" unique_id=1653275178]
-visible = false
 position = Vector2(800, 238)
 collision_layer = 0
 
@@ -419,7 +419,6 @@ curve = SubResource("Curve2D_wxp7a")
 polygon = PackedVector2Array(-489, -80, -488, -203, -488, -7, -767, -5, -767, 342, 164, 343, 162, -4, 23, -7, 21, -206, -488, -204)
 
 [node name="Zone2" type="Area2D" parent="CloudZones" unique_id=959470899]
-visible = false
 
 [node name="Path2D" type="Path2D" parent="CloudZones/Zone2" unique_id=812198365]
 curve = SubResource("Curve2D_sxas0")
@@ -428,7 +427,6 @@ curve = SubResource("Curve2D_sxas0")
 polygon = PackedVector2Array(1046, 234, 964, 234, 1137, 235, 1137, 33, 1608, 37, 1609, 232, 1887, 232, 1887, 578, 965, 580, 963, 234, 1136, 236)
 
 [node name="Zone4" type="Area2D" parent="CloudZones" unique_id=542068577]
-visible = false
 
 [node name="Path2D" type="Path2D" parent="CloudZones/Zone4" unique_id=1849089851]
 curve = SubResource("Curve2D_fbwf2")
@@ -437,7 +435,6 @@ curve = SubResource("Curve2D_fbwf2")
 polygon = PackedVector2Array(962, 581, 313, 584, 311, 812, 31, 811, 32, 1049, 829, 1047, 831, 886, 895, 885, 894, 809, 961, 809, 962, 581, 647, 582, 420, 584, 493, 584, 313, 583, 414, 584)
 
 [node name="Zone3" type="Area2D" parent="CloudZones" unique_id=860273185]
-visible = false
 
 [node name="Path2D" type="Path2D" parent="CloudZones/Zone3" unique_id=635269003]
 curve = SubResource("Curve2D_qwmq4")
