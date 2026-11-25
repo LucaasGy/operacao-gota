@@ -306,6 +306,18 @@ _data = {
 }
 point_count = 5
 
+[sub_resource type="Curve2D" id="Curve2D_6fx7y"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1975, 270, 0, 0, 0, 0, 2135, 271)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_5epv2"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1138, 447, 0, 0, 0, 0, 1400, 449)
+}
+point_count = 2
+
 [sub_resource type="Curve2D" id="Curve2D_la30m"]
 _data = {
 "points": PackedVector2Array(0, 0, 0, 0, 1737, 224, 0, 0, 0, 0, 1535, 223)
@@ -525,6 +537,26 @@ rotates = false
 
 [node name="Enemies" parent="PathogensContainer/VirusRoute1/PathFollow2D" unique_id=272781641 instance=ExtResource("24_1xp4d")]
 
+[node name="VirusRoute14" type="Path2D" parent="PathogensContainer" unique_id=510293342]
+curve = SubResource("Curve2D_6fx7y")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute14" unique_id=1863696774]
+position = Vector2(1975, 270)
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute14/PathFollow2D" unique_id=1040559705 instance=ExtResource("24_1xp4d")]
+closed_loop = false
+
+[node name="VirusRoute15" type="Path2D" parent="PathogensContainer" unique_id=594460337]
+curve = SubResource("Curve2D_5epv2")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute15" unique_id=43476880]
+position = Vector2(1138, 447)
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute15/PathFollow2D" unique_id=835285898 instance=ExtResource("24_1xp4d")]
+closed_loop = false
+
 [node name="VirusRoute13" type="Path2D" parent="PathogensContainer" unique_id=1953821801]
 curve = SubResource("Curve2D_la30m")
 
@@ -532,7 +564,7 @@ curve = SubResource("Curve2D_la30m")
 position = Vector2(1737, 224)
 rotates = false
 
-[node name="Enemies" parent="PathogensContainer/VirusRoute13/PathFollow2D" unique_id=1040559705 instance=ExtResource("24_1xp4d")]
+[node name="Enemies" parent="PathogensContainer/VirusRoute13/PathFollow2D" unique_id=131282579 instance=ExtResource("24_1xp4d")]
 closed_loop = false
 
 [node name="VirusRoute2" type="Path2D" parent="PathogensContainer" unique_id=668563399]

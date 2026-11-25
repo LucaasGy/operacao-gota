@@ -266,6 +266,36 @@ _data = {
 }
 point_count = 5
 
+[sub_resource type="Curve2D" id="Curve2D_3cowc"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 698, 143, 0, 0, 0, 0, 698, 423)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_6lh2o"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1456, 572, 0, 0, 0, 0, 1456, 329, 0, 0, 0, 0, 1698, 330)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_83tpb"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 897, -178, 0, 0, 0, 0, 979, -20, 0, 0, 0, 0, 1060, -176, 0, 0, 0, 0, 897, -178)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_buu5x"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 896, 480, 0, 0, 0, 0, 897, 633)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_ndym3"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1618, -123, 0, 0, 0, 0, 1455, -124, 0, 0, 0, 0, 1456, 64)
+}
+point_count = 3
+
 [sub_resource type="Curve2D" id="Curve2D_g31qk"]
 _data = {
 "points": PackedVector2Array(0, 0, 0, 0, 2154, -80, 0, 0, 0, 0, 1834, -80, 0, 0, 0, 0, 1838, -234)
@@ -454,6 +484,65 @@ rotation = -3.1312838
 rotates = false
 
 [node name="Enemies" parent="PathogensContainer/VirusRoute9/PathFollow2D" unique_id=1040559705 instance=ExtResource("6_wxp7a")]
+phase_number = 1
+
+[node name="VirusRoute10" type="Path2D" parent="PathogensContainer" unique_id=1200384249]
+curve = SubResource("Curve2D_3cowc")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute10" unique_id=237484110]
+position = Vector2(698, 143)
+rotation = -3.1312838
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute10/PathFollow2D" unique_id=1152822604 instance=ExtResource("6_wxp7a")]
+closed_loop = false
+phase_number = 1
+
+[node name="VirusRoute11" type="Path2D" parent="PathogensContainer" unique_id=884606977]
+curve = SubResource("Curve2D_6lh2o")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute11" unique_id=1461222471]
+position = Vector2(1456, 572)
+rotation = -3.1312838
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute11/PathFollow2D" unique_id=727120345 instance=ExtResource("6_wxp7a")]
+closed_loop = false
+phase_number = 1
+
+[node name="VirusRoute12" type="Path2D" parent="PathogensContainer" unique_id=1643320421]
+curve = SubResource("Curve2D_83tpb")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute12" unique_id=2010719041]
+position = Vector2(897, -178)
+rotation = -3.1312838
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute12/PathFollow2D" unique_id=104300659 instance=ExtResource("6_wxp7a")]
+phase_number = 1
+
+[node name="VirusRoute13" type="Path2D" parent="PathogensContainer" unique_id=2067804254]
+curve = SubResource("Curve2D_buu5x")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute13" unique_id=954540691]
+position = Vector2(896, 480)
+rotation = -3.1312838
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute13/PathFollow2D" unique_id=1956314141 instance=ExtResource("6_wxp7a")]
+closed_loop = false
+phase_number = 1
+
+[node name="VirusRoute14" type="Path2D" parent="PathogensContainer" unique_id=2035966806]
+curve = SubResource("Curve2D_ndym3")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="PathogensContainer/VirusRoute14" unique_id=715081005]
+position = Vector2(1618, -123)
+rotation = -3.1312838
+rotates = false
+
+[node name="Enemies" parent="PathogensContainer/VirusRoute14/PathFollow2D" unique_id=1287564846 instance=ExtResource("6_wxp7a")]
+closed_loop = false
 phase_number = 1
 
 [node name="VirusRoute8" type="Path2D" parent="PathogensContainer" unique_id=1710362786]
