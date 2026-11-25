@@ -35,6 +35,7 @@ signal component_dropped(component_type: String, drop_position: Vector2)
 @export var epi_duration: float = 3.0
 @export var debuff_duration: float = 8.0
 @export var grace_duration: float = 2.0
+@export var debuff_vision_scale: float = 2.0
 
 # --- VARIÁVEIS DE ESTADO ---
 # Bolha de Desinformação e áreas seguras
@@ -307,7 +308,7 @@ func activate_debuff() -> void:
 	AudioManager.play_sfx("debuff_in")
 
 	var tween := create_tween()
-	tween.tween_property(vision_light, "texture_scale", 3.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(vision_light, "texture_scale", debuff_vision_scale, 0.5).set_trans(Tween.TRANS_SINE)
 
 	print("Bolha de Desinformação ativada!")
 
@@ -438,7 +439,7 @@ func _play_debuff_end_animation() -> void:
 
 	tween.tween_callback(func() -> void:
 		vision_light.enabled = false
-		vision_light.texture_scale = 3.0
+		vision_light.texture_scale = debuff_vision_scale
 		debuff_state_changed.emit(false)
 	)
 
