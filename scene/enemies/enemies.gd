@@ -29,7 +29,7 @@ const SCALE_BY_PHASE: Array[Vector2] = [
 
 # --- CONFIGURAÇÕES NO INSPECTOR ---
 @export_group("Patrulha")
-@export var base_speed: float = 130.0
+@export var base_speed: float = 150.0
 @export var closed_loop: bool = true # true = circuito fechado | false = vai e volta (ping-pong)
 
 @export_group("Efeitos da Bolha de Desinformação")
