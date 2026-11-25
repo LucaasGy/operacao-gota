@@ -404,6 +404,7 @@ texture_scale = 2.0
 
 [node name="AudioEPI" type="AudioStreamPlayer" parent="." unique_id=1157042713]
 stream = ExtResource("42_nrjwp")
+bus = &"SFX"
 
 [node name="AudioListener2D" type="AudioListener2D" parent="." unique_id=2062229174]
 current = true
