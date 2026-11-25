@@ -51,7 +51,7 @@ const BRIEFING_DB := {
 		"color": Color("#FFCA28"), # Amarelo
 		"phase_scene": "res://phases/phase_2.tscn",
 		"components": [
-			{"name": "2x Cepa Viral Atenuada 17DD", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_dourada.png"},
+			{"name": "1x Cepa Viral Atenuada 17DD", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_dourada.png"},
 			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
 		],
 		"tabs": [
@@ -85,7 +85,7 @@ const BRIEFING_DB := {
 		"color": Color("#E53935"), # Vermelho
 		"phase_scene": "res://phases/phase_3.tscn",
 		"components": [
-			{"name": "3x Antígeno Recombinante HBsAg", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_vermelha.png"},
+			{"name": "2x Antígeno Recombinante HBsAg", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_vermelha.png"},
 			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
 		],
 		"tabs": [
@@ -120,8 +120,7 @@ const BRIEFING_DB := {
 		"phase_scene": "res://phases/phase_4.tscn",
 		"components": [
 			{"name": "1x Antígeno Viral Sarampo", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
-			{"name": "1x Antígeno Viral Caxumba", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
-			{"name": "1x Antígeno Viral Rubéola", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
+			{"name": "1x Antígeno Viral Caxumba + Rubéola", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_azul.png"},
 			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
 		],
 		"tabs": [
@@ -155,9 +154,9 @@ const BRIEFING_DB := {
 		"color": Color("#43A047"), # Verde
 		"phase_scene": "res://phases/phase_5.tscn",
 		"components": [
-			{"name": "3x Sequência RNA Mensageiro (mRNA)", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
-			{"name": "2x Nanopartícula Lipídica Protetora", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
-			{"name": "Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
+			{"name": "2x Sequência RNA Mensageiro (mRNA)", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
+			{"name": "1x Nanopartícula Lipídica Protetora", "icon": "res://sprites/vaccinecomponent/ampoules/ampola_verde.png"},
+			{"name": "1x Seringa Estéril", "icon": "res://sprites/vaccinecomponent/syringe/syringe1.png"}
 		],
 		"tabs": [
 			{
