@@ -61,7 +61,7 @@ size = Vector2(63.30806, 82.71092)
 size = Vector2(47.727844, 87.819305)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
-size = Vector2(240, 158)
+size = Vector2(242, 162)
 
 [node name="ResearchCoreRight" type="Node2D" unique_id=205319487]
 script = ExtResource("1_fm5k8")
@@ -167,9 +167,8 @@ position = Vector2(-0.95458984, -0.00048828125)
 shape = SubResource("RectangleShape2D_1iofb")
 
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
-visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]
-position = Vector2(1200, 642)
+position = Vector2(1199, 642)
 shape = SubResource("RectangleShape2D_44saq")

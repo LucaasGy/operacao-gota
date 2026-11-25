@@ -66,7 +66,7 @@ size = Vector2(78.703735, 111.20056)
 size = Vector2(71.07605, 104.17473)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_44saq"]
-size = Vector2(244, 163)
+size = Vector2(244, 164)
 
 [node name="MedicalRoomRight" type="Node2D" unique_id=205319487]
 script = ExtResource("1_cvwnw")
@@ -178,9 +178,8 @@ scale = Vector2(0.175, 0.175)
 texture = ExtResource("11_x6i70")
 
 [node name="SafeZone" type="Area2D" parent="." unique_id=1122289373]
-visible = false
 position = Vector2(377, 142)
 
 [node name="Collision" type="CollisionShape2D" parent="SafeZone" unique_id=1236553561]
-position = Vector2(1197, 642.5)
+position = Vector2(1198, 642)
 shape = SubResource("RectangleShape2D_44saq")
