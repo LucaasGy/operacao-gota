@@ -3,6 +3,7 @@ extends Node
 # --- CONSTANTES ---
 const MENU_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music menu.mp3")
 const PHASE_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music phase.mp3")
+const ENDING_MUSIC_PATH: String = "res://audios/musics/Music ending.mp3"
 const PHASE_MUSIC_VOLUME_DB: float = -9.0
 const UI_HOVER_COOLDOWN_MS: int = 40
 
@@ -24,6 +25,7 @@ var sounds: Dictionary = {
 # --- REPRODUTORES DE MÚSICA DE FUNDO (BGM) ---
 var menu_music_player: AudioStreamPlayer
 var phase_music_player: AudioStreamPlayer
+var ending_music_player: AudioStreamPlayer
 
 # Timestamp do último som de hover/click para evitar disparos duplicados no mesmo instante
 var _last_hover_time: int = 0
@@ -46,6 +48,13 @@ func _ready() -> void:
 	phase_music_player.volume_db = PHASE_MUSIC_VOLUME_DB
 	add_child(phase_music_player)
 
+	ending_music_player = AudioStreamPlayer.new()
+	if ResourceLoader.exists(ENDING_MUSIC_PATH):
+		ending_music_player.stream = load(ENDING_MUSIC_PATH)
+	ending_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	ending_music_player.bus = "Music"
+	add_child(ending_music_player)
+
 	# Injeta automaticamente feedback sonoro nos botões e sliders existentes e futuros
 	_connect_ui_controls(get_tree().root)
 	get_tree().node_added.connect(_connect_ui_controls)
@@ -55,29 +64,49 @@ func _ready() -> void:
 # CONTROLE DE MÚSICA E EFEITOS SONOROS
 # ==============================================================================
 
-# Inicia a música dos menus caso ainda não esteja tocando e encerra a trilha da fase
+# Inicia a música dos menus caso ainda não esteja tocando e encerra as demais trilhas
 func play_menu_music() -> void:
 	phase_music_player.stop()
+	ending_music_player.stop()
 	if not menu_music_player.playing:
 		menu_music_player.play()
 
 
-# Inicia a música da fase caso ainda não esteja tocando e encerra a trilha dos menus
+# Inicia a música da fase caso ainda não esteja tocando e encerra as demais trilhas
 func play_phase_music() -> void:
 	menu_music_player.stop()
+	ending_music_player.stop()
 	if not phase_music_player.playing:
 		phase_music_player.play()
+
+
+# Inicia a trilha exclusiva de encerramento (Epílogo + Créditos finais)
+func play_ending_music() -> void:
+	menu_music_player.stop()
+	phase_music_player.stop()
+
+	if ending_music_player.stream == null:
+		if ResourceLoader.exists(ENDING_MUSIC_PATH):
+			ending_music_player.stream = load(ENDING_MUSIC_PATH)
+		else:
+			push_warning("AudioManager: Música de encerramento não encontrada - " + ENDING_MUSIC_PATH)
+			return
+
+	if not ending_music_player.playing:
+		ending_music_player.play()
 
 
 # Interrompe qualquer música de fundo ativa (usado em vitória e Game Over)
 func stop_music() -> void:
 	menu_music_player.stop()
 	phase_music_player.stop()
+	ending_music_player.stop()
 
 
 # Reinicia a música da fase do começo (usado ao recarregar a fase)
 func restart_phase_music() -> void:
 	menu_music_player.stop()
+	ending_music_player.stop()
 	phase_music_player.stop()
 	phase_music_player.play()
 

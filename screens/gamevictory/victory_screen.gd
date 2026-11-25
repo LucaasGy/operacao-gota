@@ -5,6 +5,7 @@ const SCENE_BRIEFING := "res://screens/gamestagebriefing/stage_briefing.tscn"
 const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SCENE_NOTEBOOK := "res://screens/gamevaccinationcard/vaccine_card.tscn"
+const SCENE_EPILOGUE := "res://screens/gameepilogue/epilogue_modal.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 
 # Sequência oficial das alas, usada para exibir recompensas e determinar a próxima fase
@@ -120,7 +121,7 @@ func show_victory(
 		next_wing_button.text = "PRÓXIMA ALA (%s)  ▶" % WINGS_ORDER[current_index + 1]["wing"].to_upper()
 	else:
 		next_wing_id = ""
-		next_wing_button.text = "TODAS AS ALAS IMUNIZADAS  ▶"
+		next_wing_button.text = "CONCLUIR OPERAÇÃO  ▶"
 
 	root_control.visible = true
 
@@ -152,15 +153,20 @@ func _save_victory_progress(wing_id: String) -> void:
 
 func _on_next_wing_pressed() -> void:
 	get_tree().paused = false
-	AudioManager.play_menu_music()
 
 	if not next_wing_id.is_empty():
+		AudioManager.play_menu_music()
 		var config := ConfigFile.new()
 		config.load(SAVE_PATH)
 		config.set_value("sessao", "ala_selecionada", next_wing_id)
 		config.save(SAVE_PATH)
 		get_tree().change_scene_to_file(SCENE_BRIEFING)
+	elif ResourceLoader.exists(SCENE_EPILOGUE):
+		AudioManager.play_ending_music()
+		get_tree().change_scene_to_file(SCENE_EPILOGUE)
 	else:
+		AudioManager.play_menu_music()
+		push_warning("Cena do Epílogo ainda não encontrada: " + SCENE_EPILOGUE)
 		get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
 
 

@@ -2,6 +2,7 @@ extends Control
 
 # --- CONSTANTES ---
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
+const SAVE_PATH := "user://caderneta_gota.cfg"
 
 # Blocos de conteúdo exibidos na tela de créditos
 const CREDIT_BLOCKS := [
@@ -42,22 +43,40 @@ const CREDIT_BLOCKS := [
 	}
 ]
 
+# Bloco extra exibido apenas quando a tela de créditos é aberta ao concluir a campanha
+const ENDING_THANK_YOU_BLOCK := {
+	"title": "OBRIGADO POR JOGAR!",
+	"color": Color("#F57C00"),
+	"use_bullets": false,
+	"items": [
+		"Parabéns por concluir a [b]Operação G.O.T.A.[/b] e ajudar a restaurar o Hospital Central! Agradecemos por embarcar nesta jornada conosco",
+		"Sua [b]Caderneta de Vacinação[/b] agora está 100% desbloqueada no Menu Principal para consulta livre e todas as alas seguem abertas caso queira melhorar seu tempo ou testar novos desafios"
+	]
+}
+
 # --- REFERÊNCIAS AOS NÓS ---
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var credits_scroll: ScrollContainer = %CreditsScroll
 @onready var sections_vbox: VBoxContainer = %SectionsVBox
 
+var _is_ending_mode: bool = false
+
 
 func _ready() -> void:
 	get_tree().paused = false
 
+	_is_ending_mode = _consume_ending_mode_flag()
+	if _is_ending_mode:
+		%BackButton.text = "MENU PRINCIPAL"
+		%BackButton.custom_minimum_size.x = maxf(%BackButton.custom_minimum_size.x, 190.0)
+
 	%BackButton.pressed.connect(_on_back_pressed)
-	_build_credit_blocks()
+	_build_credit_blocks(_is_ending_mode)
 
 	_adjust_particles()
 	get_viewport().size_changed.connect(_adjust_particles)
 
-	# Aguarda um frame para garantir que a interface esteja pronta antes de focar o botão Voltar
+	# Aguarda um frame para garantir que a interface esteja pronta antes de focar o botão superior
 	await get_tree().process_frame
 	%BackButton.grab_focus()
 
@@ -78,6 +97,20 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+# Lê e limpa a flag de encerramento para não alterar acessos futuros pelo Menu Principal
+func _consume_ending_mode_flag() -> bool:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return false
+
+	var is_ending := bool(config.get_value("sessao", "creditos_encerramento", false))
+	if is_ending:
+		config.set_value("sessao", "creditos_encerramento", false)
+		config.save(SAVE_PATH)
+
+	return is_ending
+
+
 # Reposiciona e ajusta a largura do emissor de partículas conforme o tamanho da janela
 func _adjust_particles() -> void:
 	var screen_size := get_viewport_rect().size
@@ -87,51 +120,62 @@ func _adjust_particles() -> void:
 		particle_material.emission_box_extents = Vector3(screen_size.x * 0.5, 30.0, 1.0)
 
 
-# Instancia dinamicamente os cartões de créditos a partir de CREDIT_BLOCKS
-func _build_credit_blocks() -> void:
+# Instancia dinamicamente os cartões de créditos (e o agradecimento final no modo encerramento)
+func _build_credit_blocks(include_ending_thanks: bool = false) -> void:
 	for child in sections_vbox.get_children():
 		child.queue_free()
 
 	for block in CREDIT_BLOCKS:
-		var card := PanelContainer.new()
-		var card_style := StyleBoxFlat.new()
-		card_style.bg_color = Color("#F5F9FC")
-		card_style.border_width_left = 6
-		card_style.border_width_top = 1
-		card_style.border_width_right = 1
-		card_style.border_width_bottom = 2
-		card_style.border_color = block["color"]
-		card_style.set_corner_radius_all(8)
-		card_style.content_margin_left = 14
-		card_style.content_margin_top = 10
-		card_style.content_margin_right = 14
-		card_style.content_margin_bottom = 10
-		card.add_theme_stylebox_override("panel", card_style)
+		sections_vbox.add_child(_create_credit_card(block))
 
-		var vbox := VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 6)
-		card.add_child(vbox)
+	if include_ending_thanks:
+		sections_vbox.add_child(_create_credit_card(ENDING_THANK_YOU_BLOCK))
 
-		var title_label := Label.new()
-		title_label.text = block["title"]
-		title_label.add_theme_font_size_override("font_size", 16)
-		title_label.add_theme_color_override("font_color", block["color"])
-		vbox.add_child(title_label)
 
-		for item_text: String in block["items"]:
-			var item_label := RichTextLabel.new()
-			item_label.bbcode_enabled = true
-			item_label.fit_content = true
-			item_label.scroll_active = false
-			item_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			item_label.add_theme_font_size_override("normal_font_size", 15)
-			item_label.add_theme_font_size_override("bold_font_size", 15)
-			item_label.add_theme_color_override("default_color", Color("#1C262E"))
-			item_label.text = "•  " + item_text
-			vbox.add_child(item_label)
+# Constrói um cartão estilizado de créditos a partir de um dicionário de dados
+func _create_credit_card(block: Dictionary) -> PanelContainer:
+	var card := PanelContainer.new()
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color("#F5F9FC")
+	card_style.border_width_left = 6
+	card_style.border_width_top = 1
+	card_style.border_width_right = 1
+	card_style.border_width_bottom = 2
+	card_style.border_color = block["color"]
+	card_style.set_corner_radius_all(8)
+	card_style.content_margin_left = 14
+	card_style.content_margin_top = 10
+	card_style.content_margin_right = 14
+	card_style.content_margin_bottom = 10
+	card.add_theme_stylebox_override("panel", card_style)
 
-		sections_vbox.add_child(card)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	card.add_child(vbox)
+
+	var title_label := Label.new()
+	title_label.text = block["title"]
+	title_label.add_theme_font_size_override("font_size", 16)
+	title_label.add_theme_color_override("font_color", block["color"])
+	vbox.add_child(title_label)
+
+	var use_bullets: bool = block.get("use_bullets", true)
+	for item_text: String in block["items"]:
+		var item_label := RichTextLabel.new()
+		item_label.bbcode_enabled = true
+		item_label.fit_content = true
+		item_label.scroll_active = false
+		item_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item_label.add_theme_font_size_override("normal_font_size", 15)
+		item_label.add_theme_font_size_override("bold_font_size", 15)
+		item_label.add_theme_color_override("default_color", Color("#1C262E"))
+		item_label.text = ("•  " + item_text) if use_bullets else item_text
+		vbox.add_child(item_label)
+
+	return card
 
 
 func _on_back_pressed() -> void:
+	if _is_ending_mode:
+		AudioManager.play_menu_music()
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)
