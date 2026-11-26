@@ -143,14 +143,6 @@ func _physics_process(delta: float) -> void:
 	last_position = global_position
 
 
-# --- DEBUG TEMPORÁRIO PARA TESTES ---
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_5:
-			print("DEBUG: Simulando vitória na Nuvem...")
-			start_death_sequence()
-
-
 # Retorna a referência real da Area2D reservada por esta Nuvem para evitar sobreposição na patrulha
 func get_reserved_zone() -> Area2D:
 	if not _has_reserved_zone or _pending_zone_change:

@@ -140,15 +140,6 @@ func _physics_process(delta: float) -> void:
 	last_position = global_position
 
 
-# --- DEBUG TEMPORÁRIO PARA TESTES ---
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		# TECLA 4: Simula o comando de vitória enviado pelo LevelController
-		if event.keycode == KEY_4:
-			print("DEBUG: Simulando megafone de vitória para os vírus...")
-			get_tree().call_group("virus", "start_death_sequence")
-
-
 # --- REAÇÃO À BOLHA DE DESINFORMAÇÃO ---
 # Callback conectado ao sinal "debuff_state_changed" do jogador
 func on_player_debuff_changed(is_debuffed: bool) -> void:

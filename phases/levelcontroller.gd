@@ -81,32 +81,10 @@ func _process(delta: float) -> void:
 			_on_phase_time_up()
 
 
-# --- SISTEMA DE PAUSE E DEBUG ---
+# --- SISTEMA DE PAUSE ---
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		toggle_pause()
-
-	# --- DEBUG TEMPORÁRIO PARA TESTES ---
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_5:
-			delivered_ampoules += 1
-			delivered_syringes += 1
-		elif event.keycode == KEY_6:
-			print("DEBUG: Dropando Seringa...")
-			var drop_pos: Vector2 = player.global_position if player != null else Vector2(400, 300)
-			_on_player_component_dropped("Syringe", drop_pos)
-		elif event.keycode == KEY_7:
-			print("DEBUG: Dropando Ampola Rosa...")
-			var drop_pos: Vector2 = player.global_position if player != null else Vector2(450, 300)
-			_on_player_component_dropped("Ampoule_Pink", drop_pos)
-		elif event.keycode == KEY_8:
-			print("DEBUG: Dropando Ampola Amarela...")
-			var drop_pos: Vector2 = player.global_position if player != null else Vector2(500, 300)
-			_on_player_component_dropped("Ampoule_Yellow", drop_pos)
-		elif event.keycode == KEY_9:
-			print("DEBUG: Dropando Ampola Verde...")
-			var drop_pos: Vector2 = player.global_position if player != null else Vector2(550, 300)
-			_on_player_component_dropped("Ampoule_Green", drop_pos)
 
 
 # Envia os valores iniciais de tempo e objetivos para preencher o HUD ao iniciar a fase

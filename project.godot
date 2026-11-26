@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 UiKeyboardNav="*uid://dpcf0dcs8yrpb"
 AudioManager="*uid://jg0a2iuqmud"
+DebugCheats="*uid://j23a4aosfpl6"
 
 [display]
 

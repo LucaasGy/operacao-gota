@@ -1,0 +1,89 @@
+extends Node
+
+# INTERRUPTOR GERAL: mudar para false para desativar TODOS os hacks do jogo de uma vez
+const ENABLED: bool = true
+
+var ignore_damage: bool = false
+var ignore_debuff: bool = false
+
+
+func is_damage_ignored() -> bool:
+	return ENABLED and ignore_damage
+
+
+func is_debuff_ignored() -> bool:
+	return ENABLED and ignore_debuff
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not ENABLED:
+		return
+	if get_tree().paused:
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+
+	var level := _get_level_controller()
+	if level == null or not level.timer_active:
+		return
+
+	var player: Node = level.player
+	if player == null or player.current_lives <= 0:
+		return
+
+	match event.keycode:
+		# TECLA 1: Liga/desliga imunidade ao dano dos vírus
+		KEY_1:
+			ignore_damage = not ignore_damage
+			print("DEBUG: Imunidade a dano = ", ignore_damage)
+
+		# TECLA 2: Liga/desliga imunidade ao debuff das nuvens (elas continuam perseguindo)
+		KEY_2:
+			ignore_debuff = not ignore_debuff
+			if ignore_debuff and player.is_debuffed:
+				player.remove_debuff_at_research_center()
+			print("DEBUG: Imunidade ao debuff = ", ignore_debuff)
+
+		# TECLA 3: Perde todas as vidas imediatamente
+		KEY_3:
+			print("DEBUG: Zerando todas as vidas!")
+			ignore_damage = false
+			if player.is_shielded:
+				player.deactivate_epi()
+			player.is_taking_damage = false
+			player.current_lives = 1
+			player.last_damage_frame = -1
+			player.take_damage()
+
+		# TECLA 4: Ganha a fase imediatamente
+		KEY_4:
+			print("DEBUG: Forçando vitória da fase!")
+			level.delivered_syringes = level.required_syringes
+			level.delivered_ampoules = level.required_ampoules
+			level.objectives_updated.emit(
+				level.delivered_syringes,
+				level.required_syringes,
+				level.delivered_ampoules,
+				level.required_ampoules
+			)
+			level._on_level_won()
+
+		# TECLA 5: Zera o cronômetro da fase
+		KEY_5:
+			print("DEBUG: Zerando cronômetro!")
+			level.time_left = 0.0
+			level.time_updated.emit(level.time_left)
+			level._on_phase_time_up()
+
+
+# Localiza o LevelController na cena atual
+func _get_level_controller() -> Node:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return null
+	if scene.has_method("_on_level_won"):
+		return scene
+	for child in scene.get_children():
+		if child.has_method("_on_level_won"):
+			return child
+	return scene.find_child("LevelController", true, false)

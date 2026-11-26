@@ -65,6 +65,7 @@ var tent_checkpoint_position: Vector2 # Checkpoint padrão (Tenda de Contenção
 var skip_next_shelter_audio: bool = true  # Evita tocar som de abrigo ao spawnar ou renascer
 var is_waiting_shelter_audio: bool = false # Janela para cancelar som do abrigo se houver coleta/entrega
 
+
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 @onready var epi_timer: Timer = $TimerEPI
 @onready var debuff_timer: Timer = $TimerDebuff
@@ -126,23 +127,6 @@ func _physics_process(_delta: float) -> void:
 		activate_epi()
 
 
-# --- CÓDIGO TEMPORÁRIO PARA TESTES (DEBUG) ---
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		# TECLA 1: Aplica dano (pressione 3 vezes para testar o Game Over)
-		if event.keycode == KEY_1:
-			print("DEBUG: Forçando Dano!")
-			take_damage()
-		# TECLA 2: Ativa a Bolha de Desinformação
-		elif event.keycode == KEY_2:
-			print("DEBUG: Forçando Bolha!")
-			activate_debuff()
-		# TECLA 3: Remove a Bolha simulando entrada em um Núcleo de Pesquisa
-		elif event.keycode == KEY_3:
-			print("DEBUG: Forçando cura da Bolha!")
-			remove_debuff_at_research_center()
-
-
 # --- ESCUDO EPI ---
 # Ativa a invulnerabilidade temporária contra patógenos consumindo uma carga
 func activate_epi() -> void:
@@ -174,6 +158,8 @@ func deactivate_epi() -> void:
 # --- DANO E FIM DE JOGO ---
 # Aplica dano ao jogador, derruba item carregado e trata morte ou retorno ao checkpoint
 func take_damage() -> void:
+	if DebugCheats.is_damage_ignored(): return
+
 	# Evita dano duplicado, durante invulnerabilidade de piscar ou após a morte
 	if current_lives <= 0 or is_taking_damage or (Engine.get_physics_frames() - last_damage_frame) <= 1:
 		return
@@ -289,6 +275,8 @@ func clear_temporary_effects() -> void:
 # --- BOLHA DE DESINFORMAÇÃO E ÁREAS SEGURAS ---
 # Ativa o debuff de controles invertidos e visão reduzida
 func activate_debuff() -> void:
+	if DebugCheats.is_debuff_ignored(): return
+
 	if current_lives <= 0 or is_taking_damage or is_debuffed:
 		return
 
