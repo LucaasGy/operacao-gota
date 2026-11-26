@@ -481,6 +481,7 @@ component_texture = ExtResource("24_0hixb")
 ampoule_scale = Vector2(0.1, 0.1)
 
 [node name="CloudZones" type="Node2D" parent="." unique_id=338348628]
+visible = false
 
 [node name="Zone1" type="Area2D" parent="CloudZones" unique_id=1653275178]
 position = Vector2(800, 238)

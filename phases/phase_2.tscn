@@ -487,6 +487,7 @@ position = Vector2(191, 54)
 position = Vector2(-1423, -90)
 
 [node name="CloudZones" type="Node2D" parent="." unique_id=338348628]
+visible = false
 
 [node name="Zone1" type="Area2D" parent="CloudZones" unique_id=1653275178]
 position = Vector2(800, 238)
