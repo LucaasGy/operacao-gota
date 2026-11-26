@@ -1,5 +1,16 @@
 extends Area2D
 
+# --- CONSTANTES ---
+# Mapeamento do identificador da ampola para o índice correspondente em ampoule_textures
+const AMPOULE_TEXTURE_INDEX := {
+	"Ampoule_Pink": 0,
+	"Ampoule_Yellow": 1,
+	"Ampoule_Red": 2,
+	"Ampoule_Blue": 3,
+	"Ampoule_Green": 4
+}
+
+# --- CONFIGURAÇÕES NO INSPECTOR ---
 # Identificador do tipo de ampola atribuído ao ser derrubada pelo jogador
 @export var component_type: String = ""
 
@@ -7,6 +18,7 @@ extends Area2D
 # Texturas ordenadas por fase (0 = Rosa, 1 = Amarela, 2 = Vermelha, 3 = Azul, 4 = Verde)
 @export var ampoule_textures: Array[Texture2D] = []
 
+# --- REFERÊNCIAS AOS NÓS ---
 @onready var visual: Sprite2D = $Visual
 
 
@@ -17,20 +29,10 @@ func _ready() -> void:
 
 # Seleciona e aplica a textura correspondente ao tipo da ampola derrubada
 func _update_visuals() -> void:
-	var index: int = -1
+	if visual == null:
+		return
 
-	match component_type:
-		"Ampoule_Pink":
-			index = 0
-		"Ampoule_Yellow":
-			index = 1
-		"Ampoule_Red":
-			index = 2
-		"Ampoule_Blue":
-			index = 3
-		"Ampoule_Green":
-			index = 4
-
+	var index: int = AMPOULE_TEXTURE_INDEX.get(component_type, -1)
 	if index >= 0 and index < ampoule_textures.size() and ampoule_textures[index] != null:
 		visual.texture = ampoule_textures[index]
 	else:

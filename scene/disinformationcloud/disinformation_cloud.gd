@@ -45,6 +45,7 @@ var current_zone_index: int = 0       # Índice da zona atualmente reservada por
 var zone_step_direction: int = 1      # Sentido atual de navegação entre zonas (1 ou -1)
 var chase_origin_zone_index: int = 0  # Zona de retorno caso a perseguição termine normalmente
 var _has_reserved_zone: bool = false  # Impede conflito de reserva antes do _ready() concluir
+var _pending_zone_change: bool = false # Libera a reserva durante trocas simultâneas no mesmo frame
 
 # Dados da rota (Path2D) da zona ativa
 var current_route_path: Path2D = null
@@ -60,8 +61,6 @@ var was_player_in_safe_area: bool = false   # Estado do frame anterior para dete
 
 # Última posição registrada para calcular a direção da animação
 var last_position: Vector2
-
-var _pending_zone_change: bool = false  # Libera a reserva durante trocas simultâneas no mesmo frame
 
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 @onready var stay_timer: Timer = $TimerStay
@@ -160,7 +159,8 @@ func stop_cloud() -> void:
 	set_deferred("monitoring", false)
 	audio_aggro.stop()
 
-# Executa o desaparecimento suave da Nuvem ao concluir a fase
+
+# Executa o desaparecimento suave da Nuvem ao concluir a fase (chamado via grupo "cloud")
 func start_death_sequence() -> void:
 	stop_cloud()
 
@@ -266,6 +266,7 @@ func _resolve_zone_change() -> void:
 
 	var next_index: int = _find_next_free_zone_index(current_zone_index, true)
 	if next_index == -1:
+		# Se não há próxima zona livre na sequência, permanece na atual (ou migra se ela foi tomada)
 		if _is_zone_occupied_by_other(patrol_zones[current_zone_index]):
 			next_index = _find_closest_free_zone_index(current_zone_index)
 		else:
@@ -296,6 +297,7 @@ func _process_move_to_zone_route(delta: float, is_returning_from_chase: bool) ->
 
 # Avalia vulnerabilidade do jogador, contato direto e entrada em perseguição (inclusive em trânsito)
 func _check_player_detection() -> void:
+	# Ignora o primeiro frame físico para permitir que as áreas de abrigo inicializem suas sobreposições
 	if Engine.get_physics_frames() <= 1 or player == null:
 		return
 
@@ -354,6 +356,7 @@ func _process_chase(delta: float) -> void:
 	global_position = global_position.move_toward(player.global_position, chase_speed * delta)
 
 
+# Reage imediatamente à entrada do corpo do jogador na área de colisão da Nuvem
 func _on_body_entered(body: Node2D) -> void:
 	if body != player or not _is_player_vulnerable():
 		return
@@ -522,11 +525,14 @@ func _is_player_vulnerable() -> bool:
 
 # Retorna o índice da zona em que o jogador está no momento (-1 se fora de todas)
 func _get_player_zone_index() -> int:
+	# Prioriza a zona atual da Nuvem para resolver casos de sobreposição entre zonas adjacentes
 	if current_zone_index >= 0 and current_zone_index < patrol_zones.size():
 		if patrol_zones[current_zone_index] != null and patrol_zones[current_zone_index].overlaps_body(player):
 			return current_zone_index
 
 	for i in range(patrol_zones.size()):
+		if i == current_zone_index:
+			continue
 		if patrol_zones[i] != null and patrol_zones[i].overlaps_body(player):
 			return i
 
@@ -550,6 +556,7 @@ func _get_cloud_physical_zone_index() -> int:
 	if best_overlap_index != -1:
 		return best_overlap_index
 
+	# Fallback por proximidade caso a Nuvem esteja momentaneamente em um corredor fora das áreas
 	var closest_index: int = current_zone_index
 	var min_dist: float = INF
 	for i in range(patrol_zones.size()):

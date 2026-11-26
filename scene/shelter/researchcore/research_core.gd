@@ -1,5 +1,6 @@
 extends Node2D
 
+# --- CONSTANTES ---
 # Cor aplicada ao núcleo após seu uso único ser consumido
 const DEPLETED_COLOR: Color = Color(0.4, 0.4, 0.4, 1.0)
 

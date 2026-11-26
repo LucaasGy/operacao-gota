@@ -32,6 +32,7 @@ var last_hovered_button: Control = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+	# Estilo fallback de foco aplicado a controles que não possuem StyleBoxFlat de hover
 	_global_focus_style = StyleBoxFlat.new()
 	_global_focus_style.bg_color = Color(0.098, 0.463, 0.824, 0.18)
 	_global_focus_style.border_width_left = 4
@@ -59,7 +60,6 @@ func _process(_delta: float) -> void:
 	if current_scene != null and current_scene.get_instance_id() != _last_scene_id:
 		_last_scene_id = current_scene.get_instance_id()
 		_prepare_tree(current_scene)
-		_configure_screen_neighbors(current_scene)
 		_focus_initial_control(current_scene)
 		return
 
@@ -73,22 +73,31 @@ func _process(_delta: float) -> void:
 
 # Alterna o modo entre mouse e teclado/controle e trata o atalho global de voltar (ESC / Bola)
 func _input(event: InputEvent) -> void:
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+
 	# 1. Alternância entre mouse e teclado/controle (evita hover e focus ativos simultaneamente)
 	if (event is InputEventMouseMotion and event.relative.length() > 2.0) or event is InputEventMouseButton:
 		if is_using_keyboard:
 			is_using_keyboard = false
 			get_tree().call_group("ui_buttons", "set_mouse_filter", Control.MOUSE_FILTER_STOP)
 
-	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or \
-		 event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or \
-		 event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") or \
-		 event.is_action_pressed("ui_tab_prev") or event.is_action_pressed("ui_tab_next"):
-
+	elif (
+		event.is_action_pressed("ui_up")
+		or event.is_action_pressed("ui_down")
+		or event.is_action_pressed("ui_left")
+		or event.is_action_pressed("ui_right")
+		or event.is_action_pressed("ui_accept")
+		or event.is_action_pressed("ui_cancel")
+		or event.is_action_pressed("ui_tab_prev")
+		or event.is_action_pressed("ui_tab_next")
+	):
 		if not is_using_keyboard:
 			is_using_keyboard = true
 			get_tree().call_group("ui_buttons", "set_mouse_filter", Control.MOUSE_FILTER_IGNORE)
 
-			var focus_owner := get_viewport().gui_get_focus_owner()
+			var focus_owner := viewport.gui_get_focus_owner()
 			if focus_owner == null:
 				if is_instance_valid(last_hovered_button) and last_hovered_button.is_visible_in_tree() and last_hovered_button.focus_mode != Control.FOCUS_NONE:
 					last_hovered_button.grab_focus()
@@ -96,81 +105,48 @@ func _input(event: InputEvent) -> void:
 					_focus_initial_control(get_tree().current_scene)
 
 	# 2. Tratamento global de ESC / Bola (ui_cancel) para fechar overlays ou voltar telas
-	if event.is_action_pressed("ui_cancel"):
-		var current_scene := get_tree().current_scene
-		if current_scene != null:
-			# Não intercepta enquanto a tela de Opções estiver aguardando captura de tecla
-			if "current_key_capture" in current_scene and not current_scene.current_key_capture.is_empty():
-				return
+	var is_cancel_pressed: bool = event.is_action_pressed("ui_cancel") or (
+		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	)
+	if not is_cancel_pressed:
+		return
 
-			var options_overlay := current_scene.find_child("OptionsMenu", true, false)
-			if is_instance_valid(options_overlay) and options_overlay.get("is_overlay_mode"):
-				if "current_key_capture" in options_overlay and not options_overlay.current_key_capture.is_empty():
-					return
-				# Se um slider estiver em edição, deixa o OptionsMenu apenas sair da edição
-				var overlay_focus := get_viewport().gui_get_focus_owner()
-				if overlay_focus is HSlider and (overlay_focus as HSlider).editable:
-					return
-				options_overlay._on_back_pressed()
-				get_viewport().set_input_as_handled()
-				return
-
-		# Se um slider da tela de Opções estiver em edição, deixa o OptionsMenu encerrar a edição
-		var focused_control := get_viewport().gui_get_focus_owner()
-		if focused_control is HSlider and (focused_control as HSlider).editable:
+	var current_scene := get_tree().current_scene
+	if current_scene != null:
+		# Não intercepta enquanto a tela de Opções estiver aguardando captura de tecla
+		if "current_key_capture" in current_scene and not current_scene.current_key_capture.is_empty():
 			return
 
-		var viewport := get_viewport()
-		if viewport != null and _try_trigger_back():
-			viewport.set_input_as_handled()
-
-	# 2. Tratamento global da tecla ESC para fechar overlays ou voltar telas
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			var current_scene := get_tree().current_scene
-			if current_scene != null:
-				# Não intercepta ESC enquanto a tela de Opções estiver aguardando captura de tecla
-				if "current_key_capture" in current_scene and not current_scene.current_key_capture.is_empty():
-					return
-
-				var options_overlay := current_scene.find_child("OptionsMenu", true, false)
-				if is_instance_valid(options_overlay) and options_overlay.get("is_overlay_mode"):
-					if "current_key_capture" in options_overlay and not options_overlay.current_key_capture.is_empty():
-						return
-					options_overlay._on_back_pressed()
-					get_viewport().set_input_as_handled()
-					return
-
-			var viewport := get_viewport()
-			if viewport != null and _try_trigger_back():
-				viewport.set_input_as_handled()
-
-
-# Garante acionamento de botões focados com Enter mesmo quando não mapeado em "ui_accept"
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and not event.is_action("ui_accept"):
-			var viewport := get_viewport()
-			if viewport == null:
+		var options_overlay := current_scene.find_child("OptionsMenu", true, false)
+		if is_instance_valid(options_overlay) and options_overlay.get("is_overlay_mode"):
+			if "current_key_capture" in options_overlay and not options_overlay.current_key_capture.is_empty():
 				return
-			var focused_control := viewport.gui_get_focus_owner()
-			if is_instance_valid(focused_control) and focused_control is BaseButton:
-				var btn := focused_control as BaseButton
-				if not btn.disabled and btn.is_visible_in_tree():
-					if btn.toggle_mode:
-						btn.button_pressed = not btn.button_pressed
-					else:
-						btn.pressed.emit()
-					viewport.set_input_as_handled()
+			# Se um slider estiver em edição, deixa o OptionsMenu apenas sair do modo de edição
+			var overlay_focus := viewport.gui_get_focus_owner()
+			if overlay_focus is HSlider and (overlay_focus as HSlider).editable:
+				return
+			options_overlay._on_back_pressed()
+			viewport.set_input_as_handled()
+			return
+
+	# Se um slider da tela de Opções estiver em edição, deixa o OptionsMenu encerrar a edição
+	var focused_control := viewport.gui_get_focus_owner()
+	if focused_control is HSlider and (focused_control as HSlider).editable:
+		return
+
+	if _try_trigger_back():
+		viewport.set_input_as_handled()
 
 
 # --- CONFIGURAÇÃO AUTOMÁTICA DE CONTROLES ---
+# Percorre recursivamente a subárvore aplicando foco e sinais aos controles interativos
 func _prepare_tree(node: Node) -> void:
 	_configure_control(node)
 	for child in node.get_children():
 		_prepare_tree(child)
 
 
+# Configura controles adicionados em tempo de execução (inclusive após o _ready deles concluir)
 func _on_node_added(node: Node) -> void:
 	_configure_control(node)
 	call_deferred("_configure_control", node)
@@ -218,6 +194,7 @@ func _configure_control(node: Node) -> void:
 		ctrl.add_theme_stylebox_override("focus", focus_style)
 
 
+# Sincroniza o foco com o botão sob o mouse quando o jogador está usando o cursor
 func _on_btn_mouse_entered(btn: Control) -> void:
 	# Impede que botões desabilitados roubem o foco ao passar o mouse
 	if btn is BaseButton and btn.disabled:
@@ -227,26 +204,9 @@ func _on_btn_mouse_entered(btn: Control) -> void:
 		btn.grab_focus()
 
 
+# Registra o último controle focado para restaurar o ponto de partida ao alternar para teclado
 func _on_btn_focus_entered(btn: Control) -> void:
 	last_hovered_button = btn
-
-
-# Ajusta vizinhos de foco específicos da tela de Opções caso ainda não tenham sido vinculados
-func _configure_screen_neighbors(scene: Node) -> void:
-	if not is_instance_valid(scene):
-		return
-
-	var sfx_slider := scene.find_child("SfxSlider", true, false) as Control
-	var fullscreen_toggle := scene.find_child("FullscreenToggle", true, false) as Control
-	var accessibility_toggle := scene.find_child("AccessibilityToggle", true, false) as Control
-	var reset_keys_btn := scene.find_child("ResetKeysButton", true, false) as Control
-
-	if is_instance_valid(sfx_slider) and is_instance_valid(fullscreen_toggle):
-		sfx_slider.focus_neighbor_bottom = fullscreen_toggle.get_path()
-		fullscreen_toggle.focus_neighbor_top = sfx_slider.get_path()
-	if is_instance_valid(accessibility_toggle) and is_instance_valid(reset_keys_btn):
-		accessibility_toggle.focus_neighbor_bottom = reset_keys_btn.get_path()
-		reset_keys_btn.focus_neighbor_top = accessibility_toggle.get_path()
 
 
 # Define o primeiro elemento focado ao entrar em uma cena ou abrir um modal
@@ -309,6 +269,7 @@ func _try_trigger_back() -> bool:
 			btn.pressed.emit()
 			return true
 
+	# Fallback por texto caso o botão de retorno não siga os nomes padronizados
 	var buttons: Array[Control] = []
 	_collect_focusables(current_scene, buttons)
 	for ctrl in buttons:

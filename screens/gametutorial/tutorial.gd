@@ -4,6 +4,8 @@ extends Control
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 const TAB_FONT_COLOR := Color("#1C262E")
+const SCROLL_SPEED: float = 450.0
+const CONTROLS_TOPIC_INDEX: int = 3
 
 # Caminhos dos sprites exibidos nas vitrines dos cartões do tutorial
 const TUTORIAL_SPRITES := {
@@ -70,7 +72,7 @@ const TUTORIAL_TOPICS := [
 				"title": "DEBUFF: VISÃO ESCURA",
 				"color": Color("#8E24AA"),
 				"sprite_key": "debuff",
-				"badge": "7s",
+				"badge": "8s",
 				"text": "Se a Nuvem te alcançar, o mapa escurece e os patógenos aceleram por [b]8 segundos[/b]. Sobreviva no escuro até a luz voltar ou corra para um [color=#008947][b]Núcleo de Pesquisa[/b][/color] para se curar na hora."
 			}
 		]
@@ -111,6 +113,7 @@ const TUTORIAL_TOPICS := [
 
 # --- REFERÊNCIAS AOS NÓS ---
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
+@onready var back_button: Button = %BackButton
 @onready var tabs_hbox: HBoxContainer = %TabsHBox
 @onready var tutorial_scroll: ScrollContainer = %TutorialScroll
 @onready var cards_vbox: VBoxContainer = %CardsVBox
@@ -118,12 +121,13 @@ const TUTORIAL_TOPICS := [
 # --- VARIÁVEIS DE ESTADO ---
 var current_topic: int = 0
 var tab_buttons: Array[Button] = []
+var _icon_cache: Dictionary = {}
 
 
 func _ready() -> void:
 	get_tree().paused = false
 
-	%BackButton.pressed.connect(_on_back_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 	_build_tabs()
 	_show_topic(0)
 
@@ -132,13 +136,14 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 	await get_tree().process_frame
-	%BackButton.grab_focus()
+	back_button.grab_focus()
+
 
 # Rola suavemente a lista de cartões enquanto Cima/Baixo estiverem pressionados no teclado ou controle
 func _process(delta: float) -> void:
 	var scroll_axis := Input.get_axis("ui_up", "ui_down")
 	if not is_zero_approx(scroll_axis):
-		var step := scroll_axis * 450.0 * delta
+		var step := scroll_axis * SCROLL_SPEED * delta
 		if absf(step) < 1.0:
 			step = signf(step)
 		tutorial_scroll.scroll_vertical = maxi(0, tutorial_scroll.scroll_vertical + int(step))
@@ -146,18 +151,20 @@ func _process(delta: float) -> void:
 
 # Alterna tópicos com direcionais horizontais ou L1/R1 e consome Cima/Baixo para rolagem
 func _input(event: InputEvent) -> void:
+	var viewport := get_viewport()
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_tab_next"):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		AudioManager.play_sfx("ui_hover")
 		_show_topic((current_topic + 1) % TUTORIAL_TOPICS.size())
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_tab_prev"):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		AudioManager.play_sfx("ui_hover")
 		_show_topic((current_topic - 1 + TUTORIAL_TOPICS.size()) % TUTORIAL_TOPICS.size())
 	elif event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 
 
+# Reposiciona e ajusta a largura da área de emissão das partículas de fundo
 func _adjust_particles() -> void:
 	var screen_size := get_viewport_rect().size
 	smoke_particles.position = Vector2(screen_size.x * 0.5, screen_size.y)
@@ -223,7 +230,7 @@ func _show_topic(index: int) -> void:
 	for child in cards_vbox.get_children():
 		child.queue_free()
 
-	var cards_list: Array = _build_current_controls_cards() if current_topic == 3 else TUTORIAL_TOPICS[current_topic]["cards"]
+	var cards_list: Array = _build_current_controls_cards() if current_topic == CONTROLS_TOPIC_INDEX else TUTORIAL_TOPICS[current_topic]["cards"]
 
 	for card_data in cards_list:
 		var card_color: Color = card_data["color"]
@@ -279,8 +286,11 @@ func _show_topic(index: int) -> void:
 		cards_vbox.add_child(card)
 
 
-# Carrega o sprite recortando margens transparentes e gera mipmaps para suavizar a redução
+# Carrega o sprite recortando margens transparentes, gera mipmaps e mantém resultado em cache
 func _load_smooth_icon(path: String) -> Texture2D:
+	if _icon_cache.has(path):
+		return _icon_cache[path]
+
 	var texture := load(path) as Texture2D
 	if texture == null:
 		return null
@@ -292,8 +302,11 @@ func _load_smooth_icon(path: String) -> Texture2D:
 			image = image.get_region(used_rect)
 
 		image.generate_mipmaps()
-		return ImageTexture.create_from_image(image)
+		var smooth_tex := ImageTexture.create_from_image(image)
+		_icon_cache[path] = smooth_tex
+		return smooth_tex
 
+	_icon_cache[path] = texture
 	return texture
 
 
@@ -339,8 +352,8 @@ func _create_sprite_showcase(sprite_key: String, border_color: Color, fallback_b
 
 # Atualiza a aba de Controles em tempo real caso um controle seja conectado ou desconectado
 func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
-	if current_topic == 3:
-		_show_topic(3)
+	if current_topic == CONTROLS_TOPIC_INDEX:
+		_show_topic(CONTROLS_TOPIC_INDEX)
 
 
 # Identifica a família do controle conectado para exibir os rótulos corretos na interface
@@ -449,5 +462,6 @@ func _build_current_controls_cards() -> Array:
 	]
 
 
+# Retorna ao Menu Principal
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)

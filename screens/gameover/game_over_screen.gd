@@ -82,6 +82,7 @@ func show_game_over(reason: String = "vidas", wing_id: String = "") -> void:
 	_apply_theme_color(theme_color)
 	root_control.visible = true
 
+	# Animação de entrada do cartão de derrota
 	modal_card.pivot_offset = modal_card.size * 0.5
 	modal_card.scale = Vector2(0.92, 0.92)
 	modal_card.modulate.a = 0.0
@@ -107,18 +108,22 @@ func _apply_theme_color(color: Color) -> void:
 		reason_style.border_color = color
 
 
+# --- CALLBACKS DOS BOTÕES ---
+# Reinicia a fase atual do zero com a trilha sonora reiniciada
 func _on_retry_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.restart_phase_music()
 	get_tree().reload_current_scene()
 
 
+# Retorna à tela de seleção de alas com a música de menu
 func _on_stage_select_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.play_menu_music()
 	get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
 
 
+# Retorna ao Menu Principal com a música de menu
 func _on_main_menu_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.play_menu_music()

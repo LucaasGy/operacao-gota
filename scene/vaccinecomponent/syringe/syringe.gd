@@ -1,5 +1,6 @@
 extends Area2D
 
+# --- CONFIGURAÇÕES NO INSPECTOR ---
 # Identificador do componente entregue ao jogador quando recoletado do chão
 @export var component_type: String = "Syringe"
 

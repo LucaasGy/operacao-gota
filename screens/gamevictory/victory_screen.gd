@@ -110,7 +110,7 @@ func show_victory(
 	if ResourceLoader.exists(sprite_path):
 		vaccine_sprite_rect.texture = load(sprite_path)
 
-	var total_seconds: int = int(time_left)
+	var total_seconds: int = maxi(0, int(time_left))
 	var minutes: int = total_seconds / 60
 	var seconds: int = total_seconds % 60
 	time_value_label.text = "%02d:%02d" % [minutes, seconds]
@@ -125,6 +125,7 @@ func show_victory(
 
 	root_control.visible = true
 
+	# Animação de entrada do cartão de vitória
 	modal_card.pivot_offset = modal_card.size * 0.5
 	modal_card.scale = Vector2(0.92, 0.92)
 	modal_card.modulate.a = 0.0
@@ -151,6 +152,8 @@ func _save_victory_progress(wing_id: String) -> void:
 	config.save(SAVE_PATH)
 
 
+# --- CALLBACKS DOS BOTÕES ---
+# Avança para o briefing da próxima ala ou inicia o epílogo ao concluir a última fase
 func _on_next_wing_pressed() -> void:
 	get_tree().paused = false
 
@@ -170,6 +173,7 @@ func _on_next_wing_pressed() -> void:
 		get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
 
 
+# Abre a Caderneta de Vacinação com a música de menu
 func _on_notebook_pressed() -> void:
 	get_tree().paused = false
 	if ResourceLoader.exists(SCENE_NOTEBOOK):
@@ -179,18 +183,21 @@ func _on_notebook_pressed() -> void:
 		push_warning("Cena da Caderneta ainda não criada: " + SCENE_NOTEBOOK)
 
 
+# Reinicia a fase atual do zero com a trilha sonora reiniciada
 func _on_retry_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.restart_phase_music()
 	get_tree().reload_current_scene()
 
 
+# Retorna à tela de seleção de alas com a música de menu
 func _on_stage_select_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.play_menu_music()
 	get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
 
 
+# Retorna ao Menu Principal com a música de menu
 func _on_main_menu_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.play_menu_music()

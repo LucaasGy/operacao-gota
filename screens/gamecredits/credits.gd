@@ -3,6 +3,7 @@ extends Control
 # --- CONSTANTES ---
 const SCENE_MAIN_MENU := "res://screens/gamemenu/main_menu.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
+const SCROLL_SPEED: float = 450.0
 
 # Blocos de conteúdo exibidos na tela de créditos
 const CREDIT_BLOCKS := [
@@ -58,7 +59,9 @@ const ENDING_THANK_YOU_BLOCK := {
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var credits_scroll: ScrollContainer = %CreditsScroll
 @onready var sections_vbox: VBoxContainer = %SectionsVBox
+@onready var back_button: Button = %BackButton
 
+# --- VARIÁVEIS DE ESTADO ---
 var _is_ending_mode: bool = false
 
 
@@ -67,10 +70,10 @@ func _ready() -> void:
 
 	_is_ending_mode = _consume_ending_mode_flag()
 	if _is_ending_mode:
-		%BackButton.text = "MENU PRINCIPAL"
-		%BackButton.custom_minimum_size.x = maxf(%BackButton.custom_minimum_size.x, 190.0)
+		back_button.text = "MENU PRINCIPAL"
+		back_button.custom_minimum_size.x = maxf(back_button.custom_minimum_size.x, 190.0)
 
-	%BackButton.pressed.connect(_on_back_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 	_build_credit_blocks(_is_ending_mode)
 
 	_adjust_particles()
@@ -78,14 +81,14 @@ func _ready() -> void:
 
 	# Aguarda um frame para garantir que a interface esteja pronta antes de focar o botão superior
 	await get_tree().process_frame
-	%BackButton.grab_focus()
+	back_button.grab_focus()
 
 
 # Rola suavemente a tela de créditos enquanto Cima/Baixo estiverem pressionados no teclado ou controle
 func _process(delta: float) -> void:
 	var scroll_axis := Input.get_axis("ui_up", "ui_down")
 	if not is_zero_approx(scroll_axis):
-		var step := scroll_axis * 450.0 * delta
+		var step := scroll_axis * SCROLL_SPEED * delta
 		if absf(step) < 1.0:
 			step = signf(step)
 		credits_scroll.scroll_vertical = maxi(0, credits_scroll.scroll_vertical + int(step))
@@ -175,7 +178,8 @@ func _create_credit_card(block: Dictionary) -> PanelContainer:
 	return card
 
 
+# Retorna ao Menu Principal, restaurando a trilha dos menus caso tenha vindo do encerramento
 func _on_back_pressed() -> void:
 	if _is_ending_mode:
 		AudioManager.play_menu_music()
-	get_tree().change_scene_to_file(SCENE_MAIN_MENU)
+	get_tree().change_scene_to_file(SCENE_MAIN_MENU) 

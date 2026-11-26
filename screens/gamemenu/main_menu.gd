@@ -55,15 +55,16 @@ func _animate_logo() -> void:
 	tween.tween_property(game_logo, "scale", Vector2.ONE, 1.8)
 
 
+# --- CALLBACKS DOS BOTÕES ---
 # Avança direto para o mapa ou exibe o modal de prólogo conforme a preferência salva
 func _on_play_pressed() -> void:
 	var config := ConfigFile.new()
-	var skip_prologue := false
+	var skip_prologue: bool = false
 	if config.load(SAVE_PATH) == OK:
-		skip_prologue = config.get_value("config", "pular_prologo", false)
+		skip_prologue = bool(config.get_value("config", "pular_prologo", false))
 
 	if skip_prologue:
-		get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
+		_change_scene(SCENE_STAGE_SELECT)
 		return
 
 	# Oculta os botões do menu para evitar que capturem o foco durante o prólogo

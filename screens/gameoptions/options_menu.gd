@@ -64,9 +64,9 @@ func _ready() -> void:
 	_load_settings()
 
 	# Aplica imediatamente os volumes carregados nos barramentos de áudio
-	_apply_bus_volume("Master", master_slider.value)
-	_apply_bus_volume("Music", music_slider.value)
-	_apply_bus_volume("SFX", sfx_slider.value)
+	SettingsManager.apply_bus_volume("Master", master_slider.value)
+	SettingsManager.apply_bus_volume("Music", music_slider.value)
+	SettingsManager.apply_bus_volume("SFX", sfx_slider.value)
 
 	_capture_initial_snapshot()
 	_build_keybinds_grid()
@@ -91,9 +91,11 @@ func _input(event: InputEvent) -> void:
 	if current_key_capture.is_empty():
 		return
 
+	var viewport := get_viewport()
+
 	# Permite cancelar a captura de tecla pelo botão Bola do controle sem ficar travado
 	if event.is_action_pressed("ui_cancel") and not (event is InputEventKey):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		var action_id: String = current_key_capture["id"]
 		var slot: int = current_key_capture["slot"]
 		keybind_buttons[action_id][slot].text = _format_key_name(current_keybinds[action_id][slot])
@@ -101,7 +103,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		var action_id: String = current_key_capture["id"]
 		var slot: int = current_key_capture["slot"]
 		var new_key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
@@ -110,6 +112,7 @@ func _input(event: InputEvent) -> void:
 		if new_key != KEY_ESCAPE or action_id == "pause":
 			var key_pair: Array = current_keybinds[action_id]
 			var other_slot: int = 1 - slot
+			# Evita duplicar a mesma tecla nos dois slots da mesma ação
 			if key_pair[other_slot] == new_key:
 				key_pair[other_slot] = KEY_NONE
 				keybind_buttons[action_id][other_slot].text = "---"
@@ -127,7 +130,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not current_key_capture.is_empty():
 		return
 
-	var focused_control := get_viewport().gui_get_focus_owner()
+	var viewport := get_viewport()
+	var focused_control := viewport.gui_get_focus_owner()
 	if not (focused_control is HSlider):
 		return
 
@@ -136,12 +140,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		slider.editable = not slider.editable
 		AudioManager.play_sfx("ui_click")
 		_update_slider_visual(slider, true, slider.editable)
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel") and slider.editable:
 		slider.editable = false
 		AudioManager.play_sfx("ui_click")
 		_update_slider_visual(slider, true, false)
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 
 
 # --- CONFIGURAÇÃO DE VISUAL E NAVEGAÇÃO ---
@@ -411,7 +415,7 @@ func _load_settings() -> void:
 				key_pair = [saved_value[0] as Key, saved_value[1] as Key]
 			elif saved_value is int:
 				key_pair = [saved_value as Key, KEY_NONE]
-			_apply_keys_to_input_map(action["candidates"], key_pair)
+			SettingsManager.apply_keys_to_input_map(action["candidates"], key_pair)
 		else:
 			key_pair = _read_current_keys_from_input_map(action["candidates"], key_pair)
 
@@ -487,6 +491,7 @@ func _build_keybinds_grid() -> void:
 		keybind_buttons[action_id] = row_buttons
 
 
+# Formata o código da tecla para exibição no botão (ou "---" quando o slot estiver vazio)
 func _format_key_name(keycode: Key) -> String:
 	if keycode == KEY_NONE:
 		return "---"
@@ -519,10 +524,11 @@ func _start_key_capture(action_id: String, slot: int) -> void:
 	keybind_buttons[action_id][slot].text = "Tecla..."
 
 
+# Aplica o par de teclas da ação no InputMap e salva a alteração em disco
 func _apply_and_save_action(action_id: String, key_pair: Array) -> void:
 	for action in MAPPABLE_ACTIONS:
 		if action["id"] == action_id:
-			_apply_keys_to_input_map(action["candidates"], key_pair)
+			SettingsManager.apply_keys_to_input_map(action["candidates"], key_pair)
 			break
 	_save_config_value("controles", action_id, key_pair)
 
@@ -546,57 +552,40 @@ func _read_current_keys_from_input_map(candidates: Array, fallback: Array[Key]) 
 	return fallback
 
 
-# Substitui os eventos de teclado das ações candidatas no InputMap pelos novos atalhos
-func _apply_keys_to_input_map(candidates: Array, key_pair: Array) -> void:
-	for action_name: String in candidates:
-		if InputMap.has_action(action_name):
-			for ev in InputMap.action_get_events(action_name):
-				if ev is InputEventKey:
-					InputMap.action_erase_event(action_name, ev)
-
-			for key_code in key_pair:
-				if key_code != KEY_NONE:
-					var new_event := InputEventKey.new()
-					new_event.physical_keycode = key_code
-					InputMap.action_add_event(action_name, new_event)
-
-
 # --- CALLBACKS DE CONTROLES E OPÇÕES ---
+# Restaura todas as teclas remapeáveis para seus valores padrão e salva em lote
 func _on_reset_keys_pressed() -> void:
 	current_key_capture.clear()
+	var config := ConfigFile.new()
+	config.load(SAVE_PATH)
+
 	for action in MAPPABLE_ACTIONS:
 		var action_id: String = action["id"]
 		var defaults: Array = action["defaults"]
 		var key_pair: Array[Key] = [defaults[0], defaults[1]]
 		current_keybinds[action_id] = key_pair
-		_apply_keys_to_input_map(action["candidates"], key_pair)
-		_save_config_value("controles", action_id, key_pair)
+		SettingsManager.apply_keys_to_input_map(action["candidates"], key_pair)
+		config.set_value("controles", action_id, key_pair)
 		if keybind_buttons.has(action_id):
 			keybind_buttons[action_id][0].text = _format_key_name(key_pair[0])
 			keybind_buttons[action_id][1].text = _format_key_name(key_pair[1])
 
+	config.save(SAVE_PATH)
+
 
 func _on_master_changed(value: float) -> void:
 	master_percent_label.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("Master", value)
+	SettingsManager.apply_bus_volume("Master", value)
 
 
 func _on_music_changed(value: float) -> void:
 	music_percent_label.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("Music", value)
+	SettingsManager.apply_bus_volume("Music", value)
 
 
 func _on_sfx_changed(value: float) -> void:
 	sfx_percent_label.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("SFX", value)
-
-
-# Converte o valor linear do slider (0.0 a 1.0) para decibéis e aplica no barramento de áudio
-func _apply_bus_volume(bus_name: String, linear_value: float) -> void:
-	var bus_idx := AudioServer.get_bus_index(bus_name)
-	if bus_idx != -1:
-		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(linear_value, 0.0001)))
-		AudioServer.set_bus_mute(bus_idx, linear_value <= 0.01)
+	SettingsManager.apply_bus_volume("SFX", value)
 
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
@@ -605,10 +594,9 @@ func _on_fullscreen_toggled(enabled: bool) -> void:
 
 
 func _on_vsync_toggled(enabled: bool) -> void:
-	if enabled:
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
-	else:
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED
+	)
 	_save_config_value("video", "vsync", enabled)
 
 
@@ -620,7 +608,6 @@ func _on_accessibility_toggled(enabled: bool) -> void:
 	_save_config_value("config", "alto_contraste", enabled)
 	SettingsManager.set_high_contrast(enabled)
 	get_tree().call_group("virus", "set_accessibility_enabled", enabled)
-	get_tree().call_group("cloud", "set_accessibility_enabled", enabled)
 
 
 # Exige dupla confirmação antes de limpar o progresso salvo do jogador
@@ -640,6 +627,7 @@ func _on_reset_progress_pressed() -> void:
 	reset_progress_button.text = "✓ PROGRESSO LIMPO"
 
 
+# Atualiza uma chave específica no arquivo de configurações preservando as demais seções
 func _save_config_value(section: String, key: String, value: Variant) -> void:
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
@@ -647,10 +635,11 @@ func _save_config_value(section: String, key: String, value: Variant) -> void:
 	config.save(SAVE_PATH)
 
 
+# Persiste os volumes ajustados nos sliders e encerra a tela de Opções
 func _on_save_and_back_pressed() -> void:
-	_apply_bus_volume("Master", master_slider.value)
-	_apply_bus_volume("Music", music_slider.value)
-	_apply_bus_volume("SFX", sfx_slider.value)
+	SettingsManager.apply_bus_volume("Master", master_slider.value)
+	SettingsManager.apply_bus_volume("Music", music_slider.value)
+	SettingsManager.apply_bus_volume("SFX", sfx_slider.value)
 
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
@@ -662,6 +651,7 @@ func _on_save_and_back_pressed() -> void:
 	_close_or_return()
 
 
+# Fecha o overlay sobre o PauseMenu ou retorna ao Menu Principal
 func _close_or_return() -> void:
 	if is_overlay_mode:
 		overlay_closed.emit()
@@ -695,19 +685,24 @@ func _on_cancel_pressed() -> void:
 		master_slider.value = _initial_snapshot["master"]
 		music_slider.value = _initial_snapshot["music"]
 		sfx_slider.value = _initial_snapshot["sfx"]
-		_apply_bus_volume("Master", _initial_snapshot["master"])
-		_apply_bus_volume("Music", _initial_snapshot["music"])
-		_apply_bus_volume("SFX", _initial_snapshot["sfx"])
+		SettingsManager.apply_bus_volume("Master", _initial_snapshot["master"])
+		SettingsManager.apply_bus_volume("Music", _initial_snapshot["music"])
+		SettingsManager.apply_bus_volume("SFX", _initial_snapshot["sfx"])
 
-		_on_fullscreen_toggled(_initial_snapshot["fullscreen"])
+		if fullscreen_toggle.button_pressed != _initial_snapshot["fullscreen"]:
+			_on_fullscreen_toggled(_initial_snapshot["fullscreen"])
 		_on_vsync_toggled(_initial_snapshot["vsync"])
 		_on_prologue_toggled(_initial_snapshot["prologue"])
 		_on_accessibility_toggled(_initial_snapshot["accessibility"])
 
+		var config := ConfigFile.new()
+		config.load(SAVE_PATH)
 		var previous_controls: Dictionary = _initial_snapshot["controls"]
 		for action in MAPPABLE_ACTIONS:
 			var action_id: String = action["id"]
 			if previous_controls.has(action_id):
-				_apply_and_save_action(action_id, previous_controls[action_id])
+				SettingsManager.apply_keys_to_input_map(action["candidates"], previous_controls[action_id])
+				config.set_value("controles", action_id, previous_controls[action_id])
+		config.save(SAVE_PATH)
 
 	_close_or_return()

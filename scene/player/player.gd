@@ -65,7 +65,6 @@ var tent_checkpoint_position: Vector2 # Checkpoint padrão (Tenda de Contenção
 var skip_next_shelter_audio: bool = true  # Evita tocar som de abrigo ao spawnar ou renascer
 var is_waiting_shelter_audio: bool = false # Janela para cancelar som do abrigo se houver coleta/entrega
 
-
 # --- REFERÊNCIAS AOS NÓS DA CENA ---
 @onready var epi_timer: Timer = $TimerEPI
 @onready var debuff_timer: Timer = $TimerDebuff
@@ -158,7 +157,8 @@ func deactivate_epi() -> void:
 # --- DANO E FIM DE JOGO ---
 # Aplica dano ao jogador, derruba item carregado e trata morte ou retorno ao checkpoint
 func take_damage() -> void:
-	if DebugCheats.is_damage_ignored(): return
+	if DebugCheats.is_damage_ignored():
+		return
 
 	# Evita dano duplicado, durante invulnerabilidade de piscar ou após a morte
 	if current_lives <= 0 or is_taking_damage or (Engine.get_physics_frames() - last_damage_frame) <= 1:
@@ -217,7 +217,7 @@ func take_damage() -> void:
 	var blink_cycles: int = 8
 	var half_step: float = damage_blink_duration / float(blink_cycles * 2)
 
-	for i in range(blink_cycles):
+	for _i in range(blink_cycles):
 		damage_tween.tween_property(animation, "modulate:a", 0.2, half_step)
 		damage_tween.tween_property(animation, "modulate:a", 1.0, half_step)
 
@@ -234,7 +234,6 @@ func stop_player(play_death_anim: bool = false) -> void:
 	clear_temporary_effects()
 	velocity = Vector2.ZERO
 	set_physics_process(false)
-	set_process_unhandled_input(false)
 
 	if play_death_anim or current_lives <= 0:
 		if animation.sprite_frames != null and animation.sprite_frames.has_animation(anim_death):
@@ -275,7 +274,8 @@ func clear_temporary_effects() -> void:
 # --- BOLHA DE DESINFORMAÇÃO E ÁREAS SEGURAS ---
 # Ativa o debuff de controles invertidos e visão reduzida
 func activate_debuff() -> void:
-	if DebugCheats.is_debuff_ignored(): return
+	if DebugCheats.is_debuff_ignored():
+		return
 
 	if current_lives <= 0 or is_taking_damage or is_debuffed:
 		return
@@ -352,7 +352,7 @@ func set_in_safe_area(is_inside: bool) -> void:
 			grace_timer.stop()
 			deactivate_grace_period()
 	else:
-		safe_area_count = max(0, safe_area_count - 1)
+		safe_area_count = maxi(0, safe_area_count - 1)
 
 	is_in_safe_area = (safe_area_count > 0)
 

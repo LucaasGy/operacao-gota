@@ -9,8 +9,6 @@ enum DebuffBehavior {
 }
 
 # --- CONSTANTES ---
-const SAVE_PATH := "user://caderneta_gota.cfg"
-
 # Opções válidas para o sorteio de debuff
 const DEBUFF_OPTIONS: Array[DebuffBehavior] = [
 	DebuffBehavior.INVERT_ROUTE,
@@ -67,7 +65,7 @@ var path_follow: PathFollow2D = null
 
 
 func _ready() -> void:
-	# Garante que todo patógeno pertença ao grupo usado pelo LevelController
+	# Garante que todo patógeno pertença ao grupo usado pelo LevelController e pela acessibilidade
 	add_to_group("virus")
 
 	current_speed = base_speed
@@ -104,7 +102,7 @@ func _physics_process(delta: float) -> void:
 	if is_dying:
 		return
 
-	# Verifica contato contínuo com corpos que podem receber dano
+	# Verifica contato contínuo com corpos vulneráveis (ignora jogador com Escudo EPI ativo)
 	for body in get_overlapping_bodies():
 		if body.has_method("take_damage") and not body.get("is_shielded"):
 			body.take_damage()
@@ -193,6 +191,9 @@ func _restore_normal_behavior() -> void:
 
 # Monta a forma geométrica e a cor do símbolo de alto contraste conforme a fase
 func _configure_accessibility_symbol() -> void:
+	if accessibility_symbol == null:
+		return
+
 	var points := PackedVector2Array()
 	var phase_index: int = phase_number - 1
 	var radius: float = radius_per_phase[phase_index] if (phase_index >= 0 and phase_index < radius_per_phase.size()) else 30.0
@@ -238,12 +239,4 @@ func _configure_accessibility_symbol() -> void:
 	else:
 		accessibility_symbol.default_color = outline_color
 
-	accessibility_symbol.visible = _is_accessibility_enabled()
-
-
-# Lê do arquivo de configuração se o modo de alto contraste está ativo
-func _is_accessibility_enabled() -> bool:
-	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) == OK:
-		return bool(config.get_value("config", "alto_contraste", false))
-	return false
+	accessibility_symbol.visible = SettingsManager.high_contrast_enabled

@@ -3,12 +3,12 @@ extends Node
 # --- CONSTANTES ---
 const MENU_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music menu.mp3")
 const PHASE_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music phase.mp3")
-const ENDING_MUSIC_PATH: String = "res://audios/musics/Music ending.mp3"
+const ENDING_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music ending.mp3")
 const PHASE_MUSIC_VOLUME_DB: float = -9.0
 const UI_HOVER_COOLDOWN_MS: int = 40
 
 # Dicionário de efeitos sonoros pré-carregados em memória
-var sounds: Dictionary = {
+const SOUNDS: Dictionary = {
 	"collect": preload("res://audios/effects/collecting component.wav"),
 	"deliver": preload("res://audios/effects/delivering_component_pcm.wav"),
 	"damage": preload("res://audios/effects/damage taken.ogg"),
@@ -49,8 +49,7 @@ func _ready() -> void:
 	add_child(phase_music_player)
 
 	ending_music_player = AudioStreamPlayer.new()
-	if ResourceLoader.exists(ENDING_MUSIC_PATH):
-		ending_music_player.stream = load(ENDING_MUSIC_PATH)
+	ending_music_player.stream = ENDING_MUSIC_STREAM
 	ending_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	ending_music_player.bus = "Music"
 	add_child(ending_music_player)
@@ -84,14 +83,6 @@ func play_phase_music() -> void:
 func play_ending_music() -> void:
 	menu_music_player.stop()
 	phase_music_player.stop()
-
-	if ending_music_player.stream == null:
-		if ResourceLoader.exists(ENDING_MUSIC_PATH):
-			ending_music_player.stream = load(ENDING_MUSIC_PATH)
-		else:
-			push_warning("AudioManager: Música de encerramento não encontrada - " + ENDING_MUSIC_PATH)
-			return
-
 	if not ending_music_player.playing:
 		ending_music_player.play()
 
@@ -113,7 +104,7 @@ func restart_phase_music() -> void:
 
 # Reproduz um efeito sonoro temporário no barramento SFX e libera o nó ao finalizar
 func play_sfx(sound_name: String, volume_db: float = 0.0) -> AudioStreamPlayer:
-	if not sounds.has(sound_name):
+	if not SOUNDS.has(sound_name):
 		push_warning("AudioManager: Som não encontrado - " + sound_name)
 		return null
 
@@ -128,7 +119,7 @@ func play_sfx(sound_name: String, volume_db: float = 0.0) -> AudioStreamPlayer:
 		_last_hover_time = Time.get_ticks_msec()
 
 	var sfx_player := AudioStreamPlayer.new()
-	sfx_player.stream = sounds[sound_name]
+	sfx_player.stream = SOUNDS[sound_name]
 	sfx_player.volume_db = volume_db
 	sfx_player.bus = "SFX"
 
@@ -166,11 +157,13 @@ func _connect_control_signals(ctrl: Control) -> void:
 		ctrl.pressed.connect(_play_ui_click)
 
 
+# Reproduz o som de destaque/foco ignorando botões desabilitados
 func _play_ui_hover(ctrl: Control = null) -> void:
 	if is_instance_valid(ctrl) and ctrl is BaseButton and ctrl.disabled:
 		return
 	play_sfx("ui_hover")
 
 
+# Reproduz o som padrão de confirmação ao clicar em qualquer botão de interface
 func _play_ui_click() -> void:
 	play_sfx("ui_click")

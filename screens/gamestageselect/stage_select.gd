@@ -59,6 +59,7 @@ const MAP_WINGS := [
 ]
 
 # --- REFERÊNCIAS AOS NÓS ---
+@onready var back_button: Button = %BackButton
 @onready var nodes_canvas: Control = %NodesCanvas
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var legend_label: Label = %LegendLabel
@@ -74,7 +75,7 @@ var pulse_tween: Tween
 
 func _ready() -> void:
 	get_tree().paused = false
-	%BackButton.pressed.connect(_on_back_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 
 	_load_progress()
 	_adjust_particles()
@@ -85,6 +86,7 @@ func _ready() -> void:
 	nodes_canvas.resized.connect(_draw_map)
 
 
+# Reposiciona e ajusta a largura da área de emissão das partículas de fundo
 func _adjust_particles() -> void:
 	var screen_size := get_viewport_rect().size
 	smoke_particles.position = Vector2(screen_size.x * 0.5, screen_size.y)
@@ -176,6 +178,7 @@ func _draw_map() -> void:
 			pulse_tween.tween_property(aura, "scale", Vector2(1.16, 1.16), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			pulse_tween.tween_property(aura, "scale", Vector2(0.98, 0.98), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+		# Monta o botão circular correspondente à ala
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(node_radius * 2.0, node_radius * 2.0)
 		btn.size = Vector2(node_radius * 2.0, node_radius * 2.0)
@@ -201,15 +204,18 @@ func _draw_map() -> void:
 		icon_rect.position = Vector2(icon_margin, icon_margin - 2.0)
 		icon_rect.size = Vector2(node_radius * 2.0 - icon_margin * 2.0, node_radius * 2.0 - icon_margin * 2.0)
 
-		if state == "completed":
-			icon_rect.texture = TEX_COMPLETED
-			circle_style.bg_color = Color(0.94, 0.99, 0.96, 0.96)
-			circle_style.border_color = Color("#00E676")
+		var is_unlocked := (state != "locked")
+		if is_unlocked:
+			var is_completed := (state == "completed")
+			icon_rect.texture = TEX_COMPLETED if is_completed else TEX_CURRENT
+			circle_style.bg_color = Color(0.94, 0.99, 0.96, 0.96) if is_completed else Color("#1976D2")
+			circle_style.border_color = Color("#00E676") if is_completed else Color("#81D4FA")
 
 			var hover_style := circle_style.duplicate()
-			hover_style.bg_color = Color(0.84, 0.98, 0.90, 1.0)
+			hover_style.bg_color = Color(0.84, 0.98, 0.90, 1.0) if is_completed else Color("#2196F3")
+
 			var focus_style := hover_style.duplicate()
-			focus_style.border_color = Color("#00B0FF")
+			focus_style.border_color = Color("#00B0FF") if is_completed else Color("#00E676")
 			focus_style.border_width_left = 5
 			focus_style.border_width_top = 5
 			focus_style.border_width_right = 5
@@ -222,32 +228,10 @@ func _draw_map() -> void:
 			btn.pressed.connect(_start_briefing_transition.bind(i))
 			_connect_hover_zoom(btn)
 			stage_buttons.append(btn)
-			if initial_focus_button == null:
+
+			# Prioriza o foco inicial na ala atual; se todas estiverem concluídas, foca a primeira
+			if not is_completed or initial_focus_button == null:
 				initial_focus_button = btn
-
-		elif state == "available":
-			icon_rect.texture = TEX_CURRENT
-			circle_style.bg_color = Color("#1976D2")
-			circle_style.border_color = Color("#81D4FA")
-
-			var hover_style := circle_style.duplicate()
-			hover_style.bg_color = Color("#2196F3")
-			var focus_style := hover_style.duplicate()
-			focus_style.border_color = Color("#00E676")
-			focus_style.border_width_left = 5
-			focus_style.border_width_top = 5
-			focus_style.border_width_right = 5
-			focus_style.border_width_bottom = 8
-
-			btn.add_theme_stylebox_override("normal", circle_style)
-			btn.add_theme_stylebox_override("hover", hover_style)
-			btn.add_theme_stylebox_override("pressed", hover_style)
-			btn.add_theme_stylebox_override("focus", focus_style)
-			btn.pressed.connect(_start_briefing_transition.bind(i))
-			_connect_hover_zoom(btn)
-			stage_buttons.append(btn)
-			initial_focus_button = btn
-
 		else:
 			icon_rect.texture = TEX_LOCKED
 			btn.disabled = true
@@ -261,7 +245,6 @@ func _draw_map() -> void:
 		nodes_canvas.add_child(btn)
 
 		# Monta a placa descritiva exibida abaixo de cada nó da ala
-		var is_unlocked := (state != "locked")
 		var tag_panel := PanelContainer.new()
 		var tag_style := StyleBoxFlat.new()
 		tag_style.bg_color = Color(1, 1, 1, 0.96) if is_unlocked else Color(0.15, 0.20, 0.26, 0.92)
@@ -320,12 +303,11 @@ func _draw_map() -> void:
 	_update_top_legend(completed_count)
 
 	# Conecta a navegação por setas entre as alas desbloqueadas e o botão Voltar
-	var back_btn: Button = %BackButton
 	if stage_buttons.size() > 0:
-		back_btn.focus_neighbor_bottom = stage_buttons[0].get_path()
+		back_button.focus_neighbor_bottom = stage_buttons[0].get_path()
 		for idx in range(stage_buttons.size()):
 			var stage_btn := stage_buttons[idx]
-			stage_btn.focus_neighbor_top = back_btn.get_path()
+			stage_btn.focus_neighbor_top = back_button.get_path()
 			if idx > 0:
 				stage_btn.focus_neighbor_left = stage_buttons[idx - 1].get_path()
 			if idx < stage_buttons.size() - 1:
@@ -458,5 +440,6 @@ func _start_briefing_transition(index: int) -> void:
 		push_warning("Cena de Briefing ainda não criada: " + SCENE_BRIEFING)
 
 
+# Retorna ao Menu Principal
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)

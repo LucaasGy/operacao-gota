@@ -58,6 +58,7 @@ func pause_game() -> void:
 	root_control.visible = true
 	get_tree().paused = true
 
+	# Animação de entrada do cartão de pausa
 	modal_card.pivot_offset = modal_card.size * 0.5
 	modal_card.scale = Vector2(0.94, 0.94)
 	var tween := create_tween()
@@ -88,7 +89,9 @@ func _update_mission_summary() -> void:
 	# Usa a HUD atribuída no Inspector ou busca automaticamente na cena atual
 	var hud := hud_phase
 	if hud == null:
-		hud = get_tree().current_scene.find_child("HUDPhase", true, false)
+		var current_scene := get_tree().current_scene
+		if current_scene != null:
+			hud = current_scene.find_child("HUDPhase", true, false)
 
 	if hud != null:
 		var time_text: String = hud.time_label.text if hud.get("time_label") else "03:00"
@@ -106,6 +109,7 @@ func _update_mission_summary() -> void:
 		components_status_label.text = "Componentes: em coleta"
 
 
+# --- CALLBACKS DOS BOTÕES ---
 # Abre o menu de opções em modo overlay sobre a fase pausada
 func _on_options_pressed() -> void:
 	if options_overlay_instance != null:
@@ -118,23 +122,27 @@ func _on_options_pressed() -> void:
 	root_control.add_child(options_overlay_instance)
 
 
+# Restaura a visibilidade do menu de pausa quando o overlay de Opções é fechado
 func _on_options_overlay_closed() -> void:
 	options_overlay_instance = null
 	modal_card.visible = true
 
 
+# Reinicia a fase atual do zero com a trilha sonora reiniciada
 func _on_restart_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.restart_phase_music()
 	get_tree().reload_current_scene()
 
 
+# Retorna à tela de seleção de alas com a música de menu
 func _on_stage_select_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.play_menu_music()
 	get_tree().change_scene_to_file(SCENE_STAGE_SELECT)
 
 
+# Retorna ao Menu Principal com a música de menu
 func _on_main_menu_pressed() -> void:
 	get_tree().paused = false
 	AudioManager.play_menu_music()

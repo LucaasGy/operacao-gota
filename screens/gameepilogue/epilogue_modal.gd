@@ -58,9 +58,18 @@ func _ready() -> void:
 	next_button.pressed.connect(_on_next_pressed)
 	confirm_button.pressed.connect(_on_confirm_pressed)
 
+	# Mantém o foco travado nos botões inferiores (Esquerda/Direita trocam capítulos diretamente)
+	for btn: Button in [prev_button, next_button, confirm_button]:
+		var self_path := btn.get_path()
+		btn.focus_neighbor_top = self_path
+		btn.focus_neighbor_bottom = self_path
+		btn.focus_neighbor_left = self_path
+		btn.focus_neighbor_right = self_path
+
 	_build_tabs()
 	_show_chapter(0)
 
+	# Animação de entrada suave do cartão do epílogo
 	modal_card.pivot_offset = modal_card.size * 0.5
 	modal_card.scale = Vector2(0.93, 0.93)
 	modal_card.modulate.a = 0.0
@@ -103,21 +112,24 @@ func _input(event: InputEvent) -> void:
 	if not _can_accept_keyboard or not is_visible_in_tree():
 		return
 
+	var step: int = 0
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_tab_next"):
-		get_viewport().set_input_as_handled()
-		if current_chapter < EPILOGUE_CHAPTERS.size() - 1:
-			var previous_focus := get_viewport().gui_get_focus_owner()
-			_on_next_pressed()
-			if get_viewport().gui_get_focus_owner() == previous_focus:
-				AudioManager.play_sfx("ui_hover")
-
+		step = 1
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_tab_prev"):
-		get_viewport().set_input_as_handled()
-		if current_chapter > 0:
-			var previous_focus := get_viewport().gui_get_focus_owner()
-			_on_prev_pressed()
-			if get_viewport().gui_get_focus_owner() == previous_focus:
-				AudioManager.play_sfx("ui_hover")
+		step = -1
+	else:
+		return
+
+	var viewport := get_viewport()
+	viewport.set_input_as_handled()
+
+	var target_chapter: int = current_chapter + step
+	if target_chapter >= 0 and target_chapter < EPILOGUE_CHAPTERS.size():
+		var previous_focus := viewport.gui_get_focus_owner()
+		_show_chapter(target_chapter)
+		# Toca feedback sonoro apenas se o foco não mudou (caso contrário o AudioManager já toca)
+		if viewport.gui_get_focus_owner() == previous_focus:
+			AudioManager.play_sfx("ui_hover")
 
 
 # Cria dinamicamente os botões de aba superiores correspondentes aos capítulos
@@ -158,6 +170,7 @@ func _show_chapter(index: int) -> void:
 	if story_style != null:
 		story_style.border_color = chapter["border_color"]
 
+	# Destaca visualmente a aba ativa e aplica estilo neutro nas demais
 	for i in range(tab_buttons.size()):
 		var btn := tab_buttons[i]
 		var tab_style := StyleBoxFlat.new()
@@ -188,15 +201,9 @@ func _show_chapter(index: int) -> void:
 	next_button.visible = not is_last_chapter
 	confirm_button.visible = is_last_chapter
 
-	# Mantém o foco preso no botão principal da barra inferior (Esquerda/Direita trocam capítulos)
-	var action_button: Button = confirm_button if is_last_chapter else next_button
-	for btn: Button in [prev_button, next_button, confirm_button]:
-		btn.focus_neighbor_top = btn.get_path()
-		btn.focus_neighbor_bottom = btn.get_path()
-		btn.focus_neighbor_left = btn.get_path()
-		btn.focus_neighbor_right = btn.get_path()
-
+	# Recupera o foco no botão de ação principal caso o botão focado tenha sido ocultado ou desabilitado
 	if _can_accept_keyboard:
+		var action_button: Button = confirm_button if is_last_chapter else next_button
 		var focused := get_viewport().gui_get_focus_owner()
 		var lost_focus := (
 			focused == null
@@ -218,10 +225,12 @@ func _show_chapter(index: int) -> void:
 		image_placeholder_label.visible = true
 
 
+# Retrocede para o capítulo anterior do epílogo
 func _on_prev_pressed() -> void:
 	_show_chapter(current_chapter - 1)
 
 
+# Avança para o próximo capítulo do epílogo
 func _on_next_pressed() -> void:
 	_show_chapter(current_chapter + 1)
 

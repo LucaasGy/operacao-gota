@@ -69,6 +69,7 @@ func _ready() -> void:
 	call_deferred("emit_initial_signals")
 
 
+# Atualiza o cronômetro regressivo da fase e dispara derrota quando o tempo zera
 func _process(delta: float) -> void:
 	if get_tree().paused or not timer_active:
 		return
@@ -82,6 +83,7 @@ func _process(delta: float) -> void:
 
 
 # --- SISTEMA DE PAUSE ---
+# Escuta a ação de pausa durante a partida (mantido ativo mesmo pausado para retomar o jogo)
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		toggle_pause()
@@ -99,6 +101,7 @@ func toggle_pause() -> void:
 		return
 
 	if pause_menu != null:
+		# Impede fechar o pause enquanto o overlay de Opções estiver aberto por cima
 		if pause_menu.options_overlay_instance != null:
 			return
 		if pause_menu.root_control.visible:
@@ -111,7 +114,7 @@ func toggle_pause() -> void:
 
 
 # Encerra o cronômetro e congela jogador, nuvens e patógenos no fim da fase
-func verify_final(msg: String) -> void:
+func _finalize_level(msg: String) -> void:
 	if not timer_active:
 		return
 
@@ -180,7 +183,7 @@ func _on_player_debuff_state_changed(is_active: bool) -> void:
 
 # Trata a derrota por esgotamento de vidas do jogador
 func _on_player_game_over() -> void:
-	verify_final("Fase: Fim de jogo! Exibir tela de derrota.")
+	_finalize_level("Fase: Fim de jogo! Exibir tela de derrota.")
 	AudioManager.stop_music()
 	AudioManager.play_sfx("game_over")
 	if game_over_screen != null:
@@ -189,7 +192,7 @@ func _on_player_game_over() -> void:
 
 # Executa a sequência de vitória, anima a remoção dos inimigos e exibe a tela final
 func _on_level_won() -> void:
-	verify_final("Fase: VITÓRIA! Iniciando limpeza dos inimigos...")
+	_finalize_level("Fase: VITÓRIA! Iniciando limpeza dos inimigos...")
 	AudioManager.stop_music()
 
 	get_tree().call_group("virus", "start_death_sequence")
@@ -201,15 +204,16 @@ func _on_level_won() -> void:
 	if victory_screen != null:
 		var total_delivered: int = delivered_syringes + delivered_ampoules
 		var total_required: int = required_syringes + required_ampoules
-		var remaining_lives: int = player.current_lives if player != null else 3
-		victory_screen.show_victory(wing_id, total_delivered, total_required, time_left, remaining_lives, 3)
+		var max_lives: int = player.max_lives if player != null else 3
+		var remaining_lives: int = player.current_lives if player != null else max_lives
+		victory_screen.show_victory(wing_id, total_delivered, total_required, time_left, remaining_lives, max_lives)
 
 	print("Animação dos inimigos concluída! Subindo tela de vitória.")
 
 
 # Trata a derrota por término do cronômetro da fase
 func _on_phase_time_up() -> void:
-	verify_final("Fase: O tempo esgotou! GAME OVER por cronômetro.")
+	_finalize_level("Fase: O tempo esgotou! GAME OVER por cronômetro.")
 	AudioManager.stop_music()
 	AudioManager.play_sfx("game_over_time")
 	if game_over_screen != null:

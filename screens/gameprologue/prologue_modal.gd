@@ -5,10 +5,6 @@ const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 const TAB_FONT_COLOR := Color("#1C262E")
 
-var _texture_cache: Dictionary = {}
-
-
-
 # Capítulos exibidos sequencialmente no modal de prólogo
 const PROLOGUE_CHAPTERS := [
 	{
@@ -51,6 +47,7 @@ const PROLOGUE_CHAPTERS := [
 var current_chapter: int = 0
 var tab_buttons: Array[Button] = []
 var _can_accept_keyboard: bool = false
+var _texture_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -58,9 +55,24 @@ func _ready() -> void:
 	next_button.pressed.connect(_on_next_pressed)
 	confirm_button.pressed.connect(_on_confirm_pressed)
 
+	# Configura os vizinhos fixos da barra inferior para manter o foco contido no modal
+	dont_show_checkbox.focus_neighbor_left = dont_show_checkbox.get_path()
+	dont_show_checkbox.focus_neighbor_top = dont_show_checkbox.get_path()
+	dont_show_checkbox.focus_neighbor_bottom = dont_show_checkbox.get_path()
+
+	prev_button.focus_neighbor_top = prev_button.get_path()
+	prev_button.focus_neighbor_bottom = prev_button.get_path()
+
+	for btn: Button in [next_button, confirm_button]:
+		var self_path := btn.get_path()
+		btn.focus_neighbor_right = self_path
+		btn.focus_neighbor_top = self_path
+		btn.focus_neighbor_bottom = self_path
+
 	_build_tabs()
 	_show_chapter(0)
 
+	# Animação de entrada suave do cartão do prólogo
 	modal_card.pivot_offset = modal_card.size * 0.5
 	modal_card.scale = Vector2(0.93, 0.93)
 	modal_card.modulate.a = 0.0
@@ -80,22 +92,47 @@ func _input(event: InputEvent) -> void:
 	if not _can_accept_keyboard or not is_visible_in_tree():
 		return
 
+	var step: int = 0
 	if event.is_action_pressed("ui_tab_next"):
-		get_viewport().set_input_as_handled()
-		if current_chapter < PROLOGUE_CHAPTERS.size() - 1:
-			var previous_focus := get_viewport().gui_get_focus_owner()
-			_on_next_pressed()
-			# Toca som manualmente apenas se o foco não mudou (evita duplicação com grab_focus)
-			if get_viewport().gui_get_focus_owner() == previous_focus:
-				AudioManager.play_sfx("ui_hover")
-
+		step = 1
 	elif event.is_action_pressed("ui_tab_prev"):
-		get_viewport().set_input_as_handled()
-		if current_chapter > 0:
-			var previous_focus := get_viewport().gui_get_focus_owner()
-			_on_prev_pressed()
-			if get_viewport().gui_get_focus_owner() == previous_focus:
-				AudioManager.play_sfx("ui_hover")
+		step = -1
+	else:
+		return
+
+	var viewport := get_viewport()
+	viewport.set_input_as_handled()
+
+	var target_chapter: int = current_chapter + step
+	if target_chapter >= 0 and target_chapter < PROLOGUE_CHAPTERS.size():
+		var previous_focus := viewport.gui_get_focus_owner()
+		_show_chapter(target_chapter)
+		# Toca som manualmente apenas se o foco não mudou (evita duplicação com grab_focus)
+		if viewport.gui_get_focus_owner() == previous_focus:
+			AudioManager.play_sfx("ui_hover")
+
+
+# Carrega a textura e gera mipmaps em memória para evitar serrilhado ao redimensionar
+func _load_texture_with_mipmaps(path: String) -> Texture2D:
+	if _texture_cache.has(path):
+		return _texture_cache[path]
+
+	if not ResourceLoader.exists(path):
+		return null
+
+	var base_tex := load(path) as Texture2D
+	if base_tex == null:
+		return null
+
+	var img := base_tex.get_image()
+	if img != null:
+		img.generate_mipmaps()
+		var mipmap_tex := ImageTexture.create_from_image(img)
+		_texture_cache[path] = mipmap_tex
+		return mipmap_tex
+
+	_texture_cache[path] = base_tex
+	return base_tex
 
 
 # Cria dinamicamente os botões de aba superiores correspondentes aos capítulos
@@ -123,30 +160,6 @@ func _build_tabs() -> void:
 
 
 # Atualiza texto, botões de navegação, vizinhos de foco e ilustração para o capítulo escolhido
-
-
-func _load_texture_with_mipmaps(path: String) -> Texture2D:
-	if _texture_cache.has(path):
-		return _texture_cache[path]
-
-	if not ResourceLoader.exists(path):
-		return null
-
-	var base_tex := load(path) as Texture2D
-	if base_tex == null:
-		return null
-
-	var img := base_tex.get_image()
-	if img != null:
-		img.generate_mipmaps()
-		var mipmap_tex := ImageTexture.create_from_image(img)
-		_texture_cache[path] = mipmap_tex
-		return mipmap_tex
-
-	_texture_cache[path] = base_tex
-	return base_tex
-
-
 func _show_chapter(index: int) -> void:
 	current_chapter = clampi(index, 0, PROLOGUE_CHAPTERS.size() - 1)
 	var chapter: Dictionary = PROLOGUE_CHAPTERS[current_chapter]
@@ -160,6 +173,7 @@ func _show_chapter(index: int) -> void:
 	if story_style != null:
 		story_style.border_color = chapter["border_color"]
 
+	# Destaca visualmente a aba ativa e aplica estilo neutro nas demais
 	for i in range(tab_buttons.size()):
 		var btn := tab_buttons[i]
 		var tab_style := StyleBoxFlat.new()
@@ -190,19 +204,8 @@ func _show_chapter(index: int) -> void:
 	next_button.visible = not is_last_chapter
 	confirm_button.visible = is_last_chapter
 
-	# Amarra os vizinhos de foco da barra inferior para alcançar "Não mostrar novamente"
+	# Amarra os vizinhos horizontais da barra inferior para alcançar "Não mostrar novamente"
 	var action_button: Button = confirm_button if is_last_chapter else next_button
-	dont_show_checkbox.focus_neighbor_left = dont_show_checkbox.get_path()
-	dont_show_checkbox.focus_neighbor_top = dont_show_checkbox.get_path()
-	dont_show_checkbox.focus_neighbor_bottom = dont_show_checkbox.get_path()
-
-	action_button.focus_neighbor_right = action_button.get_path()
-	action_button.focus_neighbor_top = action_button.get_path()
-	action_button.focus_neighbor_bottom = action_button.get_path()
-
-	prev_button.focus_neighbor_top = prev_button.get_path()
-	prev_button.focus_neighbor_bottom = prev_button.get_path()
-
 	if prev_button.disabled:
 		dont_show_checkbox.focus_neighbor_right = action_button.get_path()
 		action_button.focus_neighbor_left = dont_show_checkbox.get_path()
@@ -230,10 +233,13 @@ func _show_chapter(index: int) -> void:
 		comic_image.texture = tex
 
 
+# --- CALLBACKS DOS BOTÕES ---
+# Retrocede para o capítulo anterior do prólogo
 func _on_prev_pressed() -> void:
 	_show_chapter(current_chapter - 1)
 
 
+# Avança para o próximo capítulo do prólogo
 func _on_next_pressed() -> void:
 	_show_chapter(current_chapter + 1)
 

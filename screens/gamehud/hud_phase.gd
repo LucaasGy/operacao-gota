@@ -91,7 +91,7 @@ func update_epi_charges(current_charges: int) -> void:
 
 # Formata e exibe o tempo restante da fase no padrão M:SS
 func update_time(time_left: float) -> void:
-	var total_seconds: int = int(time_left)
+	var total_seconds: int = maxi(0, int(time_left))
 	var minutes: int = total_seconds / 60
 	var seconds: int = total_seconds % 60
 	time_label.text = "%d:%02d" % [minutes, seconds]

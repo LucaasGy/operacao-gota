@@ -185,6 +185,7 @@ const BRIEFING_DB := {
 
 # --- REFERÊNCIAS AOS NÓS ---
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
+@onready var back_button: Button = %BackButton
 @onready var subtitle_label: Label = %SubtitleLabel
 
 @onready var color_badge: ColorRect = %ColorBadge
@@ -204,7 +205,7 @@ const BRIEFING_DB := {
 var current_wing_id: String = "bcg"
 var wing_data: Dictionary = {}
 var active_tab_index: int = 0
-var read_tabs: Array[bool] = [true, false, false, false]
+var read_tabs: Array[bool] = []
 var tab_buttons: Array[Button] = []
 var _can_accept_keyboard: bool = false
 
@@ -212,7 +213,7 @@ var _can_accept_keyboard: bool = false
 func _ready() -> void:
 	get_tree().paused = false
 
-	%BackButton.pressed.connect(_on_back_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 	enter_wing_button.pressed.connect(_on_enter_wing_pressed)
 
 	_load_selected_wing()
@@ -230,22 +231,24 @@ func _ready() -> void:
 
 # Permite navegar entre abas, avançar leitura obrigatória e entrar na ala por teclado ou controle
 func _input(event: InputEvent) -> void:
-	if not _can_accept_keyboard:
+	if not _can_accept_keyboard or tab_buttons.is_empty():
 		return
+
+	var viewport := get_viewport()
 
 	# ESC ou Bola retorna imediatamente para o Mapa de Infiltração
 	if event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		AudioManager.play_sfx("ui_click")
 		_on_back_pressed()
 		return
 
 	# Enter, Espaço ou X avança para a próxima aba não lida e, ao concluir todas, entra na ala
 	if event.is_action_pressed("ui_accept"):
-		if get_viewport().gui_get_focus_owner() == %BackButton:
+		if viewport.gui_get_focus_owner() == back_button:
 			return
 
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 
 		var next_unread_index := -1
 		for offset in range(1, tab_buttons.size()):
@@ -262,17 +265,18 @@ func _input(event: InputEvent) -> void:
 			_on_enter_wing_pressed()
 		return
 
-	# Setas, D-Pad, Analógico ou L1/R1 alternam livremente entre as 4 abas
+	# Setas, D-Pad, Analógico ou L1/R1 alternam livremente entre as abas
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_tab_next"):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		AudioManager.play_sfx("ui_hover")
 		_select_tab((active_tab_index + 1) % tab_buttons.size())
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_tab_prev"):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		AudioManager.play_sfx("ui_hover")
 		_select_tab((active_tab_index - 1 + tab_buttons.size()) % tab_buttons.size())
 
 
+# Reposiciona e ajusta a largura da área de emissão das partículas de fundo
 func _adjust_particles() -> void:
 	var screen_size := get_viewport_rect().size
 	smoke_particles.position = Vector2(screen_size.x * 0.5, screen_size.y)
@@ -350,13 +354,17 @@ func _populate_side_summary() -> void:
 		components_list_vbox.add_child(row)
 
 
-# Cria os botões das 4 abas obrigatórias de leitura do protocolo
+# Cria os botões das abas obrigatórias de leitura do protocolo e inicializa o controle de leitura
 func _build_required_tabs() -> void:
 	for child in tabs_hbox.get_children():
 		child.queue_free()
 	tab_buttons.clear()
 
 	var tabs: Array = wing_data["tabs"]
+	read_tabs.clear()
+	read_tabs.resize(tabs.size())
+	read_tabs.fill(false)
+
 	for i in range(tabs.size()):
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -443,6 +451,8 @@ func _update_tabs_and_unlock_state() -> void:
 		read_progress_label.add_theme_color_override("font_color", Color("#546E7A"))
 
 
+# --- CALLBACKS DOS BOTÕES ---
+# Carrega a cena jogável da ala atual após a conclusão da leitura obrigatória
 func _on_enter_wing_pressed() -> void:
 	var target_scene: String = wing_data["phase_scene"]
 	if ResourceLoader.exists(target_scene):
@@ -451,5 +461,6 @@ func _on_enter_wing_pressed() -> void:
 		push_warning("Cena da fase ainda não criada: " + target_scene)
 
 
+# Retorna ao Mapa de Infiltração (Seleção de Alas)
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_STAGE_SELECT)

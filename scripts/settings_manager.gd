@@ -21,7 +21,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_and_apply_all()
 
-	# Aplica alto contraste automaticamente em vírus e nuvens conforme novas fases são carregadas
+	# Aplica alto contraste automaticamente em inimigos compatíveis conforme novas fases carregam
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -44,6 +44,7 @@ func _apply_audio_settings(config: ConfigFile) -> void:
 	apply_bus_volume("SFX", config.get_value("audio", "sfx", 1.0))
 
 
+# Converte volume linear (0.0 a 1.0) para decibéis e silencia o barramento no valor mínimo
 func apply_bus_volume(bus_name: String, linear_value: float) -> void:
 	var bus_idx := AudioServer.get_bus_index(bus_name)
 	if bus_idx != -1:
@@ -59,11 +60,10 @@ func _apply_video_settings(config: ConfigFile) -> void:
 
 	if config.has_section_key("video", "vsync"):
 		var is_vsync: bool = config.get_value("video", "vsync", true)
-		if is_vsync:
-			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
-		else:
-			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-			
+		DisplayServer.window_set_vsync_mode(
+			DisplayServer.VSYNC_ENABLED if is_vsync else DisplayServer.VSYNC_DISABLED
+		)
+
 
 # Alterna entre Tela Cheia e Modo Janela proporcional (~80% da área útil em 16:9 exato)
 func apply_fullscreen(enabled: bool) -> void:
@@ -114,10 +114,11 @@ func _apply_control_settings(config: ConfigFile) -> void:
 		else:
 			continue
 
-		_apply_keys_to_input_map(action["candidates"], key_pair)
+		apply_keys_to_input_map(action["candidates"], key_pair)
 
 
-func _apply_keys_to_input_map(candidates: Array, key_pair: Array[Key]) -> void:
+# Substitui apenas os eventos de teclado das ações candidatas no InputMap, preservando o controle
+func apply_keys_to_input_map(candidates: Array, key_pair: Array) -> void:
 	for action_name: String in candidates:
 		if not InputMap.has_action(action_name):
 			continue
@@ -138,7 +139,7 @@ func set_high_contrast(enabled: bool) -> void:
 	high_contrast_enabled = enabled
 
 
-# Garante que inimigos recém-instanciados em qualquer fase recebam o alto contraste salvo
+# Garante que nós recém-instanciados com suporte a acessibilidade recebam o alto contraste salvo
 func _on_node_added(node: Node) -> void:
 	if not high_contrast_enabled:
 		return

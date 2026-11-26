@@ -22,8 +22,8 @@ extends Node2D
 var has_component: bool = true
 
 # Transformações originais do sprite da seringa preservadas antes de qualquer troca no editor/jogo
-var _default_syringe_scale: Vector2
-var _default_syringe_rotation: float
+var _default_syringe_scale: Vector2 = Vector2.ONE
+var _default_syringe_rotation: float = 0.0
 var _defaults_saved: bool = false
 
 # --- REFERÊNCIAS AOS NÓS ---
@@ -43,6 +43,7 @@ func _ready() -> void:
 	safe_zone.body_exited.connect(_on_body_exited)
 
 
+# --- VISUAL E COLISÕES ---
 # Atualiza a textura, escala e rotação do item exibido na sala (funciona também no editor via @tool)
 func _update_item_visual() -> void:
 	# Usa get_node_or_null porque os setters das variáveis @export podem rodar antes do _ready()

@@ -129,6 +129,7 @@ const VACCINES_DB := [
 ]
 
 # --- REFERÊNCIAS AOS NÓS ---
+@onready var back_button: Button = %BackButton
 @onready var vaccine_grid: VBoxContainer = %VaccineGrid
 @onready var smoke_particles: GPUParticles2D = $PurpleSmokeParticles
 @onready var subtitle_label: Label = %SubtitleLabel
@@ -154,7 +155,7 @@ var current_page_index: int = 0
 func _ready() -> void:
 	get_tree().paused = false
 
-	%BackButton.pressed.connect(_on_back_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 	prev_button.pressed.connect(_on_prev_page)
 	next_button.pressed.connect(_on_next_page)
 
@@ -204,17 +205,10 @@ func _adjust_particles() -> void:
 func _load_progress() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
-		var saved_list = config.get_value("progresso", "desbloqueadas", ["bcg", "febre_amarela", "hepatite_b"])
+		var saved_list = config.get_value("progresso", "desbloqueadas", [])
 		unlocked_vaccines.assign(saved_list)
 	else:
-		unlocked_vaccines.assign(["bcg", "febre_amarela", "hepatite_b", "triplice_viral", "covid19"])
-		_save_progress()
-
-
-func _save_progress() -> void:
-	var config := ConfigFile.new()
-	config.set_value("progresso", "desbloqueadas", unlocked_vaccines)
-	config.save(SAVE_PATH)
+		unlocked_vaccines = []
 
 
 # Monta os botões da lista lateral de vacinas e configura a navegação vertical por teclado
@@ -235,66 +229,49 @@ func _build_vaccine_grid() -> void:
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.add_theme_font_size_override("font_size", 18)
 
+		var font_color := Color("#222222") if is_unlocked else Color("#CFD8DC")
+		btn.add_theme_color_override("font_color", font_color)
+		btn.add_theme_color_override("font_hover_color", font_color)
+		btn.add_theme_color_override("font_focus_color", font_color)
+		btn.add_theme_color_override("font_pressed_color", font_color)
+
+		var normal_style := StyleBoxFlat.new()
+		normal_style.border_width_left = 8
+		normal_style.border_width_top = 2
+		normal_style.border_width_right = 2
+		normal_style.border_width_bottom = 3
+		normal_style.set_corner_radius_all(6)
+		normal_style.content_margin_left = 10
+
+		var hover_style: StyleBoxFlat
 		if is_unlocked:
 			btn.text = "  ✓  " + vaccine_data["name"]
-			btn.add_theme_color_override("font_color", Color("#222222"))
-			btn.add_theme_color_override("font_hover_color", Color("#222222"))
-			btn.add_theme_color_override("font_focus_color", Color("#222222"))
-			btn.add_theme_color_override("font_pressed_color", Color("#222222"))
-
-			var normal_style := StyleBoxFlat.new()
 			normal_style.bg_color = Color(1, 1, 1, 0.98)
-			normal_style.border_width_left = 8
-			normal_style.border_width_top = 2
-			normal_style.border_width_right = 2
-			normal_style.border_width_bottom = 3
 			normal_style.border_color = vaccine_data["color"]
-			normal_style.set_corner_radius_all(6)
-			normal_style.content_margin_left = 10
-
-			var hover_style := normal_style.duplicate()
+			hover_style = normal_style.duplicate()
 			hover_style.bg_color = Color("#00E676")
-
-			btn.add_theme_stylebox_override("normal", normal_style)
-			btn.add_theme_stylebox_override("pressed", hover_style)
-			btn.add_theme_stylebox_override("hover", hover_style)
-			btn.add_theme_stylebox_override("focus", hover_style)
 		else:
 			btn.text = "  ?  BLOQUEADA (" + vaccine_data["wing"] + ")"
-			btn.add_theme_color_override("font_color", Color("#CFD8DC"))
-			btn.add_theme_color_override("font_hover_color", Color("#CFD8DC"))
-			btn.add_theme_color_override("font_focus_color", Color("#CFD8DC"))
-			btn.add_theme_color_override("font_pressed_color", Color("#CFD8DC"))
+			normal_style.bg_color = Color("#263238")
+			normal_style.border_color = Color("#546E7A")
+			hover_style = normal_style.duplicate()
+			hover_style.bg_color = Color("#37474F")
 
-			var locked_style := StyleBoxFlat.new()
-			locked_style.bg_color = Color("#263238")
-			locked_style.border_width_left = 8
-			locked_style.border_width_top = 2
-			locked_style.border_width_right = 2
-			locked_style.border_width_bottom = 3
-			locked_style.border_color = Color("#546E7A")
-			locked_style.set_corner_radius_all(6)
-			locked_style.content_margin_left = 10
-
-			var locked_hover_style := locked_style.duplicate()
-			locked_hover_style.bg_color = Color("#37474F")
-
-			btn.add_theme_stylebox_override("normal", locked_style)
-			btn.add_theme_stylebox_override("pressed", locked_hover_style)
-			btn.add_theme_stylebox_override("hover", locked_hover_style)
-			btn.add_theme_stylebox_override("focus", locked_hover_style)
+		btn.add_theme_stylebox_override("normal", normal_style)
+		btn.add_theme_stylebox_override("pressed", hover_style)
+		btn.add_theme_stylebox_override("hover", hover_style)
+		btn.add_theme_stylebox_override("focus", hover_style)
 
 		btn.pressed.connect(_select_vaccine.bind(i))
 		btn.focus_entered.connect(_select_vaccine.bind(i))
 		vaccine_grid.add_child(btn)
 
 	# Conecta a navegação vertical entre o botão Voltar e os itens da lista de vacinas
-	var back_btn: Button = %BackButton
 	var total_buttons := vaccine_grid.get_child_count()
 	if total_buttons > 0:
 		var first_button := vaccine_grid.get_child(0) as Control
-		back_btn.focus_neighbor_bottom = first_button.get_path()
-		first_button.focus_neighbor_top = back_btn.get_path()
+		back_button.focus_neighbor_bottom = first_button.get_path()
+		first_button.focus_neighbor_top = back_button.get_path()
 
 		for idx in range(total_buttons):
 			var current_button := vaccine_grid.get_child(idx) as Control
@@ -366,12 +343,15 @@ func _update_page() -> void:
 		content_text.text = "\n[center][b][color=#546E7A]REGISTRO BLOQUEADO[/color][/b]\nConclua a [b]%s[/b] para liberar esta ficha clínica.[/center]" % vaccine_data["wing"]
 
 
+# --- CALLBACKS DOS BOTÕES ---
+# Retrocede para a página anterior da ficha clínica selecionada
 func _on_prev_page() -> void:
 	if current_page_index > 0:
 		current_page_index -= 1
 		_update_page()
 
 
+# Avança para a próxima página da ficha clínica selecionada
 func _on_next_page() -> void:
 	var pages: Array = VACCINES_DB[selected_vaccine_index]["pages"]
 	if current_page_index < pages.size() - 1:
@@ -379,5 +359,6 @@ func _on_next_page() -> void:
 		_update_page()
 
 
+# Retorna ao Menu Principal
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(SCENE_MAIN_MENU)

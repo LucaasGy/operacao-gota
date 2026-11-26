@@ -1,24 +1,27 @@
 extends Node
 
-# INTERRUPTOR GERAL: mudar para false para desativar TODOS os hacks do jogo de uma vez
+# --- CONSTANTES ---
+# Interruptor geral: mudar para false para desativar TODOS os hacks do jogo de uma vez
 const ENABLED: bool = true
 
+# --- VARIÁVEIS DE ESTADO ---
 var ignore_damage: bool = false
 var ignore_debuff: bool = false
 
 
+# Informa ao Player se o dano de vírus deve ser ignorado pelo modo debug
 func is_damage_ignored() -> bool:
 	return ENABLED and ignore_damage
 
 
+# Informa ao Player se o debuff das nuvens deve ser ignorado pelo modo debug
 func is_debuff_ignored() -> bool:
 	return ENABLED and ignore_debuff
 
 
+# Processa os atalhos temporários de teste (teclas 1 a 5) apenas durante uma fase ativa
 func _unhandled_input(event: InputEvent) -> void:
-	if not ENABLED:
-		return
-	if get_tree().paused:
+	if not ENABLED or get_tree().paused:
 		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -44,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				player.remove_debuff_at_research_center()
 			print("DEBUG: Imunidade ao debuff = ", ignore_debuff)
 
-		# TECLA 3: Perde todas as vidas imediatamente
+		# TECLA 3: Perde todas as vidas imediatamente pelo fluxo normal de morte
 		KEY_3:
 			print("DEBUG: Zerando todas as vidas!")
 			ignore_damage = false
@@ -55,7 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.last_damage_frame = -1
 			player.take_damage()
 
-		# TECLA 4: Ganha a fase imediatamente
+		# TECLA 4: Ganha a fase imediatamente completando os objetivos
 		KEY_4:
 			print("DEBUG: Forçando vitória da fase!")
 			level.delivered_syringes = level.required_syringes
@@ -68,7 +71,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			)
 			level._on_level_won()
 
-		# TECLA 5: Zera o cronômetro da fase
+		# TECLA 5: Zera o cronômetro da fase e dispara derrota por tempo
 		KEY_5:
 			print("DEBUG: Zerando cronômetro!")
 			level.time_left = 0.0
@@ -76,7 +79,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			level._on_phase_time_up()
 
 
-# Localiza o LevelController na cena atual
+# Localiza o LevelController na cena atual sem exigir acoplamento direto
 func _get_level_controller() -> Node:
 	var scene := get_tree().current_scene
 	if scene == null:
