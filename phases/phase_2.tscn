@@ -302,7 +302,7 @@ point_count = 13
 
 [sub_resource type="Curve2D" id="Curve2D_t0l47"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 417, 619, 0, 0, 0, 0, 418, 471, 0, 0, 0, 0, 630, 469, 0, 0, 0, 0, 631, 620, 0, 0, 0, 0, 417, 619)
+"points": PackedVector2Array(0, 0, 0, 0, 417, 619, 0, 0, 0, 0, 416, 471, 0, 0, 0, 0, 630, 469, 0, 0, 0, 0, 631, 620, 0, 0, 0, 0, 417, 619)
 }
 point_count = 5
 
@@ -356,7 +356,7 @@ point_count = 3
 
 [sub_resource type="Curve2D" id="Curve2D_hwh0q"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 1379, 14, 0, 0, 0, 0, 1377, 147, 0, 0, 0, 0, 1459, 147, 0, 0, 0, 0, 1460, 279)
+"points": PackedVector2Array(0, 0, 0, 0, 1379, 14, 0, 0, 0, 0, 1379, 148, 0, 0, 0, 0, 1459, 147, 0, 0, 0, 0, 1460, 279)
 }
 point_count = 4
 
