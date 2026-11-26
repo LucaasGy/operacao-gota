@@ -702,7 +702,7 @@ phase_number = 3
 
 [node name="Player" parent="." unique_id=1138086151 instance=ExtResource("25_wr1w1")]
 visible = false
-position = Vector2(1784, 168)
+position = Vector2(1783, 153)
 
 [node name="DisinformationCloud" parent="." unique_id=1854213356 node_paths=PackedStringArray("patrol_zones", "player") instance=ExtResource("26_kdgiy")]
 position = Vector2(-273, 580)
