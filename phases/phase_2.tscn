@@ -403,7 +403,7 @@ required_ampoules = 1
 player = NodePath("Player")
 pathogens_container = NodePath("PathogensContainer")
 darkness_modulate = NodePath("DarknessModulate")
-phase_time_limit = 150.0
+phase_time_limit = 165.0
 
 [node name="DarknessModulate" type="CanvasModulate" parent="." unique_id=360205478]
 visible = false
