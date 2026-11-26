@@ -487,7 +487,6 @@ position = Vector2(191, 54)
 position = Vector2(-1423, -90)
 
 [node name="CloudZones" type="Node2D" parent="." unique_id=338348628]
-visible = false
 
 [node name="Zone1" type="Area2D" parent="CloudZones" unique_id=1653275178]
 position = Vector2(800, 238)
@@ -499,7 +498,7 @@ scale = Vector2(0.9985935, 1)
 curve = SubResource("Curve2D_wxp7a")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone1" unique_id=1390375340]
-polygon = PackedVector2Array(-489, -80, -488, -203, -488, -7, -767, -5, -767, 342, 164, 343, 162, -4, 23, -7, 21, -206, -488, -204)
+polygon = PackedVector2Array(-489, -7, -769, -7, -769, 341, 162, 342, 162, -7, 24, -7, 23, -204, -489, -204)
 
 [node name="Zone2" type="Area2D" parent="CloudZones" unique_id=959470899]
 
@@ -507,7 +506,7 @@ polygon = PackedVector2Array(-489, -80, -488, -203, -488, -7, -767, -5, -767, 34
 curve = SubResource("Curve2D_sxas0")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone2" unique_id=2081710344]
-polygon = PackedVector2Array(1046, 234, 964, 234, 1137, 235, 1137, 33, 1608, 37, 1609, 232, 1887, 232, 1887, 578, 965, 580, 963, 234, 1136, 236)
+polygon = PackedVector2Array(1134, 231, 1134, 33, 1610, 33, 1610, 231, 1887, 231, 1887, 578, 964, 580, 963, 231)
 
 [node name="Zone4" type="Area2D" parent="CloudZones" unique_id=542068577]
 
@@ -515,7 +514,7 @@ polygon = PackedVector2Array(1046, 234, 964, 234, 1137, 235, 1137, 33, 1608, 37,
 curve = SubResource("Curve2D_fbwf2")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone4" unique_id=410297385]
-polygon = PackedVector2Array(962, 581, 313, 584, 311, 812, 31, 811, 32, 1049, 829, 1047, 831, 886, 895, 885, 894, 809, 961, 809, 962, 581, 647, 582, 420, 584, 493, 584, 313, 583, 414, 584)
+polygon = PackedVector2Array(962, 581, 308, 581, 308, 809, 31, 809, 31, 1047, 831, 1047, 831, 887, 895, 887, 895, 809, 961, 809, 962, 581)
 
 [node name="Zone3" type="Area2D" parent="CloudZones" unique_id=860273185]
 
@@ -523,7 +522,7 @@ polygon = PackedVector2Array(962, 581, 313, 584, 311, 812, 31, 811, 32, 1049, 82
 curve = SubResource("Curve2D_qwmq4")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CloudZones/Zone3" unique_id=2085411262]
-polygon = PackedVector2Array(1227, 581, 966, 581, 1886, 579, 1885, 721, 1611, 722, 1611, 952, 1886, 952, 1886, 1047, 1088, 1045, 1088, 886, 1024, 886, 1024, 809, 963, 810, 964, 581, 1469, 580)
+polygon = PackedVector2Array(1887, 579, 1887, 723, 1612, 723, 1612, 953, 1887, 953, 1887, 1047, 1087, 1047, 1087, 887, 1024, 887, 1024, 809, 963, 809, 964, 581)
 
 [node name="PathogensContainer" type="Node2D" parent="." unique_id=1479141139]
 position = Vector2(-298, 376)
