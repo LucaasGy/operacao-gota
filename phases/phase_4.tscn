@@ -730,6 +730,7 @@ rotates = false
 phase_number = 4
 
 [node name="Player" parent="." unique_id=1138086151 instance=ExtResource("25_vovea")]
+visible = false
 position = Vector2(962, 1022)
 
 [node name="DisinformationCloud" parent="." unique_id=1854213356 node_paths=PackedStringArray("patrol_zones", "player") instance=ExtResource("26_6uffi")]
