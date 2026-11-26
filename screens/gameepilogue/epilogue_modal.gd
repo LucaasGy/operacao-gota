@@ -48,6 +48,7 @@ const EPILOGUE_CHAPTERS := [
 var current_chapter: int = 0
 var tab_buttons: Array[Button] = []
 var _can_accept_keyboard: bool = false
+var _texture_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -72,6 +73,29 @@ func _ready() -> void:
 	await get_tree().create_timer(0.15, true).timeout
 	_can_accept_keyboard = true
 	next_button.grab_focus()
+
+
+# Carrega a textura e gera mipmaps em memória para evitar serrilhado ao redimensionar
+func _load_texture_with_mipmaps(path: String) -> Texture2D:
+	if _texture_cache.has(path):
+		return _texture_cache[path]
+
+	if not ResourceLoader.exists(path):
+		return null
+
+	var base_tex := load(path) as Texture2D
+	if base_tex == null:
+		return null
+
+	var img := base_tex.get_image()
+	if img != null:
+		img.generate_mipmaps()
+		var mipmap_tex := ImageTexture.create_from_image(img)
+		_texture_cache[path] = mipmap_tex
+		return mipmap_tex
+
+	_texture_cache[path] = base_tex
+	return base_tex
 
 
 # Permite alternar capítulos diretamente com Esquerda/Direita ou L1/R1 no teclado e controle
@@ -183,8 +207,10 @@ func _show_chapter(index: int) -> void:
 			action_button.grab_focus()
 
 	var image_path: String = chapter["image"]
-	if ResourceLoader.exists(image_path):
-		comic_image.texture = load(image_path)
+	var tex := _load_texture_with_mipmaps(image_path)
+	if tex != null:
+		comic_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		comic_image.texture = tex
 		image_placeholder_label.visible = false
 	else:
 		comic_image.texture = null

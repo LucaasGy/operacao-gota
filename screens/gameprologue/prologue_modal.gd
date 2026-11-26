@@ -5,6 +5,10 @@ const SCENE_STAGE_SELECT := "res://screens/gamestageselect/stage_select.tscn"
 const SAVE_PATH := "user://caderneta_gota.cfg"
 const TAB_FONT_COLOR := Color("#1C262E")
 
+var _texture_cache: Dictionary = {}
+
+
+
 # Capítulos exibidos sequencialmente no modal de prólogo
 const PROLOGUE_CHAPTERS := [
 	{
@@ -119,6 +123,30 @@ func _build_tabs() -> void:
 
 
 # Atualiza texto, botões de navegação, vizinhos de foco e ilustração para o capítulo escolhido
+
+
+func _load_texture_with_mipmaps(path: String) -> Texture2D:
+	if _texture_cache.has(path):
+		return _texture_cache[path]
+
+	if not ResourceLoader.exists(path):
+		return null
+
+	var base_tex := load(path) as Texture2D
+	if base_tex == null:
+		return null
+
+	var img := base_tex.get_image()
+	if img != null:
+		img.generate_mipmaps()
+		var mipmap_tex := ImageTexture.create_from_image(img)
+		_texture_cache[path] = mipmap_tex
+		return mipmap_tex
+
+	_texture_cache[path] = base_tex
+	return base_tex
+
+
 func _show_chapter(index: int) -> void:
 	current_chapter = clampi(index, 0, PROLOGUE_CHAPTERS.size() - 1)
 	var chapter: Dictionary = PROLOGUE_CHAPTERS[current_chapter]
@@ -196,8 +224,10 @@ func _show_chapter(index: int) -> void:
 			action_button.grab_focus()
 
 	var image_path: String = chapter["image"]
-	if ResourceLoader.exists(image_path):
-		comic_image.texture = load(image_path)
+	var tex := _load_texture_with_mipmaps(image_path)
+	if tex != null:
+		comic_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		comic_image.texture = tex
 
 
 func _on_prev_pressed() -> void:
