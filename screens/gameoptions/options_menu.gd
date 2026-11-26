@@ -195,14 +195,12 @@ func _configure_sliders_and_neighbors() -> void:
 	prologue_toggle.focus_neighbor_left = sfx_slider.get_path()
 	accessibility_toggle.focus_neighbor_left = sfx_slider.get_path()
 
-	# Navegação vertical contínua dos sliders até o botão de resetar teclas
+	# Navegação vertical independente por coluna (Áudio à esquerda, Vídeo/Acessibilidade à direita)
 	master_slider.focus_neighbor_bottom = music_slider.get_path()
 	music_slider.focus_neighbor_top = master_slider.get_path()
 	music_slider.focus_neighbor_bottom = sfx_slider.get_path()
 	sfx_slider.focus_neighbor_top = music_slider.get_path()
-	sfx_slider.focus_neighbor_bottom = fullscreen_toggle.get_path()
 
-	fullscreen_toggle.focus_neighbor_top = sfx_slider.get_path()
 	fullscreen_toggle.focus_neighbor_bottom = vsync_toggle.get_path()
 	vsync_toggle.focus_neighbor_top = fullscreen_toggle.get_path()
 	vsync_toggle.focus_neighbor_bottom = prologue_toggle.get_path()
@@ -271,9 +269,9 @@ func _configure_grid_and_footer_navigation() -> void:
 			btn.focus_neighbor_left = (row[left_col] as Control).get_path()
 			btn.focus_neighbor_right = (row[right_col] as Control).get_path()
 
-			# Navegação para cima
+			# Navegação para cima (esquerda sobe para Efeitos Sonoros, direita sobe para Padrão Teclas)
 			if r == 0:
-				btn.focus_neighbor_top = reset_keys_button.get_path()
+				btn.focus_neighbor_top = sfx_slider.get_path() if c <= 1 else reset_keys_button.get_path()
 			else:
 				btn.focus_neighbor_top = (grid_matrix[r - 1][c] as Control).get_path()
 
@@ -291,6 +289,7 @@ func _configure_grid_and_footer_navigation() -> void:
 					btn.focus_neighbor_bottom = back_button.get_path()
 
 	if grid_matrix.size() > 0:
+		sfx_slider.focus_neighbor_bottom = (grid_matrix[0][0] as Control).get_path()
 		reset_keys_button.focus_neighbor_bottom = (grid_matrix[0][2] as Control).get_path()
 
 		var last_row: Array = grid_matrix[grid_matrix.size() - 1]
