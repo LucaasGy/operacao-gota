@@ -600,10 +600,7 @@ func _apply_bus_volume(bus_name: String, linear_value: float) -> void:
 
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
-	if enabled:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	SettingsManager.apply_fullscreen(enabled)
 	_save_config_value("video", "fullscreen", enabled)
 
 
@@ -621,6 +618,7 @@ func _on_prologue_toggled(enabled: bool) -> void:
 
 func _on_accessibility_toggled(enabled: bool) -> void:
 	_save_config_value("config", "alto_contraste", enabled)
+	SettingsManager.set_high_contrast(enabled)
 	get_tree().call_group("virus", "set_accessibility_enabled", enabled)
 	get_tree().call_group("cloud", "set_accessibility_enabled", enabled)
 
