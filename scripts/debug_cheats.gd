@@ -83,7 +83,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			level.time_left = 0.0
 			level.time_updated.emit(level.time_left)
 			level._on_phase_time_up()
-			
+
 		# TECLA 6: Liga/desliga o escurecimento da tela durante o debuff
 		KEY_6:
 			ignore_darkness = not ignore_darkness
