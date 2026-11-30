@@ -7,6 +7,9 @@ const ENDING_MUSIC_STREAM: AudioStream = preload("res://audios/musics/Music endi
 const PHASE_MUSIC_VOLUME_DB: float = -9.0
 const UI_HOVER_COOLDOWN_MS: int = 40
 
+# Efeitos longos de desfecho da fase que devem parar assim que outra trilha iniciar
+const OUTCOME_SOUNDS := ["game_win", "game_over", "game_over_time"]
+
 # Dicionário de efeitos sonoros pré-carregados em memória
 const SOUNDS: Dictionary = {
 	"collect": preload("res://audios/effects/collecting component.wav"),
@@ -29,6 +32,9 @@ var ending_music_player: AudioStreamPlayer
 
 # Timestamp do último som de hover/click para evitar disparos duplicados no mesmo instante
 var _last_hover_time: int = 0
+
+# Referência ao som de vitória/derrota em reprodução para interrompê-lo ao sair da tela
+var _outcome_sfx_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -65,6 +71,7 @@ func _ready() -> void:
 
 # Inicia a música dos menus caso ainda não esteja tocando e encerra as demais trilhas
 func play_menu_music() -> void:
+	stop_outcome_sfx()
 	phase_music_player.stop()
 	ending_music_player.stop()
 	if not menu_music_player.playing:
@@ -73,6 +80,7 @@ func play_menu_music() -> void:
 
 # Inicia a música da fase caso ainda não esteja tocando e encerra as demais trilhas
 func play_phase_music() -> void:
+	stop_outcome_sfx()
 	menu_music_player.stop()
 	ending_music_player.stop()
 	if not phase_music_player.playing:
@@ -81,14 +89,16 @@ func play_phase_music() -> void:
 
 # Inicia a trilha exclusiva de encerramento (Epílogo + Créditos finais)
 func play_ending_music() -> void:
+	stop_outcome_sfx()
 	menu_music_player.stop()
 	phase_music_player.stop()
 	if not ending_music_player.playing:
 		ending_music_player.play()
 
 
-# Interrompe qualquer música de fundo ativa (usado em vitória e Game Over)
+# Interrompe qualquer música de fundo ou jingle de resultado ativo (usado em vitória e Game Over)
 func stop_music() -> void:
+	stop_outcome_sfx()
 	menu_music_player.stop()
 	phase_music_player.stop()
 	ending_music_player.stop()
@@ -96,10 +106,19 @@ func stop_music() -> void:
 
 # Reinicia a música da fase do começo (usado ao recarregar a fase)
 func restart_phase_music() -> void:
+	stop_outcome_sfx()
 	menu_music_player.stop()
 	ending_music_player.stop()
 	phase_music_player.stop()
 	phase_music_player.play()
+
+
+# Interrompe a musiquinha de vitória ou Game Over caso ainda esteja tocando
+func stop_outcome_sfx() -> void:
+	if is_instance_valid(_outcome_sfx_player):
+		_outcome_sfx_player.stop()
+		_outcome_sfx_player.queue_free()
+	_outcome_sfx_player = null
 
 
 # Reproduz um efeito sonoro temporário no barramento SFX e libera o nó ao finalizar
@@ -122,6 +141,10 @@ func play_sfx(sound_name: String, volume_db: float = 0.0) -> AudioStreamPlayer:
 	sfx_player.stream = SOUNDS[sound_name]
 	sfx_player.volume_db = volume_db
 	sfx_player.bus = "SFX"
+	
+	if sound_name in OUTCOME_SOUNDS:
+		stop_outcome_sfx()
+		_outcome_sfx_player = sfx_player
 
 	add_child(sfx_player)
 	sfx_player.play()
