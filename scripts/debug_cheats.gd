@@ -7,6 +7,12 @@ const ENABLED: bool = true
 # --- VARIÁVEIS DE ESTADO ---
 var ignore_damage: bool = false
 var ignore_debuff: bool = false
+var ignore_darkness: bool = false
+
+
+# Informa ao Player se o escurecimento da tela ao receber debuff deve ser ignorada pelo modo debug
+func is_darkness_ignored() -> bool:
+	return ENABLED and ignore_darkness
 
 
 # Informa ao Player se o dano de vírus deve ser ignorado pelo modo debug
@@ -77,6 +83,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			level.time_left = 0.0
 			level.time_updated.emit(level.time_left)
 			level._on_phase_time_up()
+			
+		# TECLA 6: Liga/desliga o escurecimento da tela durante o debuff
+		KEY_6:
+			ignore_darkness = not ignore_darkness
+			var show_darkness: bool = player.is_debuffed and not ignore_darkness
+			if level.darkness_modulate != null:
+				level.darkness_modulate.visible = show_darkness
+			if player.vision_light != null:
+				player.vision_light.texture_scale = player.debuff_vision_scale
+				player.vision_light.enabled = show_darkness
+			print("DEBUG: Ignorar escuridão do debuff = ", ignore_darkness)
 
 
 # Localiza o LevelController na cena atual sem exigir acoplamento direto

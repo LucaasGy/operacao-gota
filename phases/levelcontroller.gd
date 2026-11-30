@@ -177,7 +177,7 @@ func _on_player_component_delivered(component_type: String) -> void:
 # Ativa ou desativa o escurecimento do cenário conforme o estado da Bolha de Desinformação
 func _on_player_debuff_state_changed(is_active: bool) -> void:
 	if darkness_modulate != null:
-		darkness_modulate.visible = is_active
+		darkness_modulate.visible = is_active and not DebugCheats.is_darkness_ignored()
 	print("Fase: Redução de visão da Bolha alterada para: ", is_active)
 
 

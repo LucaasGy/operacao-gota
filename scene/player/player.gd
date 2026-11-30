@@ -289,14 +289,17 @@ func activate_debuff() -> void:
 	debuff_state_changed.emit(true)
 	grace_state_changed.emit(false)
 
-	# Inicia com a luz cobrindo o mapa e reduz o raio em 0.5s até o campo de visão da bolha
-	vision_light.enabled = true
-	vision_light.texture_scale = 15.0
-
 	AudioManager.play_sfx("debuff_in")
 
-	var tween := create_tween()
-	tween.tween_property(vision_light, "texture_scale", debuff_vision_scale, 0.5).set_trans(Tween.TRANS_SINE)
+	if not DebugCheats.is_darkness_ignored():
+		# Inicia com a luz cobrindo o mapa e reduz o raio em 0.5s até o campo de visão da bolha
+		vision_light.enabled = true
+		vision_light.texture_scale = 15.0
+
+		var tween := create_tween()
+		tween.tween_property(vision_light, "texture_scale", debuff_vision_scale, 0.5).set_trans(Tween.TRANS_SINE)
+	else:
+		vision_light.enabled = false
 
 	print("Bolha de Desinformação ativada!")
 
@@ -422,6 +425,10 @@ func set_checkpoint(new_position: Vector2) -> void:
 # Expande a luz de visão ao fim do debuff e avisa a fase para remover o escurecimento
 func _play_debuff_end_animation() -> void:
 	AudioManager.play_sfx("debuff_out")
+	if not vision_light.enabled:
+		debuff_state_changed.emit(false)
+		return
+
 	var tween := create_tween()
 	tween.tween_property(vision_light, "texture_scale", 15.0, 0.5).set_trans(Tween.TRANS_SINE)
 
